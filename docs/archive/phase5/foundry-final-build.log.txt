@@ -1,0 +1,28 @@
+Compiling 80 files with Solc 0.8.30
+Solc 0.8.30 finished in 284.75s
+Compiler run successful with warnings:
+Warning (2018): Function state mutability can be restricted to pure
+   --> lib/mldsa-solidity/src/MLDSA.sol:193:5:
+    |
+193 |     function verifyInternal(ParamSet set, bytes memory publicKey, bytes memory mPrime, bytes memory signature)
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
+Warning (2018): Function state mutability can be restricted to pure
+   --> lib/mldsa-solidity/src/MLDSA.sol:350:5:
+    |
+350 |     function verifyPrecomputedInternal(ParamSet set, bytes memory blob, bytes memory mPrime, bytes memory signature)
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
+Warning (2018): Function state mutability can be restricted to pure
+  --> script/ExportPhase5Signatures.s.sol:24:5:
+   |
+24 |     function run(Request[] calldata requests) external view {
+   |     ^ (Relevant source part starts here and spans across multiple lines).
+
+warning[incorrect-shift]: the order of args in a shift operation is incorrect
+   --> test\Phase5Validation.t.sol:572:21
+    |
+572 |             seen |= 1 << offset;
+    |                     ^^^^^^^^^^^
+    |
+    = help: https://book.getfoundry.sh/reference/forge/forge-lint#incorrect-shift

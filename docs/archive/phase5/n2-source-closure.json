@@ -1,0 +1,35 @@
+{
+  "conclusion": "The locked Rundler and Alto sources impose code-presence and code-hash checks on the deployed A/T dependencies. Neither applies an address-association or stake requirement to those code reads. Real Bundler tracer admission remains a Phase 7 runtime verification.",
+  "erc7562": {
+    "source": "https://raw.githubusercontent.com/ethereum/ERCs/master/ERCS/erc-7562.md",
+    "snapshotSha256": "3130c22bc49c8a920d821e82e6db674d31ba58c4513883d0c992218d523b2b1b",
+    "evidence": [
+      {"lines": "174-181", "rule": "OP-012", "check": "GAS must be followed immediately by a call."},
+      {"lines": "191-194", "rule": "OP-041/OP-042", "check": "EXTCODE and call targets must have deployed code. The factory deployment frame can access the undeployed sender."},
+      {"lines": "213-216", "rule": "COD-010", "check": "Visited code hashes must stay consistent through revalidation."},
+      {"lines": "218-237", "rule": "STO-*", "check": "Association and stake exceptions constrain storage accesses."}
+    ]
+  },
+  "rundler": {
+    "commit": "ea3deb99b47cc87b6cbf41f9450fd6c4c1ba8ebd",
+    "evidence": [
+      {"path": "crates/sim/tracer/src/validationTracerV0_7.ts", "lines": "324-373", "check": "Collect EXTCODE* addresses and *CALL targets with code lengths, skip supported precompiles, and flag GAS when the next opcode is not a call."},
+      {"path": "crates/sim/src/simulation/v0_7/context.rs", "lines": "390-395,458-484", "check": "Merge visited contracts into the hash set and place zero-length targets into the undeployed-address checks for the entity phase."},
+      {"path": "crates/sim/src/simulation/simulator.rs", "lines": "308-339", "check": "Apply OP-041 to undeployed targets, the OP-042 factory/sender exception, and separate EntryPoint restrictions."},
+      {"path": "crates/sim/src/simulation/simulator.rs", "lines": "397-437", "check": "Hash accessed contracts and reject a changed hash under COD-010."},
+      {"path": "crates/pool/src/mempool/uo_pool.rs", "lines": "730-743", "check": "Persist the first simulation's code hash for the pool entry."},
+      {"path": "crates/builder/src/bundle_proposer.rs", "lines": "851-860", "check": "Supply the recorded hash in the builder revalidation."},
+      {"path": "crates/sim/src/simulation/simulator.rs", "lines": "208-218,574-660", "check": "Apply associatedSlots and staked factory/entity handling to storage only."},
+      {"path": "bin/rundler/src/cli/mod.rs", "lines": "252-259,464-470,991-1000", "check": "Default verification gas is 5M. The CLI provides a custom mempool config path if a later runtime finding requires a legitimate custom rule."}
+    ]
+  },
+  "alto": {
+    "commit": "2fef849bce646e8139846d5ff0cc0c5b4612db7f",
+    "evidence": [
+      {"path": "src/rpc/validation/BundlerCollectorTracerV07.ts", "lines": "286-340", "check": "Record code addresses and lengths for EXTCODE* and *CALL."},
+      {"path": "src/rpc/validation/TracerResultParserV07.ts", "lines": "606-681,757-806", "check": "Apply association to storage. Reject non-sender code accesses with length at most two. Record referenced code separately."},
+      {"path": "src/rpc/validation/SafeValidator.ts", "lines": "104-124,145-172", "check": "Hash referenced code and compare on subsequent safe validation."}
+    ]
+  },
+  "phase7": "Run the locked tracer-enabled private-pool configurations and verify actual admission and revalidation for funded ready Hybrid and PQ accounts. A/T are deployed immutable data contracts with no storage accesses in the measured path. Staking does not change the code-access rules, and ADR-009 confines unsafe mode to a separate control."
+}

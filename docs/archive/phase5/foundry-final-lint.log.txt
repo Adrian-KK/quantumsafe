@@ -1,0 +1,58 @@
+warning[encode-packed-collision]: `abi.encodePacked()` called with multiple dynamic type arguments; hash collisions possible
+   ╭▸ src/account/AccountFactory.sol:33:13
+   │
+33 │ ┏             abi.encodePacked(
+34 │ ┃                 type(QuantumSafeAccount).creationCode, abi.encode(owner, entryPoint, storageMode, salt, mldsaValidator)
+35 │ ┃             )
+   │ ┗━━━━━━━━━━━━━┛
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/encode-packed-collision
+
+warning[reentrancy-eth]: uncapped ETH transfer can be reentered before `_status` is updated
+    ╭▸ src/account/QuantumSafeAccount.sol:131:27
+    │
+131 │         (bool success,) = target.call{value: value}(data);
+    │                           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-eth
+
+warning[uninitialized-local]: local variable is read before being initialized
+    ╭▸ src/account/QuantumSafeAccount.sol:206:37
+    │
+206 │         if (header.expectedKeyId != activeKeyId) revert PolicySnapshotMismatch();
+    │                                     ━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/uninitialized-local
+
+warning[require-revert-in-loop]: `require` or `revert` inside a loop
+    ╭▸ src/codec/ManagementCodec.sol:233:9
+    │
+233 │         revert UnknownOperation(operation);
+    │         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/require-revert-in-loop
+
+warning[environment-read-across-mutation]: `block.chainid` may be reused across `vm.chainId`
+    ╭▸ test/QuantumSafeAccount.t.sol:289:33
+    │
+289 │         uint256 originalChain = block.chainid;
+    │                                 ━━━━━━━━━━━━━
+290 │         vm.chainId(originalChain + 1);
+    │         ───────────────────────────── `vm.chainId` changes this environment here
+    │
+    ├ help: capture it with `vm.getChainId()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.chainid` may be reused across `vm.chainId`
+    ╭▸ test/helpers/LegacyUserOp.sol:55:17
+    │
+ 55 │                 block.chainid,
+    │                 ━━━━━━━━━━━━━
+    │
+    ⸬  test/QuantumSafeAccount.t.sol:290:9
+    │
+290 │         vm.chainId(originalChain + 1);
+    │         ───────────────────────────── `vm.chainId` changes this environment here
+    │
+    ├ help: capture it with `vm.getChainId()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation

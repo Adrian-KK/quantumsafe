@@ -1,0 +1,245 @@
+{
+  "forgeVersion": "1.5.1-v1.5.1",
+  "anvilVersion": "anvil/v1.5.1",
+  "rows": [
+    {
+      "storageMode": "A",
+      "policy": "Legacy",
+      "transactionHash": "0x65c1b7ce2e059cd84114e7c122ae034cc2719fe2f97fcabbd23c78a500664d7c",
+      "foundryFrameGas": {
+        "validation": 17903,
+        "handleOps": 73643,
+        "standalone execution": 19029
+      },
+      "anvilValidationFrameGas": 21903,
+      "anvilExecutionFrameGas": 21029,
+      "verificationGasLimitRecommended": 126284,
+      "verificationGasLimitSigned": 500000,
+      "receiptGasUsed": 108355,
+      "rpcEstimateGas": 349498,
+      "outerGasLimit": 449498,
+      "signatureEnvelopeBytes": 448,
+      "ecdsaSignatureBytes": 65,
+      "mldsaSignatureBytes": 0,
+      "publicKeyCalldataBytes": 0,
+      "calldataBytes": 1348,
+      "zeroBytes": 1188,
+      "nonZeroBytes": 160,
+      "calldataGas": 7312,
+      "calldataFloorIncludingBase": 39280,
+      "signedPreVerificationGas": 100000,
+      "calldataGasDeltaFromLegacy": 0,
+      "calldataFloorDeltaFromLegacy": 0
+    },
+    {
+      "storageMode": "A",
+      "policy": "Hybrid",
+      "transactionHash": "0xd65c63012dfb99a44e63b55ad4dc9632820d7c7c96993eaf6fcb76b446e56f73",
+      "foundryFrameGas": {
+        "validation": 2702288,
+        "handleOps": 2757908,
+        "standalone execution": 19654
+      },
+      "anvilValidationFrameGas": 2717288,
+      "anvilExecutionFrameGas": 21654,
+      "verificationGasLimitRecommended": 3360746,
+      "verificationGasLimitSigned": 3500000,
+      "receiptGasUsed": 2845404,
+      "rpcEstimateGas": 3085927,
+      "outerGasLimit": 3185927,
+      "signatureEnvelopeBytes": 2880,
+      "ecdsaSignatureBytes": 65,
+      "mldsaSignatureBytes": 2420,
+      "publicKeyCalldataBytes": 0,
+      "calldataBytes": 3780,
+      "zeroBytes": 1157,
+      "nonZeroBytes": 2623,
+      "calldataGas": 46596,
+      "calldataFloorIncludingBase": 137490,
+      "signedPreVerificationGas": 100000,
+      "calldataGasDeltaFromLegacy": 39284,
+      "calldataFloorDeltaFromLegacy": 98210
+    },
+    {
+      "storageMode": "A",
+      "policy": "PQ",
+      "transactionHash": "0x95167037fba88e8599224b6b6f537362f3f7c599e4565c19353c8358373d5b45",
+      "foundryFrameGas": {
+        "validation": 2693009,
+        "handleOps": 2740483,
+        "standalone execution": 17180
+      },
+      "anvilValidationFrameGas": 2708509,
+      "anvilExecutionFrameGas": 21680,
+      "verificationGasLimitRecommended": 3350211,
+      "verificationGasLimitSigned": 3500000,
+      "receiptGasUsed": 2835259,
+      "rpcEstimateGas": 3075757,
+      "outerGasLimit": 3175757,
+      "signatureEnvelopeBytes": 2784,
+      "ecdsaSignatureBytes": 0,
+      "mldsaSignatureBytes": 2420,
+      "publicKeyCalldataBytes": 0,
+      "calldataBytes": 3684,
+      "zeroBytes": 1139,
+      "nonZeroBytes": 2545,
+      "calldataGas": 45276,
+      "calldataFloorIncludingBase": 134190,
+      "signedPreVerificationGas": 100000,
+      "calldataGasDeltaFromLegacy": 37964,
+      "calldataFloorDeltaFromLegacy": 94910
+    },
+    {
+      "storageMode": "B",
+      "policy": "Legacy",
+      "transactionHash": "0x6ec30393286ac6e3afb9c9f03feaecc0e009f9ae243356adff686582adef7bd6",
+      "foundryFrameGas": {
+        "validation": 17935,
+        "handleOps": 73675,
+        "standalone execution": 19029
+      },
+      "anvilValidationFrameGas": 21935,
+      "anvilExecutionFrameGas": 21029,
+      "verificationGasLimitRecommended": 126322,
+      "verificationGasLimitSigned": 500000,
+      "receiptGasUsed": 108387,
+      "rpcEstimateGas": 349530,
+      "outerGasLimit": 449530,
+      "signatureEnvelopeBytes": 448,
+      "ecdsaSignatureBytes": 65,
+      "mldsaSignatureBytes": 0,
+      "publicKeyCalldataBytes": 0,
+      "calldataBytes": 1348,
+      "zeroBytes": 1188,
+      "nonZeroBytes": 160,
+      "calldataGas": 7312,
+      "calldataFloorIncludingBase": 39280,
+      "signedPreVerificationGas": 100000,
+      "calldataGasDeltaFromLegacy": 0,
+      "calldataFloorDeltaFromLegacy": 0
+    },
+    {
+      "storageMode": "B",
+      "policy": "Hybrid",
+      "transactionHash": "0x57240caf003ac63d1ea5cd98adfff37c02f7eed71f933c235d246f38f3149ee8",
+      "foundryFrameGas": {
+        "validation": 2701241,
+        "handleOps": 2756861,
+        "standalone execution": 19654
+      },
+      "anvilValidationFrameGas": 2716241,
+      "anvilExecutionFrameGas": 21654,
+      "verificationGasLimitRecommended": 3359490,
+      "verificationGasLimitSigned": 3500000,
+      "receiptGasUsed": 2844369,
+      "rpcEstimateGas": 3084892,
+      "outerGasLimit": 3184892,
+      "signatureEnvelopeBytes": 2880,
+      "ecdsaSignatureBytes": 65,
+      "mldsaSignatureBytes": 2420,
+      "publicKeyCalldataBytes": 0,
+      "calldataBytes": 3780,
+      "zeroBytes": 1156,
+      "nonZeroBytes": 2624,
+      "calldataGas": 46608,
+      "calldataFloorIncludingBase": 137520,
+      "signedPreVerificationGas": 100000,
+      "calldataGasDeltaFromLegacy": 39296,
+      "calldataFloorDeltaFromLegacy": 98240
+    },
+    {
+      "storageMode": "B",
+      "policy": "PQ",
+      "transactionHash": "0x719ea56e1b2998d0da1738ab2faaddbb3fb248e5cc9eea7bcc4d932a0c86b19a",
+      "foundryFrameGas": {
+        "validation": 2693689,
+        "handleOps": 2741163,
+        "standalone execution": 17180
+      },
+      "anvilValidationFrameGas": 2709189,
+      "anvilExecutionFrameGas": 21680,
+      "verificationGasLimitRecommended": 3351027,
+      "verificationGasLimitSigned": 3500000,
+      "receiptGasUsed": 2836059,
+      "rpcEstimateGas": 3076557,
+      "outerGasLimit": 3176557,
+      "signatureEnvelopeBytes": 2784,
+      "ecdsaSignatureBytes": 0,
+      "mldsaSignatureBytes": 2420,
+      "publicKeyCalldataBytes": 0,
+      "calldataBytes": 3684,
+      "zeroBytes": 1129,
+      "nonZeroBytes": 2555,
+      "calldataGas": 45396,
+      "calldataFloorIncludingBase": 134490,
+      "signedPreVerificationGas": 100000,
+      "calldataGasDeltaFromLegacy": 38084,
+      "calldataFloorDeltaFromLegacy": 95210
+    }
+  ],
+  "matchedAnvilValidationInputs": {
+    "aLegacy": {
+      "validationFrameGas": 21799,
+      "calldataBytes": 1348,
+      "signatureEnvelopeBytes": 448
+    },
+    "aHybrid": {
+      "validationFrameGas": 2716355,
+      "calldataBytes": 3780,
+      "signatureEnvelopeBytes": 2880
+    },
+    "aPQ": {
+      "validationFrameGas": 2710083,
+      "calldataBytes": 3684,
+      "signatureEnvelopeBytes": 2784
+    },
+    "bLegacy": {
+      "validationFrameGas": 21799,
+      "calldataBytes": 1348,
+      "signatureEnvelopeBytes": 448
+    },
+    "bHybrid": {
+      "validationFrameGas": 2716355,
+      "calldataBytes": 3780,
+      "signatureEnvelopeBytes": 2880
+    },
+    "bPQ": {
+      "validationFrameGas": 2710083,
+      "calldataBytes": 3684,
+      "signatureEnvelopeBytes": 2784
+    }
+  },
+  "trafficLights": {
+    "validation": "green",
+    "outer": "green",
+    "overall": "green"
+  },
+  "maxima": {
+    "validationFrame": 2717288,
+    "verificationGasLimitRecommended": 3360746,
+    "executeOuterGasLimit": 3185927,
+    "allBroadcastOuterGasLimit": 5670652
+  },
+  "referenceGasLimits": {
+    "canonicalValidation": 500000,
+    "rundlerDefaultValidation": 5000000,
+    "adr009ConfiguredValidation": 8000000,
+    "builderSelectionTarget": 8388608,
+    "builderMaximum": 15099494,
+    "transactionMaximum": 16777216
+  },
+  "rotationPhase6Estimate": {
+    "validationFrameGas": 2700000,
+    "executionFrameGas": 3000000,
+    "calldataBytes": 7108,
+    "actualTransactionGasRange": [
+      5900000,
+      6200000
+    ],
+    "outerGasLimitRange": [
+      7500000,
+      8500000
+    ],
+    "assumptions": "Predeployed A/T, one current-policy verification, a new-key fast-path PoP, 63/64 AA95 execution forwarding margin and outer RPC estimate buffer. Phase 6 must measure the actual operation."
+  }
+}

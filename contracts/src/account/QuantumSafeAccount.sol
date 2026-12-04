@@ -9,7 +9,7 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 import {CanonicalABI as ABI} from "../codec/CanonicalABI.sol";
 import {ManagementCodec as Operation} from "../codec/ManagementCodec.sol";
 import {SignatureEnvelopeCodec as Signature} from "../codec/SignatureEnvelopeCodec.sol";
-import {StorageMode, LEGACY, INITIAL_POLICY_EPOCH} from "../registry/AccountPolicy.sol";
+import {StorageMode, LEGACY, HYBRID, PQ, INITIAL_POLICY_EPOCH} from "../registry/AccountPolicy.sol";
 import {KeyRegistryStorage as Registry} from "../registry/KeyRegistryStorage.sol";
 import {ECDSAValidator} from "../validators/ECDSAValidator.sol";
 import {IMLDSAValidator} from "../validators/IMLDSAValidator.sol";
@@ -22,6 +22,7 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, ReentrancyGuard {
     error UnsupportedOperation(uint8 operation);
     error UnsupportedMode(uint8 mode);
     error PolicySnapshotMismatch();
+    error PQKeyNotReady();
     error SelfCall();
     error ExecutionFailed();
     error InvalidCandidateKeyId();
@@ -83,7 +84,7 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, ReentrancyGuard {
     {
         bytes32 base = Registry.baseSlot(address(this));
         (Operation.Header memory header, bytes calldata payload) = Operation.decodeHeader(userOp.callData);
-        _checkSnapshot(base, header);
+        (uint8 mode, bytes32 pkHash) = _checkSnapshot(base, header);
         if (header.operation == Operation.EXECUTE) {
             (address target,,) = Operation.decodeExecution(payload);
             if (target == address(this)) revert SelfCall();
@@ -92,15 +93,22 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, ReentrancyGuard {
         }
 
         Signature.Envelope memory envelope = Signature.decode(userOp.signature);
-        if (envelope.mode != LEGACY) revert UnsupportedMode(envelope.mode);
-        if (envelope.keyId != header.expectedKeyId || envelope.policyEpoch != header.expectedEpoch) {
+        if (
+            envelope.mode != mode || envelope.keyId != header.expectedKeyId
+                || envelope.policyEpoch != header.expectedEpoch
+        ) {
             revert PolicySnapshotMismatch();
         }
 
         bytes32 digest = Signature.signingDigest(
             Operation.domain(header.operation), block.chainid, address(this), address(entryPoint), userOpHash, envelope
         );
-        bool valid = ECDSAValidator.isValid(Registry.signer(base), digest, envelope.ecdsaSignature);
+        bool ecdsaValid = true;
+        if (mode != PQ) ecdsaValid = ECDSAValidator.isValid(Registry.signer(base), digest, envelope.ecdsaSignature);
+        // Hybrid must always evaluate the ML-DSA leg, including with an invalid ECDSA estimation signature.
+        bool mldsaValid = true;
+        if (mode != LEGACY) mldsaValid = mldsaValidator.verifyRegistered(pkHash, digest, envelope.mldsaSignature);
+        bool valid = ecdsaValid && mldsaValid;
         validationData = Signature.packValidationData(!valid, envelope.validUntil, envelope.validAfter);
 
         if (missingAccountFunds != 0) {
@@ -170,14 +178,31 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, ReentrancyGuard {
         emit PQKeyRegistered(p.candidateKeyId, p.newKeyHash, newVersion, newEpoch, replacing, aCodeHash, tCodeHash);
     }
 
-    function _checkSnapshot(bytes32 base, Operation.Header memory header) private view {
+    function _checkSnapshot(bytes32 base, Operation.Header memory header)
+        private
+        view
+        returns (uint8 mode, bytes32 pkHash)
+    {
         if (header.operation != Operation.EXECUTE && header.operation != Operation.REGISTER) {
             revert UnsupportedOperation(header.operation);
         }
-        (uint8 mode, uint64 epoch) = Registry.policy(base);
-        if (mode != LEGACY) revert UnsupportedMode(mode);
-        if (header.expectedMode != LEGACY || header.expectedKeyId != bytes32(0) || header.expectedEpoch != epoch) {
+        uint64 epoch;
+        (mode, epoch) = Registry.policy(base);
+        if (mode != LEGACY && mode != HYBRID && mode != PQ) revert UnsupportedMode(mode);
+        if (header.operation == Operation.REGISTER && mode != LEGACY) revert UnsupportedMode(mode);
+        if (header.expectedMode != mode || header.expectedEpoch != epoch) {
             revert PolicySnapshotMismatch();
         }
+
+        bytes32 activeKeyId;
+        if (mode != LEGACY) {
+            activeKeyId = Registry.keyId(base);
+            pkHash = Registry.publicKeyHash(base);
+            (, uint8 paramSet, bool ready) = Registry.keyMetadata(base);
+            if (activeKeyId == bytes32(0) || pkHash == bytes32(0) || paramSet != ML_DSA_44_PARAM_SET || !ready) {
+                revert PQKeyNotReady();
+            }
+        }
+        if (header.expectedKeyId != activeKeyId) revert PolicySnapshotMismatch();
     }
 }

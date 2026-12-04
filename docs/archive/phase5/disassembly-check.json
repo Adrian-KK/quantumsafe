@@ -1,0 +1,117 @@
+{
+  "QuantumSafeAccount": {
+    "bytes": 11250,
+    "runtimeTemplateSha256": "b6e2a066c4e230a3986bd5c05c985978d3cada3424d5c5f9e146a1d065d99b25",
+    "instructionCount": 7396,
+    "disassembly": "QuantumSafeAccount.disasm.txt.gz",
+    "disassemblySha256": "a04174f43138e640ef52cf5c68870699cd1f8f65d55c9b557bef20ba7f86959e",
+    "forbiddenOpcodeCounts": {
+      "BALANCE": 0,
+      "BASEFEE": 0,
+      "BLOBBASEFEE": 0,
+      "BLOBHASH": 0,
+      "BLOCKHASH": 0,
+      "COINBASE": 0,
+      "CREATE": 0,
+      "CREATE2": 0,
+      "DIFFICULTY": 0,
+      "GASLIMIT": 0,
+      "GASPRICE": 0,
+      "NUMBER": 0,
+      "ORIGIN": 0,
+      "PREVRANDAO": 0,
+      "SELFBALANCE": 0,
+      "SELFDESTRUCT": 0,
+      "SETCODEFROM": 0,
+      "SLOTNUM": 0,
+      "TIMESTAMP": 0,
+      "TLOAD": 0,
+      "TSTORE": 0
+    },
+    "otherOpcodeCounts": {
+      "CALL": 2,
+      "CALLCODE": 0,
+      "DELEGATECALL": 0,
+      "EXTCODECOPY": 0,
+      "EXTCODEHASH": 0,
+      "EXTCODESIZE": 0,
+      "GAS": 6,
+      "INVALID": 0,
+      "SLOAD": 17,
+      "SSTORE": 9,
+      "STATICCALL": 4
+    },
+    "gasSites": [
+      {
+        "pc": 2470,
+        "next": "CALL"
+      },
+      {
+        "pc": 2581,
+        "next": "STATICCALL"
+      },
+      {
+        "pc": 3941,
+        "next": "CALL"
+      },
+      {
+        "pc": 4240,
+        "next": "STATICCALL"
+      },
+      {
+        "pc": 4320,
+        "next": "STATICCALL"
+      },
+      {
+        "pc": 11199,
+        "next": "STATICCALL"
+      }
+    ]
+  },
+  "MLDSAValidator": {
+    "bytes": 14244,
+    "runtimeTemplateSha256": "4d17c5cbea7961b29199209c5196b4d1735f8cb26ea17393aebfc6bee0204fff",
+    "instructionCount": 7621,
+    "disassembly": "MLDSAValidator.disasm.txt.gz",
+    "disassemblySha256": "450c1228f75062b75d09bbe71e194730dc56d7695a40b9f86f8246a7c0e86fe6",
+    "forbiddenOpcodeCounts": {
+      "BALANCE": 0,
+      "BASEFEE": 0,
+      "BLOBBASEFEE": 0,
+      "BLOBHASH": 0,
+      "BLOCKHASH": 0,
+      "COINBASE": 0,
+      "CREATE": 0,
+      "CREATE2": 0,
+      "DIFFICULTY": 0,
+      "GASLIMIT": 0,
+      "GASPRICE": 0,
+      "NUMBER": 0,
+      "ORIGIN": 0,
+      "PREVRANDAO": 0,
+      "SELFBALANCE": 0,
+      "SELFDESTRUCT": 0,
+      "SETCODEFROM": 0,
+      "SLOTNUM": 0,
+      "TIMESTAMP": 0,
+      "TLOAD": 0,
+      "TSTORE": 0
+    },
+    "otherOpcodeCounts": {
+      "CALL": 0,
+      "CALLCODE": 0,
+      "DELEGATECALL": 0,
+      "EXTCODECOPY": 5,
+      "EXTCODEHASH": 2,
+      "EXTCODESIZE": 4,
+      "GAS": 0,
+      "INVALID": 1,
+      "SLOAD": 0,
+      "SSTORE": 0,
+      "STATICCALL": 0
+    },
+    "gasSites": []
+  },
+  "castVersion": "cast Version: 1.5.1-v1.5.1",
+  "scope": "Entire runtime templates. Per-mode validation opcode and storage assertions use Foundry traces."
+}

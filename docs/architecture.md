@@ -112,7 +112,7 @@ SKALE 的 `MLDSAKeyRegistry.keyIdOf` 定义 `keccak256(abi.encode(registrant,sal
 
 ## Rundler 配置与 Gas 预算
 
-Rundler workspace `0.11.0` 固定 `ea3deb99b47cc87b6cbf41f9450fd6c4c1ba8ebd`。核心私有池对 RPC 访问做鉴权与网络隔离，默认保留 tracer，`--unsafe` 仅允许单独记录的实验对照。将以下环境参数用于后续部署设计。内置 Ethereum 预置仍为 36M，必须覆盖，Anvil 链规则另设为目标硬分叉。Rundler 的 8M 是账户与 paymaster 验证限值之和的 precheck 上限，单笔实际填值以模拟为准。估算给 builder 预算留 100,000。默认 0.9 最大比率对应约 15.10M builder 预算，0.5 对应约 8.39M 择包目标。16.28M 即使没有超过链上交易 cap，也已高过该默认 builder 预算。来源为 Step 1 §5–6，[ADR-009](adr/ADR-009.md)。
+Rundler workspace `0.11.0` 固定 `ea3deb99b47cc87b6cbf41f9450fd6c4c1ba8ebd`。核心私有池对 RPC 访问做鉴权与网络隔离，默认保留 tracer，`--unsafe` 仅允许单独记录的实验对照。将以下环境参数用于后续部署设计。内置 Ethereum 预置仍为 36M，必须覆盖，Anvil 链规则另设为目标硬分叉。`--max_verification_gas` 源码默认 5M，ADR-009 为较慢的验证实验配置 8M。Precheck 比较账户与 paymaster 验证限值之和，单笔实际填值以模拟为准。估算给 builder 预算留 100,000。默认 0.9 最大比率对应约 15.10M builder 预算，0.5 对应约 8.39M 择包目标。16.28M 即使没有超过链上交易 cap，也已高过该默认 builder 预算。来源为 Step 1 §5–6，[ADR-009](adr/ADR-009.md)。
 
 ```powershell
 $env:MAX_VERIFICATION_GAS = '8000000'

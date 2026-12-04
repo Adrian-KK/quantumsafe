@@ -203,11 +203,11 @@ contract QuantumSafeAccountTest is Test {
         env.keyId = keccak256("active PQ key");
         env.mldsaSignature = new bytes(2420);
         op.signature = abi.encode(env);
-        _expectAccountRevert(op, abi.encodeWithSelector(QuantumSafeAccount.UnsupportedMode.selector, uint8(2)));
+        _expectAccountRevert(op, abi.encodeWithSelector(QuantumSafeAccount.PolicySnapshotMismatch.selector));
         env.mode = 3;
         env.ecdsaSignature = bytes("");
         op.signature = abi.encode(env);
-        _expectAccountRevert(op, abi.encodeWithSelector(QuantumSafeAccount.UnsupportedMode.selector, uint8(3)));
+        _expectAccountRevert(op, abi.encodeWithSelector(QuantumSafeAccount.PolicySnapshotMismatch.selector));
 
         bytes memory payload = abi.encode(address(target), 0, bytes(""));
         op.callData = Ops.route(0, 2, bytes32(0), 1, payload);

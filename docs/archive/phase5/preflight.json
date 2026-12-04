@@ -1,0 +1,60 @@
+{
+  "start": {
+    "commit": "59209744a6f53d77e0835a0a8b49589137cc499c",
+    "tag": "phase4-accepted",
+    "branch": "feat/phase5-hybrid-validation",
+    "phase4ReceiptGitBlob": "04e23fffde87a8eda51b97fd1759f36042b52c13"
+  },
+  "baseline": {
+    "forgeTest": {"version": "1.5.1", "passed": 68, "failed": 0, "skipped": 0},
+    "forgeLint": {
+      "version": "1.10.1",
+      "warningCount": 4,
+      "warnings": [
+        "AccountFactory.sol encode-packed-collision",
+        "QuantumSafeAccount.sol reentrancy-eth",
+        "QuantumSafeAccount.t.sol environment-read-across-mutation",
+        "LegacyUserOp.sol environment-read-across-mutation"
+      ]
+    },
+    "solc": "0.8.30+commit.73712a01.Windows.msvc"
+  },
+  "upstreamConnectivity": [
+    {
+      "url": "https://codeload.github.com/alchemyplatform/rundler/tar.gz/ea3deb99b47cc87b6cbf41f9450fd6c4c1ba8ebd",
+      "commit": "ea3deb99b47cc87b6cbf41f9450fd6c4c1ba8ebd",
+      "sha256": "c4f7e092e06786d14e1f03ab103df2ab1a54982cefa4a24b45f8a1fc0be13e74"
+    },
+    {
+      "url": "https://codeload.github.com/pimlicolabs/alto/tar.gz/2fef849bce646e8139846d5ff0cc0c5b4612db7f",
+      "commit": "2fef849bce646e8139846d5ff0cc0c5b4612db7f",
+      "sha256": "ece00b3f3047560a0da5dfd97809cf3bc9512c60c243940a3d11d85bab7eab44"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ethereum/ERCs/master/ERCS/erc-7562.md",
+      "sha256": "3130c22bc49c8a920d821e82e6db674d31ba58c4513883d0c992218d523b2b1b"
+    },
+    {
+      "url": "https://github.com/foundry-rs/foundry/releases/download/v1.5.1/foundry_v1.5.1_win32_amd64.zip",
+      "commit": "b0a9dd9ceda36f63e2326ce530c10e6916f4b8a2",
+      "sha256": "293fedd9ad45eb9d774008815dbda820bddd3c85cab3baf55a0be3775e86d5ae",
+      "use": "Connectivity probe. The existing workspace copy was used for builds and measurements."
+    },
+    {
+      "url": "https://github.com/foundry-rs/foundry/releases/download/v1.10.1/foundry_v1.10.1_win32_amd64.zip",
+      "commit": "7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378",
+      "sha256": "997c006ff3ba51f685886c1cb4d4a81eae3643b531ede0a1b84b312507f46d8e",
+      "use": "Lint parity with the Phase 4 review toolchain."
+    }
+  ],
+  "planSection0": [
+    "1. SignatureEnvelopeCodec.sol:16-19, 32-72 and 102-104 establish canonical sizes, modes, bounds and validationData packing. ECDSAValidator.sol:9-18 calls the low-s OpenZeppelin recovery path. Locked EntryPoint Helpers.sol:43-56 expands zero until to uint48 max, and EntryPoint.sol:596-607 enforces inclusive bounds.",
+    "2. AccountPolicy.sol:12 and KeyRegistryStorage.sol:42-50 define the initial epoch and packed policy; at phase4-accepted QuantumSafeAccount.sol:170-176 increments the epoch on registration and :190-193 checks the current epoch.",
+    "3. SignatureEnvelopeCodec.sol:77-99 builds the 11-word digest, and locked EntryPoint UserOperationLib.sol:54-72 excludes signature from getUserOpHash. Rust digest.rs:91-122 and service.rs:293-311 reconstruct the digest, reject Legacy and use the hedged signer.",
+    "4. At phase4-accepted QuantumSafeAccount.sol:92-108 and :185-195 only Legacy authorizes execution. Hybrid and PQ authorization require T2.",
+    "5. Spec v2.0 section 5.1 records the loss of ordinary-transaction availability when either Hybrid key is unavailable. The missing-leg tests belong to Phase 5 and recovery to Phase 6.",
+    "6. Rundler bin/rundler/src/cli/mod.rs:252-259 and crates/sim/src/precheck.rs:282-285 confirm the 5M default and comparison against total verification limits; ADR-009 configures 8M. Phase 1 Step 1 lines 96 and 101 distinguish the 8.39M selection target, 15.10M builder cap and 16,777,216 transaction cap.",
+    "7. KeyRegistryStorage.sol:30-77, 79-119 and MLDSAValidator.sol:24-49 confirm the registry slots, A/B key-copy split and pkHash-based precomputations. Phase 4 trace audit and anvil-gas.json are the source of the historical gas figures and OP-012 ordering."
+  ],
+  "interpretation": "ERC-7562 OP-012 and the Phase 4 audit place GAS immediately before the call. The Phase 5 brief reverses the instruction order in English; the audit follows the standard and the inherited assertion."
+}

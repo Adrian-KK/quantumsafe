@@ -1,0 +1,18 @@
+{
+  "fixtures": {
+    "contracts/test/fixtures/phase4-pop.json": {
+      "sha256": "c20ba75d88be1aa8d47356a809f3562047bd03d9d4ae1ceaa9826d0aefdb1b65",
+      "vectors": 4,
+      "positive": 4,
+      "negative": 0
+    },
+    "contracts/test/fixtures/phase5-userops.json": {
+      "sha256": "f737f49702c05f1f24c0114c1033e49705f2a4b17a77f305543a1288af4a56c2",
+      "vectors": 40,
+      "positive": 30,
+      "negative": 10
+    }
+  },
+  "rustSolidityUserOpDigestComparisons": 14,
+  "phase5Signing": "Existing loopback daemon, one ephemeral test-only key for both PoP and UserOp signatures. ECDSA fixtures use the public Anvil test account via Forge vm.sign."
+}
