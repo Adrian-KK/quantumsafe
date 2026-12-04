@@ -1,0 +1,15 @@
+# Foundry
+out/
+cache/
+broadcast/
+# Rust
+target/
+# Node
+node_modules/
+# Local secrets & env
+.env
+.env.*
+*.pem
+*.key
+# OS
+.DS_Store
