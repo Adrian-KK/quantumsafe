@@ -34,7 +34,7 @@ cast --version
 anvil --version
 ./script/install-dependencies.ps1 -ArchiveDirectory D:\Codex\quantumsafe-phase2-work\sources
 forge fmt --check
-forge build
+forge build --force
 forge test
 $code = forge inspect QuantumSafeAccount deployedBytecode
 cast disassemble $code
@@ -47,7 +47,15 @@ forge script script/Phase2Demo.s.sol:Phase2Demo --rpc-url http://127.0.0.1:18548
 
 ## Tests
 
-`forge build` 无编译警告，构建 lint 覆盖 high、med、low，`forge fmt --check` 通过。`forge test` 共 **41 项通过、0 失败、0 跳过**。四项 fuzz 各 **1,024 runs**，合计 4,096 次，全部通过。
+评审记录的原始 `forge build --force` 有 **0 条 solc 错误**、**24 条 forge lint 警告**。其中 `encode-packed-collision` 1 条、`environment-read-across-mutation` 2 条、`non-reentrant-not-first` 1 条、`reentrancy-eth` 1 条、`unsafe-typecast` 19 条。Claude 判定这些警告均对应安全写法或为误报。
+
+闭环修订调整了 `executeUserOp` 的修饰器顺序，并按行标注 19 处由 `ABI.uintWord` 上界检查保护的下转型。本机 Foundry 1.5.1 的 `forge build --force` 最终输出 **0 条 solc 错误、0 条 forge lint 警告**。同一环境在修改前也未输出评审所列的 lint 诊断，因此本机警告数只反映本机输出。评审中的其余四处写法保留了原有依据。
+
+- `AccountFactory` 的 CREATE2 哈希拼接使用固定 128 B 的 ABI 参数尾部，边界确定。
+- `QuantumSafeAccount` 两处被标记的环境读取涉及 `address(this)` 与 `block.chainid`，这些值在交易期间恒定。
+- `QuantumSafeAccount` 的执行期转账受 `nonReentrant` 保护，外部调用后无状态写入。
+
+`forge fmt --check` 通过。`forge test` 共 **41 项通过、0 失败、0 跳过**。四项 fuzz 各 **1,024 runs**，合计 4,096 次，全部通过。
 
 | 测试套件 | 通过 | 覆盖 |
 |---|---:|---|
@@ -61,6 +69,8 @@ forge script script/Phase2Demo.s.sol:Phase2Demo --rpc-url http://127.0.0.1:18548
 `testHandleOpsChecksSnapshotAgainAfterFirstExecutionInSameBundle` 由测试夹具在第一条执行时修改测试 epoch，第二条在执行期拒绝旧快照，EntryPoint 已消费两笔 nonce。`testValidationHasNoStorageWritesAndOnlyReadsRegistry` 另验证账户验证帧只读取 `S+0`、`S+1`，零账户存储写入，并原样返回时间字段。
 
 ## Evidence
+
+以下为初次验收的 Anvil 和反汇编记录。闭环修订的交易回执及 Gas 数据见编排目录 `delivery-receipt.json`。
 
 本地 chain `31337`、Prague、60,000,000 block gas limit。EntryPoint `0x0000000071727De22E5E9d8BAf0edAc6f37da032` 的本地重编译 runtime 为 11,908 B，Keccak-256 为 `0x72644753f1beba0e8ff74f1c4a218961d4066b7ff77929dee4a500d564083163`。SenderCreator 为 `0xd9003177dC465aAA89e20678675dca7FA5f5CAD5`。发送账户为 `0x0DaFCdE48D72c4fa6d41d3B1A881798A4c3CC733`，两笔执行后其 nonce 为 2，收款地址实收 0.02 ETH。
 
@@ -77,7 +87,8 @@ forge script script/Phase2Demo.s.sol:Phase2Demo --rpc-url http://127.0.0.1:18548
 
 - 管理能力停留在编解码、PoP 摘要和存储布局。Register、Migrate、Rotate、GuardianConfig 写入、Guardian 恢复与 PoP 验签留待后续阶段。
 - 本阶段仅启用 ECDSA Legacy。ML-DSA 链上验签、A/T 部署、混合和 PQ-only 验签、Rust 差分与签名服务均待后续阶段。
-- 本地夹具使用锁定源码重新编译，实际 Bundler tracer、公共 mempool 准入、Sepolia 与 Fusaka 条件下的 Gas 测量待验证。两笔本地 Gas 仅为 Phase 2 单次观测。
+- 夹具挂载由 `solc 0.8.30`、optimizer 200 runs、via IR 重编译的 EntryPoint v0.7.0 runtime，大小为 11,908 B。评审核对的链上 canonical runtime 为 16,035 B。按官方构建配置（`solc 0.8.23`、optimizer 1,000,000 runs、via IR）重编译同一份 v0.7.0 源码得到 15,839 B。大小差异来自编译配置，其中剩余约 196 B 与 metadata hash 设置差异相符。
+- 该夹具是行为上忠实的替身，字节码与链上部署有差异。Anvil Gas 仅供参考。Phase 4/7 须 fork 链上部署或快照真实 canonical 字节码，并运行真实 Bundler tracer。公共 mempool 准入、Sepolia 与 Fusaka 条件下的 Gas 测量仍待验证。
 
 ## Security considerations
 
@@ -88,3 +99,5 @@ forge script script/Phase2Demo.s.sol:Phase2Demo --rpc-url http://127.0.0.1:18548
 ## Next-stage readiness
 
 Phase 2 的 Legacy 实现、负测、两笔本地实跑与交付证据通过验收，可进入 Phase 3 的 ML-DSA 链下集成。Phase 4 继续使用锁定 SKALE 源码做链上验证、差分与初步 tracer 验证。
+
+`ManagementCodec` 已实现并测试 Register、Migrate、Rotate、GuardianConfig 的载荷编解码与 PoP 摘要。Phase 2 账户尚未接入管理路径，`_checkSnapshot` 会拒绝所有 `operation != 0` 的请求。Phase 3 接线时须在执行期验证 PoP、写入策略与密钥，并递增策略 epoch。编解码测试只覆盖库层能力。

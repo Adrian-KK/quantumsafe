@@ -37,8 +37,14 @@ library SignatureEnvelopeCodec {
             revert InvalidEnvelope();
         }
         bytes32 keyId = ABI.word(tuple, 64);
+        // ABI.uintWord enforces the target type's upper bound before the cast.
+        // forge-lint: disable-next-line(unsafe-typecast)
         uint64 epoch = uint64(ABI.uintWord(tuple, 96, type(uint64).max));
+        // ABI.uintWord enforces the target type's upper bound before the cast.
+        // forge-lint: disable-next-line(unsafe-typecast)
         uint48 afterTime = uint48(ABI.uintWord(tuple, 128, type(uint48).max));
+        // ABI.uintWord enforces the target type's upper bound before the cast.
+        // forge-lint: disable-next-line(unsafe-typecast)
         uint48 untilTime = uint48(ABI.uintWord(tuple, 160, type(uint48).max));
         if ((mode == LEGACY) != (keyId == bytes32(0)) || (untilTime != 0 && afterTime > untilTime)) {
             revert InvalidEnvelope();

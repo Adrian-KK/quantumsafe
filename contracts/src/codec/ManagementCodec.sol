@@ -73,10 +73,16 @@ library ManagementCodec {
             revert InvalidSelector();
         }
         bytes calldata args = callData[4:];
+        // ABI.uintWord enforces the target type's upper bound before the cast.
+        // forge-lint: disable-next-line(unsafe-typecast)
         header.operation = uint8(ABI.uintWord(args, 0, type(uint8).max));
         if (header.operation > GUARDIAN_CONFIG) revert UnknownOperation(header.operation);
+        // ABI.uintWord enforces the target type's upper bound before the cast.
+        // forge-lint: disable-next-line(unsafe-typecast)
         header.expectedMode = uint8(ABI.uintWord(args, 32, type(uint8).max));
         header.expectedKeyId = ABI.word(args, 64);
+        // ABI.uintWord enforces the target type's upper bound before the cast.
+        // forge-lint: disable-next-line(unsafe-typecast)
         header.expectedEpoch = uint64(ABI.uintWord(args, 96, type(uint64).max));
         uint256 end;
         (payload, end) = ABI.tail(args, 128, 160);
@@ -91,6 +97,8 @@ library ManagementCodec {
         pure
         returns (address to, uint256 value, bytes calldata data)
     {
+        // ABI.uintWord enforces the target type's upper bound before the cast.
+        // forge-lint: disable-next-line(unsafe-typecast)
         to = address(uint160(ABI.uintWord(payload, 0, type(uint160).max)));
         value = uint256(ABI.word(payload, 32));
         uint256 end;
@@ -101,7 +109,11 @@ library ManagementCodec {
 
     function decodeRegister(bytes calldata payload) internal pure returns (RegisterPayload memory p) {
         p.candidateKeyId = ABI.word(payload, 0);
+        // ABI.uintWord enforces the target type's upper bound before the cast.
+        // forge-lint: disable-next-line(unsafe-typecast)
         p.expectedCandidateVersion = uint64(ABI.uintWord(payload, 32, type(uint64).max));
+        // ABI.uintWord enforces the target type's upper bound before the cast.
+        // forge-lint: disable-next-line(unsafe-typecast)
         p.newAlgorithm = uint16(ABI.uintWord(payload, 64, type(uint16).max));
         p.newKeyHash = ABI.word(payload, 96);
         if (p.newAlgorithm != MLDSA_44) revert InvalidManagementPayload();
@@ -117,11 +129,19 @@ library ManagementCodec {
     }
 
     function decodeMigrate(bytes calldata payload) internal pure returns (MigratePayload memory p) {
+        // ABI.uintWord enforces the target type's upper bound before the cast.
+        // forge-lint: disable-next-line(unsafe-typecast)
         p.fromMode = uint8(ABI.uintWord(payload, 0, type(uint8).max));
+        // ABI.uintWord enforces the target type's upper bound before the cast.
+        // forge-lint: disable-next-line(unsafe-typecast)
         p.toMode = uint8(ABI.uintWord(payload, 32, type(uint8).max));
         p.targetKeyId = ABI.word(payload, 64);
+        // ABI.uintWord enforces the target type's upper bound before the cast.
+        // forge-lint: disable-next-line(unsafe-typecast)
         p.targetKeyVersion = uint64(ABI.uintWord(payload, 96, type(uint64).max));
         p.targetKeyHash = ABI.word(payload, 128);
+        // ABI.uintWord enforces the target type's upper bound before the cast.
+        // forge-lint: disable-next-line(unsafe-typecast)
         p.guardianSetVersion = uint64(ABI.uintWord(payload, 160, type(uint64).max));
         (bytes calldata pop, uint256 end) = ABI.tail(payload, 192, 224);
         ABI.exactEnd(payload, end);
@@ -146,9 +166,15 @@ library ManagementCodec {
     }
 
     function decodeRotate(bytes calldata payload) internal pure returns (RotatePayload memory p) {
+        // ABI.uintWord enforces the target type's upper bound before the cast.
+        // forge-lint: disable-next-line(unsafe-typecast)
         p.targetSlot = uint8(ABI.uintWord(payload, 0, type(uint8).max));
         p.currentKeyHash = ABI.word(payload, 32);
+        // ABI.uintWord enforces the target type's upper bound before the cast.
+        // forge-lint: disable-next-line(unsafe-typecast)
         p.expectedPQKeyVersion = uint64(ABI.uintWord(payload, 64, type(uint64).max));
+        // ABI.uintWord enforces the target type's upper bound before the cast.
+        // forge-lint: disable-next-line(unsafe-typecast)
         p.newAlgorithm = uint16(ABI.uintWord(payload, 96, type(uint16).max));
         p.newKeyHash = ABI.word(payload, 128);
         if (!((p.targetSlot == 1 && p.newAlgorithm == ECDSA) || (p.targetSlot == 2 && p.newAlgorithm == MLDSA_44))) {
@@ -172,8 +198,14 @@ library ManagementCodec {
     }
 
     function decodeGuardian(bytes calldata payload) internal pure returns (GuardianPayload memory p) {
+        // ABI.uintWord enforces the target type's upper bound before the cast.
+        // forge-lint: disable-next-line(unsafe-typecast)
         p.expectedGuardianSetVersion = uint64(ABI.uintWord(payload, 0, type(uint64).max));
+        // ABI.uintWord enforces the target type's upper bound before the cast.
+        // forge-lint: disable-next-line(unsafe-typecast)
         p.guardianIndex = uint8(ABI.uintWord(payload, 32, type(uint8).max));
+        // ABI.uintWord enforces the target type's upper bound before the cast.
+        // forge-lint: disable-next-line(unsafe-typecast)
         p.newAlgorithm = uint16(ABI.uintWord(payload, 64, type(uint16).max));
         p.newKeyHash = ABI.word(payload, 96);
         (bytes calldata material, bytes calldata pop) = _keyTails(payload, 128, 192, p.newAlgorithm);

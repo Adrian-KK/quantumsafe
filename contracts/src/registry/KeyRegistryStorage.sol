@@ -79,6 +79,7 @@ library KeyRegistryStorage {
         (result.keyVersion, result.paramSet, result.ready) = keyMetadata(base);
     }
 
+    /// @dev Diagnostic export reads the stored copy directly, including zero-filled unwritten slots.
     function publicKey(bytes32 base, StorageMode mode) internal view returns (bytes memory pk) {
         if (mode == StorageMode.B) return new bytes(0);
         pk = new bytes(PUBLIC_KEY_LENGTH);

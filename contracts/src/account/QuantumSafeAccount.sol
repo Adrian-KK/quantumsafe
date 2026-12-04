@@ -72,11 +72,11 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, ReentrancyGuard {
         if (missingAccountFunds != 0) {
             // EntryPoint independently checks the resulting deposit and handles an unsuccessful prefund.
             (bool paid,) = payable(msg.sender).call{value: missingAccountFunds}("");
-            if (!paid) return validationData;
+            (paid);
         }
     }
 
-    function executeUserOp(PackedUserOperation calldata userOp, bytes32) external override onlyEntryPoint nonReentrant {
+    function executeUserOp(PackedUserOperation calldata userOp, bytes32) external override nonReentrant onlyEntryPoint {
         (Operation.Header memory header, bytes calldata payload) = Operation.decodeHeader(userOp.callData);
         _checkSnapshot(Registry.baseSlot(address(this)), header);
         (address target, uint256 value, bytes calldata data) = Operation.decodeExecution(payload);
@@ -93,6 +93,8 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, ReentrancyGuard {
         return Registry.deriveKeyId(address(this), keySalt);
     }
 
+    /// @notice Exports the stored PQ public key for diagnostics.
+    /// @return Mode A returns 1,312 zero bytes before PQ key registration. Mode B returns empty bytes.
     function publicKeyCopy() external view returns (bytes memory) {
         return Registry.publicKey(Registry.baseSlot(address(this)), storageMode);
     }
