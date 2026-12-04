@@ -1,0 +1,659 @@
+{
+  "status": "pass",
+  "runtime": "win32",
+  "stdoutStderrChunks": 7,
+  "httpResponseBodies": 148,
+  "logFiles": 1,
+  "assertions": [
+    {
+      "name": "health",
+      "status": 200
+    },
+    {
+      "name": "foreign Host",
+      "status": 400,
+      "code": "invalid_host"
+    },
+    {
+      "name": "localhost Host",
+      "status": 400,
+      "code": "invalid_host"
+    },
+    {
+      "name": "missing Host",
+      "status": 400,
+      "code": "invalid_host"
+    },
+    {
+      "name": "duplicate Host",
+      "status": 400,
+      "code": "invalid_host"
+    },
+    {
+      "name": "Origin",
+      "status": 403,
+      "code": "browser_request_rejected"
+    },
+    {
+      "name": "Referer",
+      "status": 403,
+      "code": "browser_request_rejected"
+    },
+    {
+      "name": "Sec-Fetch",
+      "status": 403,
+      "code": "browser_request_rejected"
+    },
+    {
+      "name": "Access-Control-Request",
+      "status": 403,
+      "code": "browser_request_rejected"
+    },
+    {
+      "name": "forwarding header",
+      "status": 403,
+      "code": "browser_request_rejected"
+    },
+    {
+      "name": "OPTIONS",
+      "status": 403,
+      "code": "browser_request_rejected"
+    },
+    {
+      "name": "missing Bearer",
+      "status": 401,
+      "code": "unauthorized"
+    },
+    {
+      "name": "bad Bearer",
+      "status": 401,
+      "code": "unauthorized"
+    },
+    {
+      "name": "duplicate Authorization",
+      "status": 401,
+      "code": "unauthorized"
+    },
+    {
+      "name": "query credential",
+      "status": 400,
+      "code": "invalid_request"
+    },
+    {
+      "name": "absolute-form target",
+      "status": 400,
+      "code": "invalid_request"
+    },
+    {
+      "name": "non-JSON",
+      "status": 415,
+      "code": "json_required"
+    },
+    {
+      "name": "oversized Content-Length",
+      "status": 413,
+      "code": "body_too_large"
+    },
+    {
+      "name": "oversized chunked stream",
+      "status": 413,
+      "code": "body_too_large"
+    },
+    {
+      "name": "rotated credential",
+      "status": 401,
+      "code": "unauthorized"
+    },
+    {
+      "name": "new credential",
+      "status": 200
+    },
+    {
+      "name": "malformed JSON",
+      "status": 400,
+      "code": "invalid_request"
+    },
+    {
+      "name": "unrecognized JSON field",
+      "status": 422,
+      "code": "invalid_fields"
+    },
+    {
+      "name": "seed field rejected without echo",
+      "status": 422,
+      "code": "invalid_fields"
+    },
+    {
+      "name": "create key",
+      "status": 201
+    },
+    {
+      "name": "list keys",
+      "status": 200
+    },
+    {
+      "name": "get managed key",
+      "status": 200
+    },
+    {
+      "name": "malformed handle",
+      "status": 422,
+      "code": "invalid_handle"
+    },
+    {
+      "name": "unknown handle",
+      "status": 404,
+      "code": "key_not_found"
+    },
+    {
+      "name": "raw signing route absent",
+      "status": 404,
+      "code": "route_not_found"
+    },
+    {
+      "name": "plaintext export route absent",
+      "status": 404,
+      "code": "route_not_found"
+    },
+    {
+      "name": "raw 32-byte signing rejected",
+      "status": 422,
+      "code": "invalid_fields"
+    },
+    {
+      "name": "invalid time window",
+      "status": 422,
+      "code": "invalid_fields"
+    },
+    {
+      "name": "sign UserOp",
+      "status": 200
+    },
+    {
+      "name": "sign PoP",
+      "status": 200
+    },
+    {
+      "name": "PoP key hash mismatch",
+      "status": 422,
+      "code": "key_hash_mismatch"
+    },
+    {
+      "name": "public verification",
+      "status": 200
+    },
+    {
+      "name": "wrong publicKey length",
+      "status": 422,
+      "code": "invalid_fields"
+    },
+    {
+      "name": "wrong message length",
+      "status": 422,
+      "code": "invalid_fields"
+    },
+    {
+      "name": "wrong signature length",
+      "status": 422,
+      "code": "invalid_fields"
+    },
+    {
+      "name": "illegal hexadecimal",
+      "status": 422,
+      "code": "invalid_fields"
+    },
+    {
+      "name": "tampered signature",
+      "status": 200
+    },
+    {
+      "name": "overlapping backup route",
+      "status": 400,
+      "code": "invalid_request"
+    },
+    {
+      "name": "backup confirmation",
+      "status": 400,
+      "code": "backup_confirmation_required"
+    },
+    {
+      "name": "encrypted backup",
+      "status": 200
+    },
+    {
+      "name": "backup collision",
+      "status": 409
+    },
+    {
+      "name": "corrupted ciphertext",
+      "status": 500,
+      "code": "invalid_keystore_record"
+    },
+    {
+      "name": "truncated ciphertext",
+      "status": 500,
+      "code": "invalid_keystore_record"
+    },
+    {
+      "name": "sign after restoring test ciphertext",
+      "status": 200
+    },
+    {
+      "name": "token unexpired",
+      "status": 200
+    },
+    {
+      "name": "expired token",
+      "status": 401,
+      "code": "unauthorized"
+    },
+    {
+      "name": "request before rate limit 1",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 2",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 3",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 4",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 5",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 6",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 7",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 8",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 9",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 10",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 11",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 12",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 13",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 14",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 15",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 16",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 17",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 18",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 19",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 20",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 21",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 22",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 23",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 24",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 25",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 26",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 27",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 28",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 29",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 30",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 31",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 32",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 33",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 34",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 35",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 36",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 37",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 38",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 39",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 40",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 41",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 42",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 43",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 44",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 45",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 46",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 47",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 48",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 49",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 50",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 51",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 52",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 53",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 54",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 55",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 56",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 57",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 58",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 59",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 60",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 61",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 62",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 63",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 64",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 65",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 66",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 67",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 68",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 69",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 70",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 71",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 72",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 73",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 74",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 75",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 76",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 77",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 78",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 79",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 80",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 81",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 82",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 83",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 84",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 85",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 86",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 87",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 88",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 89",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 90",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 91",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 92",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 93",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 94",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 95",
+      "status": 200
+    },
+    {
+      "name": "request before rate limit 96",
+      "status": 200
+    },
+    {
+      "name": "rate limit",
+      "status": 429,
+      "code": "rate_limited"
+    }
+  ],
+  "leakMatches": {
+    "processOrResponses": 0,
+    "logFiles": 0
+  },
+  "includes": [
+    "runtime test expanded private key",
+    "test fixture seed canary",
+    "keystore passwords",
+    "session tokens"
+  ],
+  "representations": [
+    "raw",
+    "lowercase hex",
+    "uppercase hex",
+    "base64",
+    "base64url"
+  ],
+  "wrongPasswordProcessExit": 1,
+  "gracefulShutdowns": 3
+}

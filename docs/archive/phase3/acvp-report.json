@@ -1,0 +1,1183 @@
+{
+  "additionalVerification": "The 30 external Pure sigGen known answers also verify in both libraries, including the two empty-context positives.",
+  "fail": [
+    0,
+    0
+  ],
+  "groups": [
+    {
+      "cases": [
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 1
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 2
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 3
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 4
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 5
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 6
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 7
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 8
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 9
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 10
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 11
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 12
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 13
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 14
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 15
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 16
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 17
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 18
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 19
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 20
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 21
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 22
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 23
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 24
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 25
+        }
+      ],
+      "count": 25,
+      "emptyContext": 0,
+      "expectedInvalid": 0,
+      "expectedValid": 0,
+      "group": 1,
+      "hedged": false,
+      "interface": "key-generation",
+      "passByLibrary": [
+        25,
+        25
+      ],
+      "suite": "keyGen"
+    },
+    {
+      "cases": [
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 1
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 2
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 3
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 4
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 5
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 6
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 7
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 8
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 9
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 10
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 11
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 12
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 13
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 14
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 15
+        }
+      ],
+      "count": 15,
+      "emptyContext": 1,
+      "expectedInvalid": 0,
+      "expectedValid": 0,
+      "group": 1,
+      "hedged": false,
+      "interface": "external-pure",
+      "passByLibrary": [
+        15,
+        15
+      ],
+      "suite": "sigGen"
+    },
+    {
+      "cases": [
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 91
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 92
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 93
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 94
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 95
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 96
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 97
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 98
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 99
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 100
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 101
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 102
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 103
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 104
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 105
+        }
+      ],
+      "count": 15,
+      "emptyContext": 0,
+      "expectedInvalid": 0,
+      "expectedValid": 0,
+      "group": 7,
+      "hedged": false,
+      "interface": "internal-external-mu",
+      "passByLibrary": [
+        15,
+        15
+      ],
+      "suite": "sigGen"
+    },
+    {
+      "cases": [
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 106
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 107
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 108
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 109
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 110
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 111
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 112
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 113
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 114
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 115
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 116
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 117
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 118
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 119
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 120
+        }
+      ],
+      "count": 15,
+      "emptyContext": 0,
+      "expectedInvalid": 0,
+      "expectedValid": 0,
+      "group": 8,
+      "hedged": false,
+      "interface": "internal-message",
+      "passByLibrary": [
+        15,
+        15
+      ],
+      "suite": "sigGen"
+    },
+    {
+      "cases": [
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 181
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 182
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 183
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 184
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 185
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 186
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 187
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 188
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 189
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 190
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 191
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 192
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 193
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 194
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 195
+        }
+      ],
+      "count": 15,
+      "emptyContext": 1,
+      "expectedInvalid": 0,
+      "expectedValid": 0,
+      "group": 13,
+      "hedged": true,
+      "interface": "external-pure",
+      "passByLibrary": [
+        15,
+        15
+      ],
+      "suite": "sigGen"
+    },
+    {
+      "cases": [
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 271
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 272
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 273
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 274
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 275
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 276
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 277
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 278
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 279
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 280
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 281
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 282
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 283
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 284
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 285
+        }
+      ],
+      "count": 15,
+      "emptyContext": 0,
+      "expectedInvalid": 0,
+      "expectedValid": 0,
+      "group": 19,
+      "hedged": true,
+      "interface": "internal-external-mu",
+      "passByLibrary": [
+        15,
+        15
+      ],
+      "suite": "sigGen"
+    },
+    {
+      "cases": [
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 286
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 287
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 288
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 289
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 290
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 291
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 292
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 293
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 294
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 295
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 296
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 297
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 298
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 299
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 300
+        }
+      ],
+      "count": 15,
+      "emptyContext": 0,
+      "expectedInvalid": 0,
+      "expectedValid": 0,
+      "group": 20,
+      "hedged": true,
+      "interface": "internal-message",
+      "passByLibrary": [
+        15,
+        15
+      ],
+      "suite": "sigGen"
+    },
+    {
+      "cases": [
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 1
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 2
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 3
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 4
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 5
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 6
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 7
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 8
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 9
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 10
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 11
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 12
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 13
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 14
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 15
+        }
+      ],
+      "count": 15,
+      "emptyContext": 2,
+      "expectedInvalid": 12,
+      "expectedValid": 3,
+      "group": 1,
+      "hedged": false,
+      "interface": "external-pure",
+      "passByLibrary": [
+        15,
+        15
+      ],
+      "suite": "sigVer"
+    },
+    {
+      "cases": [
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 91
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 92
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 93
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 94
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 95
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 96
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 97
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 98
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 99
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 100
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 101
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 102
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 103
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 104
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 105
+        }
+      ],
+      "count": 15,
+      "emptyContext": 0,
+      "expectedInvalid": 12,
+      "expectedValid": 3,
+      "group": 7,
+      "hedged": false,
+      "interface": "internal-external-mu",
+      "passByLibrary": [
+        15,
+        15
+      ],
+      "suite": "sigVer"
+    },
+    {
+      "cases": [
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 106
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 107
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 108
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 109
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 110
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 111
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 112
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 113
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 114
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 115
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 116
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 117
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 118
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 119
+        },
+        {
+          "fips204": true,
+          "rustcrypto": true,
+          "tcId": 120
+        }
+      ],
+      "count": 15,
+      "emptyContext": 0,
+      "expectedInvalid": 12,
+      "expectedValid": 3,
+      "group": 8,
+      "hedged": false,
+      "interface": "internal-message",
+      "passByLibrary": [
+        15,
+        15
+      ],
+      "suite": "sigVer"
+    }
+  ],
+  "libraries": [
+    "fips204 0.5.0",
+    "ml-dsa 0.1.2"
+  ],
+  "pass": [
+    160,
+    160
+  ],
+  "skippedGroups": [
+    {
+      "count": 25,
+      "group": 2,
+      "parameterSet": "ML-DSA-65",
+      "reason": "only ML-DSA-44 is in scope",
+      "suite": "keyGen"
+    },
+    {
+      "count": 25,
+      "group": 3,
+      "parameterSet": "ML-DSA-87",
+      "reason": "only ML-DSA-44 is in scope",
+      "suite": "keyGen"
+    },
+    {
+      "count": 15,
+      "group": 2,
+      "parameterSet": "ML-DSA-44",
+      "reason": "HashML-DSA separate algorithm",
+      "suite": "sigGen"
+    },
+    {
+      "count": 15,
+      "group": 3,
+      "parameterSet": "ML-DSA-65",
+      "reason": "only ML-DSA-44 is in scope",
+      "suite": "sigGen"
+    },
+    {
+      "count": 15,
+      "group": 4,
+      "parameterSet": "ML-DSA-65",
+      "reason": "only ML-DSA-44 is in scope",
+      "suite": "sigGen"
+    },
+    {
+      "count": 15,
+      "group": 5,
+      "parameterSet": "ML-DSA-87",
+      "reason": "only ML-DSA-44 is in scope",
+      "suite": "sigGen"
+    },
+    {
+      "count": 15,
+      "group": 6,
+      "parameterSet": "ML-DSA-87",
+      "reason": "only ML-DSA-44 is in scope",
+      "suite": "sigGen"
+    },
+    {
+      "count": 15,
+      "group": 9,
+      "parameterSet": "ML-DSA-65",
+      "reason": "only ML-DSA-44 is in scope",
+      "suite": "sigGen"
+    },
+    {
+      "count": 15,
+      "group": 10,
+      "parameterSet": "ML-DSA-65",
+      "reason": "only ML-DSA-44 is in scope",
+      "suite": "sigGen"
+    },
+    {
+      "count": 15,
+      "group": 11,
+      "parameterSet": "ML-DSA-87",
+      "reason": "only ML-DSA-44 is in scope",
+      "suite": "sigGen"
+    },
+    {
+      "count": 15,
+      "group": 12,
+      "parameterSet": "ML-DSA-87",
+      "reason": "only ML-DSA-44 is in scope",
+      "suite": "sigGen"
+    },
+    {
+      "count": 15,
+      "group": 14,
+      "parameterSet": "ML-DSA-44",
+      "reason": "HashML-DSA separate algorithm",
+      "suite": "sigGen"
+    },
+    {
+      "count": 15,
+      "group": 15,
+      "parameterSet": "ML-DSA-65",
+      "reason": "only ML-DSA-44 is in scope",
+      "suite": "sigGen"
+    },
+    {
+      "count": 15,
+      "group": 16,
+      "parameterSet": "ML-DSA-65",
+      "reason": "only ML-DSA-44 is in scope",
+      "suite": "sigGen"
+    },
+    {
+      "count": 15,
+      "group": 17,
+      "parameterSet": "ML-DSA-87",
+      "reason": "only ML-DSA-44 is in scope",
+      "suite": "sigGen"
+    },
+    {
+      "count": 15,
+      "group": 18,
+      "parameterSet": "ML-DSA-87",
+      "reason": "only ML-DSA-44 is in scope",
+      "suite": "sigGen"
+    },
+    {
+      "count": 15,
+      "group": 21,
+      "parameterSet": "ML-DSA-65",
+      "reason": "only ML-DSA-44 is in scope",
+      "suite": "sigGen"
+    },
+    {
+      "count": 15,
+      "group": 22,
+      "parameterSet": "ML-DSA-65",
+      "reason": "only ML-DSA-44 is in scope",
+      "suite": "sigGen"
+    },
+    {
+      "count": 15,
+      "group": 23,
+      "parameterSet": "ML-DSA-87",
+      "reason": "only ML-DSA-44 is in scope",
+      "suite": "sigGen"
+    },
+    {
+      "count": 15,
+      "group": 24,
+      "parameterSet": "ML-DSA-87",
+      "reason": "only ML-DSA-44 is in scope",
+      "suite": "sigGen"
+    },
+    {
+      "count": 15,
+      "group": 2,
+      "parameterSet": "ML-DSA-44",
+      "reason": "HashML-DSA separate algorithm",
+      "suite": "sigVer"
+    },
+    {
+      "count": 15,
+      "group": 3,
+      "parameterSet": "ML-DSA-65",
+      "reason": "only ML-DSA-44 is in scope",
+      "suite": "sigVer"
+    },
+    {
+      "count": 15,
+      "group": 4,
+      "parameterSet": "ML-DSA-65",
+      "reason": "only ML-DSA-44 is in scope",
+      "suite": "sigVer"
+    },
+    {
+      "count": 15,
+      "group": 5,
+      "parameterSet": "ML-DSA-87",
+      "reason": "only ML-DSA-44 is in scope",
+      "suite": "sigVer"
+    },
+    {
+      "count": 15,
+      "group": 6,
+      "parameterSet": "ML-DSA-87",
+      "reason": "only ML-DSA-44 is in scope",
+      "suite": "sigVer"
+    },
+    {
+      "count": 15,
+      "group": 9,
+      "parameterSet": "ML-DSA-65",
+      "reason": "only ML-DSA-44 is in scope",
+      "suite": "sigVer"
+    },
+    {
+      "count": 15,
+      "group": 10,
+      "parameterSet": "ML-DSA-65",
+      "reason": "only ML-DSA-44 is in scope",
+      "suite": "sigVer"
+    },
+    {
+      "count": 15,
+      "group": 11,
+      "parameterSet": "ML-DSA-87",
+      "reason": "only ML-DSA-44 is in scope",
+      "suite": "sigVer"
+    },
+    {
+      "count": 15,
+      "group": 12,
+      "parameterSet": "ML-DSA-87",
+      "reason": "only ML-DSA-44 is in scope",
+      "suite": "sigVer"
+    }
+  ],
+  "sourceManifest": "crypto/ml-dsa-rs/tests/fixtures/acvp/manifest.json"
+}

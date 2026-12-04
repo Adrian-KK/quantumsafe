@@ -1,0 +1,261 @@
+{
+  "deterministicSignatureEqual": true,
+  "failed": 0,
+  "libraries": [
+    "fips204 0.5.0",
+    "ml-dsa 0.1.2"
+  ],
+  "runs": [
+    {
+      "cases": [
+        {
+          "case": "valid",
+          "expected": true,
+          "verified": [
+            true,
+            true
+          ]
+        },
+        {
+          "case": "digestBit0",
+          "expected": false,
+          "verified": [
+            false,
+            false
+          ]
+        },
+        {
+          "case": "publicKeyBit0",
+          "expected": false,
+          "verified": [
+            false,
+            false
+          ]
+        },
+        {
+          "case": "signatureBit0",
+          "expected": false,
+          "verified": [
+            false,
+            false
+          ]
+        },
+        {
+          "case": "nonEmptyContext",
+          "expected": false,
+          "verified": [
+            false,
+            false
+          ]
+        },
+        {
+          "case": "doublePurePrefix",
+          "expected": false,
+          "verified": [
+            false,
+            false
+          ]
+        },
+        {
+          "case": "hexTextMessage",
+          "expected": false,
+          "verified": [
+            false,
+            false
+          ]
+        }
+      ],
+      "mode": "deterministic",
+      "signer": "fips204"
+    },
+    {
+      "cases": [
+        {
+          "case": "valid",
+          "expected": true,
+          "verified": [
+            true,
+            true
+          ]
+        },
+        {
+          "case": "digestBit0",
+          "expected": false,
+          "verified": [
+            false,
+            false
+          ]
+        },
+        {
+          "case": "publicKeyBit0",
+          "expected": false,
+          "verified": [
+            false,
+            false
+          ]
+        },
+        {
+          "case": "signatureBit0",
+          "expected": false,
+          "verified": [
+            false,
+            false
+          ]
+        },
+        {
+          "case": "nonEmptyContext",
+          "expected": false,
+          "verified": [
+            false,
+            false
+          ]
+        },
+        {
+          "case": "doublePurePrefix",
+          "expected": false,
+          "verified": [
+            false,
+            false
+          ]
+        },
+        {
+          "case": "hexTextMessage",
+          "expected": false,
+          "verified": [
+            false,
+            false
+          ]
+        }
+      ],
+      "mode": "deterministic",
+      "signer": "RustCrypto"
+    },
+    {
+      "cases": [
+        {
+          "case": "valid",
+          "expected": true,
+          "verified": [
+            true,
+            true
+          ]
+        },
+        {
+          "case": "digestBit0",
+          "expected": false,
+          "verified": [
+            false,
+            false
+          ]
+        },
+        {
+          "case": "publicKeyBit0",
+          "expected": false,
+          "verified": [
+            false,
+            false
+          ]
+        },
+        {
+          "case": "signatureBit0",
+          "expected": false,
+          "verified": [
+            false,
+            false
+          ]
+        },
+        {
+          "case": "nonEmptyContext",
+          "expected": false,
+          "verified": [
+            false,
+            false
+          ]
+        },
+        {
+          "case": "doublePurePrefix",
+          "expected": false,
+          "verified": [
+            false,
+            false
+          ]
+        },
+        {
+          "case": "hexTextMessage",
+          "expected": false,
+          "verified": [
+            false,
+            false
+          ]
+        }
+      ],
+      "mode": "hedged",
+      "signer": "fips204"
+    },
+    {
+      "cases": [
+        {
+          "case": "valid",
+          "expected": true,
+          "verified": [
+            true,
+            true
+          ]
+        },
+        {
+          "case": "digestBit0",
+          "expected": false,
+          "verified": [
+            false,
+            false
+          ]
+        },
+        {
+          "case": "publicKeyBit0",
+          "expected": false,
+          "verified": [
+            false,
+            false
+          ]
+        },
+        {
+          "case": "signatureBit0",
+          "expected": false,
+          "verified": [
+            false,
+            false
+          ]
+        },
+        {
+          "case": "nonEmptyContext",
+          "expected": false,
+          "verified": [
+            false,
+            false
+          ]
+        },
+        {
+          "case": "doublePurePrefix",
+          "expected": false,
+          "verified": [
+            false,
+            false
+          ]
+        },
+        {
+          "case": "hexTextMessage",
+          "expected": false,
+          "verified": [
+            false,
+            false
+          ]
+        }
+      ],
+      "mode": "hedged",
+      "signer": "RustCrypto"
+    }
+  ],
+  "sameSeedExpandedSecretKeyEqual": true,
+  "sameSeedPublicKeyEqual": true,
+  "verificationAssertions": 56
+}

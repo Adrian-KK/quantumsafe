@@ -1,0 +1,3 @@
+[workspace]
+members = ["crypto/ml-dsa-rs"]
+resolver = "3"

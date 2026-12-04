@@ -1,0 +1,32 @@
+[package]
+name = "quantumsafe-mldsa"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+aes-gcm = { version = "=0.10.3", features = ["zeroize"] }
+argon2 = { version = "=0.5.3", features = ["zeroize"] }
+fips204 = { version = "=0.5.0", default-features = false, features = ["default-rng", "ml-dsa-44"] }
+getrandom = "=0.4.1"
+hex = "=0.4.3"
+http-body-util = "=0.1.3"
+hyper = { version = "=1.8.1", features = ["http1", "server"] }
+hyper-util = { version = "=0.1.20", features = ["tokio"] }
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_json = "=1.0.149"
+subtle = "=2.6.1"
+tempfile = "=3.26.0"
+tiny-keccak = { version = "=2.0.2", features = ["keccak"] }
+tokio = { version = "=1.50.0", features = ["io-util", "macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+zeroize = { version = "=1.8.2", features = ["derive"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_Threading"] }
+
+[dev-dependencies]
+fips204 = { version = "=0.5.0", default-features = false, features = ["default-rng", "ml-dsa-44", "acvp-internal"] }
+flate2 = "=1.1.9"
+ml-dsa = { version = "=0.1.2", features = ["zeroize"] }
+rand_core = "=0.10.0"
+sha2 = "=0.10.9"

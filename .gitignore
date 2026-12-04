@@ -14,3 +14,5 @@ node_modules/
 *.key
 # OS
 .DS_Store
+# Local phase delivery receipt
+/delivery-receipt.json

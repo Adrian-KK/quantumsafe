@@ -1,0 +1,24 @@
+{
+  "name": "quantumsafe-phase3",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "26.1.0",
+    "npm": "11.13.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint packages/sdk",
+    "test": "node --test packages/sdk/signer/digest.test.ts packages/sdk/signer/integration.test.ts packages/sdk/signer/security.test.ts",
+    "demo": "node packages/sdk/signer/demo.ts",
+    "test:security": "node --test packages/sdk/signer/security.test.ts"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.0.0",
+    "oxlint": "1.32.0",
+    "typescript": "5.9.3"
+  }
+}
