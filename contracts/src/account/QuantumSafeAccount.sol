@@ -152,7 +152,10 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, ReentrancyGuard {
         if (Registry.keyId(base) != (replacing ? p.candidateKeyId : bytes32(0))) revert InvalidCandidateKeyId();
         if (replacing && p.newKeyHash == Registry.publicKeyHash(base)) revert CandidateKeyUnchanged();
 
-        (,, bytes32 aCodeHash, bytes32 tCodeHash) = mldsaValidator.inspectPrecomputed(p.newKeyHash);
+        (address aAddr, address tAddr, bytes32 aCodeHash, bytes32 tCodeHash) =
+            mldsaValidator.inspectPrecomputed(p.newKeyHash);
+        // A/T addresses are derived from the factory and key hash. Only the code hashes are persisted.
+        (aAddr, tAddr);
         bytes32 popDigest = Operation.managementPopDigest(header, payload, block.chainid, address(this));
         if (!mldsaValidator.verifyRegistered(p.newKeyHash, popDigest, p.newKeyPoP)) revert InvalidProofOfPossession();
 

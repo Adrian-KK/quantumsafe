@@ -143,6 +143,41 @@ contract Phase4ValidationAuditTest is Test {
         vm.resumeGasMetering();
     }
 
+    function testAdapterRevertsAfterSingleEmptyTProbeWithADeployed() public {
+        address a = Prep.prepareA(factory, golden.pk);
+        (, address t) = MLDSAKeys.addressesOf(address(factory), ML_DSA_44, pkHash);
+        assertEq(a.code.length, 12289);
+        assertEq(t.code.length, 0);
+        bytes memory args = abi.encodeCall(validator.verifyRegistered, (pkHash, golden.digest, golden.signature));
+
+        vm.startDebugTraceRecording();
+        (bool accepted, bytes memory reason) = address(validator).staticcall(args);
+        vm.pauseGasMetering();
+        Vm.DebugStep[] memory steps = vm.stopAndReturnDebugTraceRecording();
+        assertFalse(accepted);
+        assertEq(reason, abi.encodeWithSelector(MLDSAValidator.InvalidPrecomputedData.selector, t));
+
+        // The deployed A completes its size, hash and prefix checks before the sole empty-address probe at T.
+        uint8[4] memory expectedOpcodes = [uint8(0x3b), 0x3f, 0x3c, 0x3b];
+        address[4] memory expectedTargets = [a, a, a, t];
+        uint256 probes;
+        for (uint256 i; i < steps.length; ++i) {
+            Vm.DebugStep memory step = steps[i];
+            if (step.contractAddr != address(validator)) continue;
+            _assertNoEnvironmentOrWrites(step.opcode);
+            assertNotEq(step.opcode, 0x54, "SLOAD");
+            assertFalse(_isCall(step.opcode));
+            if (step.opcode == 0x3b || step.opcode == 0x3c || step.opcode == 0x3f) {
+                assertLt(probes, expectedOpcodes.length);
+                assertEq(step.opcode, expectedOpcodes[probes]);
+                assertEq(step.stack[0], uint256(uint160(expectedTargets[probes])));
+                ++probes;
+            }
+        }
+        assertEq(probes, expectedOpcodes.length);
+        vm.resumeGasMetering();
+    }
+
     function _auditValidation(PackedUserOperation memory op, string memory label) private {
         bytes32 hash = ep.getUserOpHash(op);
         vm.record();

@@ -33,16 +33,20 @@ Run the Solidity commands from `contracts/` with the pinned `forge`, `cast`, `an
 
 The locally available Foundry paths did not contain the executables. The Windows v1.5.1 release archive was downloaded into the ignored tool directory and matched the Phase 3 SHA-256. The compiler matched the official manifest. Rust 1.98.0 used its bundled LLD, the installed Windows SDK and the checksum-verified x64 desktop static CRT. The Windows CRT libraries emitted missing-PDB debug information warnings. The build and tests completed.
 
+The four lint warnings carried over from baseline `a6f36cb` in Forge 1.10.1 are `encode-packed-collision` for the fixed creation bytecode and fixed-width constructor arguments in `AccountFactory.sol`, `reentrancy-eth` for the `nonReentrant` execution path in `QuantumSafeAccount.sol`, and two test-only `environment-read-across-mutation` findings in `QuantumSafeAccount.t.sol` and `LegacyUserOp.sol` from the intentional chain-ID replay test.
+
 ## Tests
 
 | Check | Result |
 |---|---|
 | Phase 2 starting baseline | 41 passed across six suites before implementation and again after installing the locked source. |
-| Phase 4 Foundry | 67 passed across 11 suites, including the 41 baseline regression cases. Two directed registration fuzz tests each completed 1,024 runs. |
+| Phase 4 Foundry | 68 passed across 11 suites, including the 41 baseline regression cases. Six fuzz tests each completed 1,024 runs. |
 | Differential | 20 cases across SKALE fast and slow paths, 40 matching outcomes. Includes both Golden signatures and six negative classes for each, two ACVP `sigGen` positives, two ACVP `sigVer` negatives, an independent RustCrypto hedged positive and a context-signed rejection. |
 | Rust | 12 existing tests passed. The normally ignored public fixture exporter passed in its explicit run. Both Rust libraries agreed on the four ACVP and two additional cross-library outcomes. Four account-bound PoPs also passed daemon verification and on-chain registration. |
 | EntryPoint and security | Each storage mode verified all 48 registry slots after first registration and replacement. Tests covered `AA24` without nonce consumption after external PoP tampering, signed invalid PoP with a consumed nonce and unchanged registry, the same-bundle old-epoch race, missing A/T combinations, malformed ABI, wrong binding fields, stale or redundant candidates, and counterfactual creation. The `initCode` fixture uses a 3M verification budget to cover the Phase 4 code deposit and checks the same Legacy behavior. Operations 2–4 revert with `UnsupportedOperation`. |
-| ERC-7562 | Three audit tests passed. Both validation operations read only `S+0` and `S+1`, write zero slots and call only the ECDSA precompile in the funded trace. The adapter accessed only deployed derived A/T on the ready path and touched zero storage slots. Opcode and access evidence includes the missing-precompute controls. |
+| ERC-7562 | Four audit tests passed. Both validation operations read only `S+0` and `S+1`, write zero slots and call only the ECDSA precompile in the funded trace. The adapter accessed only deployed derived A/T on the ready path and touched zero storage slots. The opcode audit covers missing A and missing T with A deployed. |
+
+The single-call audit uses `missingAccountFunds = 0`, so the trace excludes the prefund `CALL` to the EntryPoint that ERC-7562 permits when funds are missing. [ERC-7562](https://eips.ethereum.org/EIPS/eip-7562)
 
 ## Evidence
 
@@ -57,7 +61,7 @@ The Golden A runtime was 12,289 B with codehash `0x91d5fa2db84b3f1554083cb32c1c0
 | SKALE fast verify, raw 32 B message | 2,648,372 | 2,660 |
 | SKALE slow verify, raw 32 B message | 5,754,283 | 4,004 |
 
-The Foundry call measurements exclude transaction intrinsic gas and calldata pricing. The full adapter frame used 2,675,747 gas on the Golden signature. The four independent Anvil preparation transactions used 5,531,099 and 5,533,614 gas for A and 2,280,824 and 2,280,908 gas for T.
+The Foundry frame figures use Forge 1.5.1 metering, and the Anvil receipt `gasUsed` figures are on-chain measurements that reproduced across the reviewed versions. The Foundry call measurements exclude transaction intrinsic gas and calldata pricing. The full adapter frame used 2,675,747 gas on the Golden signature. The four independent Anvil preparation transactions used 5,531,099 and 5,533,614 gas for A and 2,280,824 and 2,280,908 gas for T.
 
 | Anvil `handleOps` | `validateUserOp` frame | `executeUserOp` frame | Receipt gas used | RPC estimate | Declared gas limit | ABI calldata bytes |
 |---|---:|---:|---:|---:|---:|---:|
@@ -92,9 +96,12 @@ The live archive includes infrastructure and A/T transaction receipts, both `PQK
 
 - Legacy registration requires current ECDSA authorization and possession of the new ML-DSA key. A compromised Legacy ECDSA key can still authorize an attacker-controlled candidate. An external bit flip in `callData` invalidates the signed UserOp hash before nonce consumption. A genuinely authorized bad PoP consumes a nonce and fees once included, with business state rolled back.
 - Preparing A/T is permissionless and separate from the registration bundle. The fixed upstream functions return the existing addresses on duplicate preparation. The account trusts deterministic derivation by the fixed factory and checks the observed code, size and prefix before binding it. It derives A/T from `pkHash`. A replacement preserves its account-derived key ID.
-- ERC-7562 OP-012 permits `GAS` immediately **before** a call, as its gas argument. The account trace and compiled artifact follow that ordering. The adapter path has zero `GAS`, call, storage, blocked environment and creation opcodes. Its disassembly has an unreachable compiler `INVALID` separator after the final unconditional jump and before the trailing runtime data. A direct invalid call to the adapter can still touch one empty address during its size preflight. Phase 4 registration occurs in execution. Phase 5 validation must check the authoritative ready binding before reaching the adapter and reject when that precondition is unmet. Real COD-010 revalidation remains a Bundler-stage check. [ERC-7562](https://eips.ethereum.org/EIPS/eip-7562)
+- The three A/T readiness checks are intentional. `_register` captures the code hashes for the registry, `verifyRegistered` enforces the adapter's preconditions, and SKALE's `load` checks readiness when loading the data. Keeping each check in place preserves correctness and stays within the measured gas thresholds. Returning checked code hashes from a future verification interface could remove the account's separate inspection.
+- ERC-7562 OP-012 permits `GAS` immediately **before** a call, as its gas argument. The account trace and compiled artifact follow that ordering. The adapter path has zero `GAS`, call, storage, blocked environment and creation opcodes. Its disassembly has an unreachable compiler `INVALID` separator after the final unconditional jump and before the trailing runtime data. A direct invalid call to the adapter can still touch one empty address during its size preflight. Real COD-010 revalidation remains a Bundler-stage check. [ERC-7562](https://eips.ethereum.org/EIPS/eip-7562)
 - Anvil uses the public test defaults only. The daemon generates test keys in an isolated transient keystore. Exported fixtures and replay records contain only public test data.
 
 ## Next-stage readiness
 
-The delivered Phase 4 scope wires `operation=1` only, including independently prepared A/T, real PoP verification, first registration, replacement and epoch bump. Phase 5 wires Hybrid AND and PQ-only validation. Phase 6 wires operations 2, 3 and 4 and Guardian recovery. Phase 7 exercises actual private-pool admission and tracing. Phase 8 adds the deferred Fireblocks comparison. The measured SKALE fast path and split registration passed the Phase 4 green thresholds. Phase 5 can use the ready adapter under the stated validation preconditions.
+Before invoking the adapter during validation, Phase 5 must require the registry's `ready` binding (`S+4`) and use its stored `pkHash` (`S+3`). It must also confirm that the bundler treats the factory-derived A/T addresses as account-associated because a bundler may otherwise reject their `EXTCODE*` accesses during validation. Phase 4 invokes the adapter only during execution.
+
+The delivered Phase 4 scope wires `operation=1` only, including independently prepared A/T, real PoP verification, first registration, replacement and epoch bump. Phase 5 wires Hybrid AND and PQ-only validation. Phase 6 wires operations 2, 3 and 4 and Guardian recovery. Phase 7 exercises actual private-pool admission and tracing. Phase 8 adds the deferred Fireblocks comparison. The measured SKALE fast path and split registration passed the Phase 4 green thresholds.
