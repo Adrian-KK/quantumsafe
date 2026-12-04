@@ -8,126 +8,176 @@
     {
       "cases": [
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 1
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 2
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 3
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 4
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 5
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 6
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 7
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 8
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 9
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 10
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 11
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 12
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 13
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 14
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 15
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 16
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 17
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 18
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 19
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 20
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 21
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 22
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 23
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 24
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 25
@@ -149,76 +199,106 @@
     {
       "cases": [
         {
+          "context": "509AE88385F90C82CF85BA0F713374F49D6B391CFDAFF6748ADB96C7020E7EA016685A4B3493791779B640D564E454395BA8AD264DE751ABE51C16FE1085380F5B1EF3C66CD09D4A9186044E5ADC91A1D9A74D3B1EDABF092EC71BD1DE0B9E7E059AB2F5862EE0A9E4CC000CF1807301EEF409AF033EAA0D1379F44D7981179293F6CFCDDD7F95E356517AC9E7D38323159553F59D3174D4688F751B1137FA5E96E8DF75A3889641E9A7E07813139D8895068574E0AD7B726B725674C17F8A37C98DDD855B19299B0933A219A4DF46BE04369B9C6FC4EC736D3B8FCC249F758CC08558",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 1
         },
         {
+          "context": "2A7FB9889ABF0462650E69DDB61FB68081DACC7AB5575FDD9B03696EF137DE8415E052CF7059469774D841AA8801ADECA7542C0D9607C47D4E29E2E057793AA7B9F2DE630C5ED4AEE8638179D4AE077DE4C0E82CDF9776F3435E2D45082EFAF6511558907F91AD90800BA50DFB08DB7C6EEA0F51708CBD12825EF5B9EE55BA8E707D81B02A7568F31258B99CAAF85139181C9AC2BC6B74D3C68305E785C0E839A850064D41F49909ACCBBCE460839688457A7AD78F62DE76CAC3A4C37F15BFCF3D191F408197B492F329",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 2
         },
         {
+          "context": "096B607FE16EABEE6D9AFFF22A6F873D30451C8A8D8BE07474B45F5C6DB4F323734F8E2192258C94307C932A9F421E6A9F441388B90F4D978CF2A46E03DB6A00C59F3549DA278243CED59ADB236C6719226237D8B5B8C3A898684814695B6ACA57B697075B41CDD71CC9417DB8E600D4070DCA6DA5C1B75CA7908BA7FE9F0D0F5352C123416F27ECCFDD9A6C156A39231046B4766ABD1D18DAD877822E9DB4B63656E7F20A111BBC84342AC3DA91351E13B945B25643663A45CC345D2BAB21FAA074FE4A884CDD55F90AB9D1F762E50E36A22E5097552B34A16F3FE86715C63E06",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 3
         },
         {
+          "context": "38715673C9C0133B52D962C91D43088A042E6A1B740B7E1225EDA8448C9455592420F03533E88B7738D8EF00A5E14E9C4DE5BDC63DE00129A68A5B55384B1341D908AB6CE05670C1F5A8FB7634259C8143E1909FD62F61D08CD18BA3A9811F344E24254263917DDE8593F59EB08EFA322D05",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 4
         },
         {
+          "context": "7103A16A567A03C05CC4E60019B7A0830459F62E86DF3CE229D32D6C3DA9996B15F86234177E67A5",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 5
         },
         {
+          "context": "2D698E8FE2BBCC78E854450D2E3C631E67B0957B24379536FA3FF30181070605110E10F721A0533C2360F9C88516FF21E613FB0740F3B03E60B02F36F7F0D8E21DCA232E5E4A3163B8D56ED475F6E72A75EAF15AE924D0353D6E4153040C1192356FBE6C40750CD86EE52B1029EDADA203344209820E51DC3764A36B229F48E4E598C22398EB5EB8F374693A00089AE0D964F34DF0F72AF79257589F2D004CD71F2C18C3CE8706F7813200AC06E3338F03D16B6F766810FE5C90AA9EE2DFEAF4216F1E33979EB245D369B500F586883CF53A7E18F56D463D60B06280CDD9603633F6338E2028C982EA61DDBDA6",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 6
         },
         {
+          "context": "4E8286FF74E7CA6834789B49C378D2383038A53F596EAEF67A3B45C77974709580D5E79F9B22AD796BAF21CA2528FCE140C5746CA0863735212222226136175642C072C05913FEA4A446C690A4D0189D5EA6FD91CAB255F29540B29AC752BF323FC59B3DC55A873D573E1EF679CC76D4BCEA752068571CDDFE381AE15155E3C33C3F5C1AA5",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 7
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 8
         },
         {
+          "context": "ED2CCD849858B74012E7A1EAF8F4AFDB79B8A605648BA0C7BFA1FB3C",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 9
         },
         {
+          "context": "633DDE7EF48EEE5D29C910B4FF635FE89EB43A3F3E1D9F40E8C7B05B0B9E5D945273D8D09BA43ACFE4689BC21DFD0E2382D3C4F0EE2FBD3B0D79232F5DD2C6C58C2EB20D87E2BC63A4296FFB59ADB90CF60E2DD164E9C204815FB25707DEF85364F56FD6090432B0A528DAB1343F9BC0D02B0D56262ABAFB04BB12B993618B7FDBA43AF46E8937036554FB1EE5C7C0941845B8935DD4F89EE9DE5F41089705A047C078F4D3B406",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 10
         },
         {
+          "context": "EE719EB41FA893FC25EAEC26FE4BF59E1B5FFF36E19502EE7384FF90505E18D36B691AE51C34ED985E1CF4F388D083840984F6AF0FBBE90856BBE90D40F2181ADE75F781D0FF22110E0EF1CB9E58AA5C9240836979F64962EBEAE43F45FCA750E8934C33",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 11
         },
         {
+          "context": "164EF840EAE1FEBC17F993E5FF2F164D6699853E632EE4A442CD2B590089ECE5AC79A1C2B76B56090A843A1689AA2263376CE95848A870B710B0AB41EA094051101D9021934DBA4FF1CDE6D4E5F454EE0F166240DBFD023D9B350F72BB48D7F1581F0BDD99317A99ADC4554AE50BEC20226689C2FA99711BFB29530EE767144718CCE0D115765598D85CDA4C18FD66EE43F7D9CF8FEFBD38F12054EECA52F687116E474CF92F17FB3618B1B8D1623C4F171D60DEEF25B56018DA012C728BB18A14ABAE554C7D0BA3D5C8F5444FD612F24DC6797BDD0B33BFC394C905D3ECC42C5D018EE455891590993DE922E579F4E2DFD41937B70F8BA39003DE620EA4E1",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 12
         },
         {
+          "context": "4726C0554C0B07CD1805374F4604253E7CB4E24596744C1E2BC56DC947963C155793DC73A6F391BACE113B584CEDD04F72832564FE085D24996649DDC6D5DF545E833C175498C1A118E14EF398E68574A3339F26EA9A9994AA310B6795AA9B1D05D43FD161738312A90FFE979C0755A5CEDE8761F3E4299D549E8AD7AA6BB11778EBFBEE8B53532B94930B1337ED323509B5D246C1130901C2CA24B5",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 13
         },
         {
+          "context": "02B399281002AAE2EBC3FBF32FFEDF5D5EFAA55DF97E5B05D40850810C40923D6E27E53592651A104E49",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 14
         },
         {
+          "context": "96E8D531B78698D91E650EA5662B5814CB6A7B1F2AA77194D88270C28E9B8E8E35821CD5D9287FE99D35A84B342D8B2ECAF2428C356521B3BDAE5A366F360EC7B043D2F25923060EF6B1854C5A2F4232B9DFF89D623ED1087576F9DF36759A2282037B765F450EC38FA5CB076E9629B78E91AC095990CA2BB9323767E695B3C1B8F3E384E6D0C366E9512E2D6A8B3BACDEE075EA3752156587624722ABF714BDD23593A9430797037BE35C6FF6528D",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 15
@@ -240,76 +320,106 @@
     {
       "cases": [
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 91
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 92
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 93
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 94
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 95
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 96
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 97
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 98
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 99
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 100
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 101
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 102
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 103
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 104
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 105
@@ -331,76 +441,106 @@
     {
       "cases": [
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 106
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 107
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 108
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 109
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 110
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 111
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 112
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 113
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 114
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 115
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 116
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 117
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 118
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 119
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 120
@@ -422,76 +562,106 @@
     {
       "cases": [
         {
+          "context": "039B996E99B3ACC24D7F33F7E1263641C7579EFEF8042854ABD2CBB076",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 181
         },
         {
+          "context": "A764EA7C56E27220034FEDB1288D09BEBEB492DF3E7257DAF4B09A6C5996547534092A1AFB80CF15AB68CEFFFBE3D08D2FB6472E340926D27EE6FD26F71E89D14EE994F81B387505E3C7E96545D6C0F1D7928AE367A25EC80246537085B2DC95CE13D5BBD5A820B999AFD093D22918D25783D9D4",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 182
         },
         {
+          "context": "EF362935E17C6E18895EC00D28762D679AAB8687B42F09C41396383804AF1959EA5D700F023824D8E68A71E2AF3CB7D962810E6B6FC5DF6046",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 183
         },
         {
+          "context": "57060FC80B5D9E44540E1893577A85E3472024D40AEE45B48DF925CDE7C04D5109",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 184
         },
         {
+          "context": "ADFA23DD52046E75455515561CC5B2AC11BD4A88A78B6E16286E03245355131A5EA1DB4D5C540A1DBB0690EAE041E5E438D490FD60DB0788477F325C222A7CD640F69802A9EB80A2BBAB64AF13B6965ACA254ECF2B5310F6A38439DCF6C5C91FB5A4A1779CB00A87A3BC5171D1AB0D815C2822EB49327AE16D35B2B472245E0D1D365A2037F383ED119802A6357E2B5639AC0055D2E65510C5D86A209D1B20A66287F0FD01462D5D7DF5D19F4340BAD75550D093CAC0940D335C67645001E2E23845E6F05580A6093FCB1667F4896D2C3DBA217FFE58EB4877467EA84F6C28935CC528B06CF89176D0CFEBB5090B53B104B6D07895",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 185
         },
         {
+          "context": "175421DCC56119CFFE93FE2C4870060DA4E32D1A5DBBD83AC95F74B4EEB6AB1A0C2ADB9CA320C0E910B821649B23E74988EBE67C",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 186
         },
         {
+          "context": "229E3CC694FC2340D154AE5C1396A4ED279717665438C104B8E7B2E42FAE19B054CCE5A61076892A7F5F89E77CF48B573C5DFF35366C7508454C3C1D27A39F5B3C2A509FEDE14A26CC4DD3",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 187
         },
         {
+          "context": "8CDDEF61196D33A04D1497F26A75701F0A010A176EC39C9432E931BFDED133A3D053A92366349AAE82E01DAAFF1E732A620E9462BCCF3235015596B31BB6816BBE9711DE9FD22E9F64C7E6A1F99DEAC89D4D75603DF13AE13249F694D4FF7669821647E9E61177D76FD254F7B1647EF7EA6AB3911F03820680F7EF17AA9D71B8BF98067795D43250DE9564",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 188
         },
         {
+          "context": "B4E34727166A2C57E437FD9622CF97BEBA84AE65900EA8352A3DDAF8EBEFF7E6C6D394F0F11013646B45375DE710B5364A5016D180E58E48D438372ACE989C1B95E5A7D805E20FD0562F4A1E567C6D6268A990880A8DCB6DAC99D300E16993B6648DD955721EE0DBD9215E4C523AE2A7391894624E01A96F3A1AF7E6BDE8F2B47B9D593824A67AFD0CDF89B4FC0688A37F90E9D31E0F54BDC6FEFCED1BECBB63D55B52DBDE623822ECB372A3BF706D360813D2784BC810CE78379B5CC867B07E824824693C90B65209349C2EDDCDF5615AC454CC6B3DABFAC48F6B95B4425688E15070B4D2C7FB5DDF3DB6F7C3D45DE3CC4F9E1FEF92CEF2FDF63138ED9590",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 189
         },
         {
+          "context": "96A399FD207BA85EE60461E26DCA31D8CB802B3EFFA34F2C1EDDD1A3AB0CA48B59F1CCD854F70B24F2B4226B5EE6DF9154C2B73082E372637CEEF52C9F9A12096F",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 190
         },
         {
+          "context": "95607FB31701559F5BEC3415D61FDCE4395CAB370C76FA086F888E71584BDA2679A4DF3FC1282CAE5F506B6064D5E0BB1D60702D21B16D749F41DC44B0B5EFC74D99EAB7DAFA45A98ACDE979EB9A494BCC3F26481227BF645BB93906D1B77B48C956FBAD20ADFA44A88255E115C92ED948ADFC2BFEB91D49470B64D53EED2CE0AEFE43197491F9C86B24022F70066FC08E77F4FE9829470D6F6F3F1A756568AAB2C6E78489BD513CAC945545C78DB88625D93AA798DFA79583CDD7C5CEA55DC06AC9BD298C9499C91E8CDD3FBFCADA46350DBFD226D2736FF07419238670C989",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 191
         },
         {
+          "context": "2F9D4DDCE9F153E7E9F2C21CB4FB3AF9E7FB10EE4B58716587BF6EC97C7633E67ABEE88E5A24EF2B96C829C6A0C803F1B8B8F79A44EC23172BA801D91DEAB013B963E5B8ECF3B1DF9655DA6E709D0D88988BB42C8AED495F76D4810C04868071379A63AD519C7C6CE581878D4C99ECADB4055F9D5BE7AD1D103654685F97611EE226085C4AC18EF8290F14370A5A96CB3DE1A365A4639740F6AE6FDF94A57BF9B992E7E265298E586B0301F328A4CB8016E90EDB911BB0CA096E86D91AF9FB2A023CDBD6DAACB54BBC3480542DA1AE7C8789D890CF7D369568C18E1A744A",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 192
         },
         {
+          "context": "F418B2A382AB0FA1FB919B1E1881DE3B25647426D1F45697F0FD8D832FDA21984FB4E68A2A3BE84617F9D8275E40873ABA5F828D58C2B6DBA2DDDE6AF2269BD3B8F95E9FBB999BA8F2CCE988CFF875CF677FA9CAAEDA92AD53A223C5E3DA130081A71FD30FEEB9632A3067EB70097DC5A3C24405271C7BD8CD6D8D75FDC5D85AB759914CBD1892AC84D1E72AB3601BE117208B",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 193
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 194
         },
         {
+          "context": "3F4C17BA2F422D103C82A66C27980849D8A0297528212F3555101DF75E38AA260CC1547A9CBB9D59582700CD13C46FE85D5A",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 195
@@ -513,76 +683,106 @@
     {
       "cases": [
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 271
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 272
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 273
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 274
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 275
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 276
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 277
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 278
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 279
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 280
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 281
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 282
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 283
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 284
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 285
@@ -604,76 +804,106 @@
     {
       "cases": [
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 286
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 287
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 288
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 289
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 290
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 291
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 292
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 293
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 294
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 295
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 296
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 297
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 298
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 299
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 300
@@ -695,76 +925,106 @@
     {
       "cases": [
         {
+          "context": "DAEAFEAC07A77576C9745A052D5D34FC4E7A7B132953C3ECD3E9FBD162E26FABE709C4D807DB3CBD3188036F3C823E10E8A097C05345D39FC206874465A6FFCDE497886C6E1D9CE53ACF58FDF286F25B2E617861B053426F7533F5A4C1768C8986F6F52FDD6C726101481396B449D2B8AA48BBF23085C3D9C765D8E07E9E2E4E660C47C43E9DA3E953A9E7732D0AD44E147442EFC5F296CDBA34CD8156C60AE9BC41A08998E62DEC3780E5C7537E0E94E72EA68987EA8F0695DFAB6B8ADB6A38703BF23B9EBB7DBAFDCAD954F92CAD66A0575DC0FE7B25AE7C3F4415A12AB711D5DFF301E4AEEB44EFA504AD980B46DAF54C96",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 1
         },
         {
+          "context": "",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 2
         },
         {
+          "context": "AAB66C13CEBE090DFE95A7DCE78F8F1E10BB79026E794945158B2409412E31DEB91FCD3FACD7498C0FCC45EDEA1BCC24A270917504754577F619EA184A18DA448292F8B3B3318EA1307E77B3F1405F00A36F221B72B471B1D381713B797A0A8680362D491C7094C48B0329752618F867546392549F5A7BB0DB142448F61AA45AF39ECCEAA7B46436C4C176ED644DC6F7C967561ED4FD244D21D5FD80A6588602F08EC2EC10C2CFAB816652C4A79C85D994CAA17C1D95E8B68BDCAD775FE59C17861E89E9265AC26AE473B3BDB4B029CE4C5D6543700C217A78E947D22DB31E35230674D16AD137FA0E11893E10619FD2AEDA2B7E1BC01EFAF0F4BB5E54D07C",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 3
         },
         {
+          "context": "E6749894E34ADEF9FADFCDF1B99DBC28A2E40D5366F19DE3F95EA4CF4E24148DD10C1F31FE0A6B27322C53DB25226551C5DEDFA14823BF05A6979F4E7110264EBAF3141FEF81078185557626F7437B98AC15E07572CE80E52B0EB3058CF07DA9534B1FA1BA1267A554526FC809EB145A9D2B3FEEB97999D994CF3156275BD4F51E80110C9E18C3EB0499EE0CA814B55C65DA6060E59B296457BDB97EFE6B3E425E18DCBE487935FE8B248AE3DEF1974D4D2FC266",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 4
         },
         {
+          "context": "67CA3DE71130CD4E954D731849B612D09F305222891CD33804FEC73AD51636944659CF68F69D12ED23D79AACB783",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 5
         },
         {
+          "context": "",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 6
         },
         {
+          "context": "F27EFC5C8141BBFE4075A002E2B452021597D98DC712CEA390628633F8CDB85CB04C9CF9A358766FA2239B38781611A83229DE6205B8578F789FB5F7B05E22DBAD1819F35C852BF4FADF461FA14642455A37921AA86675C940F97FCE4D704EE9433C7FBA5C6BDFC54487C87B829788F76D0268FF4865172CD3765E3C4A6F7BC35AC8B7293EB048C237DA80C092483F9E35CA3EC934A9B1FA66BD6AA52D169FC4485BC3C136BEC1ABCB9CA9FA607EEA3D1B8C52EA34C31E1E8AEDE8FF5B145FE0D4E03E7D865B2B88B5728C53C73CE84EBDC6BA8DF674A586D9491D6147761D58EF713649CDA704D619495FD94AF868A84F2F76796D4E510B",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 7
         },
         {
+          "context": "52B00D35B9C7515BD50760C48AEB2CFFE4B06E103E1B290A1C1054CE0D5DFA2EF3FA67BC49A1844DFA34462F8BE7801F3693DFE383FAF6BA6C56D73D144B901B36ECAC0B0B6293C394F20B35D59661F34E691A9D79311B9F06721EDC64184005691BC5EDDBCE89503058149F9AFC2C8B333B555551F937FBD987DA94B2C41CA891A5320122942FA3BE6C97B02DF527E006D1A080C1D2AB9C1DE7810A7247BCC8094294C2DD335DD4BC1627FC9654E35B924DDC6F8C25EB26670F358069",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 8
         },
         {
+          "context": "9A17E65797227355E065BD59899D858D97672FC98DECB484CB8DF53889B21B32B19B0B98F9AC8E1FB6A8B897B6891D83B5320B24D1B382A6B0E00425412AFE98FD73E2A7203BC0A28B007D0F926465D0B33763874A18A694422CD3BA4F1A2034B84AFB1B5AD1BA19BA553D7848C4D2839A5340625EB6E2F88F3C78DB557AF8C979C5D464E7FF24F399C23E2D1135D1BA07283447E399F98DAFE31B7EC454DBF8",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 9
         },
         {
+          "context": "8DBCFC3519E8880BE21BCE65D1611C535AE1385D0CDF4C3820C72A15BD151E6BAA32DA773DEC87C439CDEEC46384DEE48B06DE90E0CCE567333A22A1ADC2D9D1E032EAB045A85A38711929F1477F724268D7D897E6FE9D94E3201F9825F9DD63BF3544D6C747BB649EC58E7D61C88752D2479A8A2598062408",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 10
         },
         {
+          "context": "129C5A48051D51CAF78F7F7503464E98828C9A987B91215379F02AEF3B33ADFD72344977A799D48719059AA2367B54F31ED92288B146745C1401E2DAA56AD09131B6F158396D71A515",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 11
         },
         {
+          "context": "C3FE36818839EEFB2B07203C6C6250FB9CFF1D1B50AD51FD7779E30DA538D7102C7EE91CDD488667379F9A23DD7D7A483E8BF7F2E05C21AC1B14CA0FA0259BC62AFEB9E7AB8F8794F2FD77715A6D114189843241FE020FE66594AC65DC7865AE11F590EFBF03CD71CDF6F4EF428640C779A68806D4ACBBBBEE79EA7800548BE6EDBAF79B348BE8118A06EDBABDFD5F4F0CACBA675F53680990C47AA7155878BAB1B2EDA1D64D74340EE8593DB54B806820FFD0790F3C99",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 12
         },
         {
+          "context": "7311A02F3BB451BA86B02E0F26DFAAF4BC85E69B0B47FD5787FD034A92F47C9643D14B8829861E9F70C274791B142C1DE17E097A4140CFBF99CAB65A53C27DFA294A2452FC8B72C6FF27DBDB0696223E57570D0FEEA5E0672448139C4D1EC74C9E7A0F3D538474EE8EF81F22A8F3",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 13
         },
         {
+          "context": "8DB1BCA43BF7F91CFC70D5D1B7FA893AB3BE272B8D40AA500B5349BF95599CA0CD972508F7463E891C8E61A0D4C5AE93ADFD2AB0D216AFB2BAB3EB7A8015AB5D11AA97668E3738DE6FFA423CF36404F6CDCAD540B7AE4A64FDB3403024AD835ECB5405D8BB7C5E833EE15F1D7AAD65FAE40F28047476B2168252E2ECBA77BFCE17BDE9585FE8",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 14
         },
         {
+          "context": "8E3B102E5015B094619E01AADACE7A8EDDDFA706AE83D133A564331AE61D4EBBC6B2FF0E5D47F9341CDAB6C80379B2601A29A85D7AFAF68E496E764A4ACC6F176704248D2F94B8853D2200A4111AA11CAE7EE65535B5C0EB3F2EA316CD37571C7FC8E3",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 15
@@ -786,76 +1046,106 @@
     {
       "cases": [
         {
+          "context": "",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 91
         },
         {
+          "context": "",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 92
         },
         {
+          "context": "",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 93
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 94
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 95
         },
         {
+          "context": "",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 96
         },
         {
+          "context": "",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 97
         },
         {
+          "context": "",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 98
         },
         {
+          "context": "",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 99
         },
         {
+          "context": "",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 100
         },
         {
+          "context": "",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 101
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 102
         },
         {
+          "context": "",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 103
         },
         {
+          "context": "",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 104
         },
         {
+          "context": "",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 105
@@ -877,76 +1167,106 @@
     {
       "cases": [
         {
+          "context": "",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 106
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 107
         },
         {
+          "context": "",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 108
         },
         {
+          "context": "",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 109
         },
         {
+          "context": "",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 110
         },
         {
+          "context": "",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 111
         },
         {
+          "context": "",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 112
         },
         {
+          "context": "",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 113
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 114
         },
         {
+          "context": "",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 115
         },
         {
+          "context": "",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 116
         },
         {
+          "context": "",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 117
         },
         {
+          "context": "",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 118
         },
         {
+          "context": "",
+          "expectedValid": false,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 119
         },
         {
+          "context": "",
+          "expectedValid": true,
           "fips204": true,
           "rustcrypto": true,
           "tcId": 120

@@ -1,0 +1,260 @@
+{
+  "title": "Phase 3 close-loop: N1-N3",
+  "status": "pass",
+  "branch": "feat/phase3-mldsa-integration",
+  "implementationCommit": "ee3b0970df127ee7001668b39b58c3f4ea843f2f",
+  "contractBaseline": "08680ca",
+  "currentValidationPlatform": "Windows",
+  "toolchains": {
+    "rust": "1.98.0",
+    "node": "26.1.0",
+    "npm": "11.13.0",
+    "foundry": "1.5.1",
+    "solc": "0.8.30"
+  },
+  "changes": {
+    "N1": {
+      "files": [
+        {
+          "path": "crypto/ml-dsa-rs/src/vectors.rs",
+          "lines": [
+            348,
+            354
+          ]
+        },
+        {
+          "path": "docs/archive/phase3/acvp-report.json",
+          "lines": [
+            1,
+            1503
+          ],
+          "pureSigVerCaseRecordsStart": 926
+        }
+      ],
+      "validation": [
+        {
+          "command": "cargo test --locked nist_acvp_ml_dsa_44",
+          "environment": {
+            "QS_PHASE3_EVIDENCE": "target/phase3-close-loop/evidence"
+          },
+          "exitCode": 0,
+          "tests": {
+            "passed": 1,
+            "failed": 0
+          },
+          "result": "Regenerated the ACVP archive. Verified both added fields on all 160 cases and matched every pre-existing field to the base report."
+        }
+      ],
+      "acvp": {
+        "sha256": "bb1e052b232621e161b72f2e9b21e5b542683e44760239ed3c4bf41d12a6a460",
+        "caseCount": 160,
+        "countsBySuite": {
+          "keyGen": 25,
+          "sigGen": 90,
+          "sigVer": 45
+        },
+        "skippedGroupCount": 29,
+        "skipped": 455,
+        "libraries": [
+          "fips204 0.5.0",
+          "ml-dsa 0.1.2"
+        ],
+        "pass": [
+          160,
+          160
+        ],
+        "fail": [
+          0,
+          0
+        ],
+        "priorFieldsMatchBase": true,
+        "pureSigVer": {
+          "group": 1,
+          "emptyContext": 2,
+          "expectedValid": 3,
+          "expectedInvalid": 12,
+          "emptyContextCases": [
+            {
+              "context": "",
+              "expectedValid": false,
+              "fips204": true,
+              "rustcrypto": true,
+              "tcId": 2,
+              "reportLine": 939
+            },
+            {
+              "context": "",
+              "expectedValid": false,
+              "fips204": true,
+              "rustcrypto": true,
+              "tcId": 6,
+              "reportLine": 967
+            }
+          ],
+          "nonemptyContextPositive": {
+            "tcId": 1,
+            "contextBytes": 243,
+            "expectedValid": true,
+            "reportLine": 932
+          }
+        },
+        "sigGenEmptyContextPositives": [
+          {
+            "group": 1,
+            "tcId": 8,
+            "context": "",
+            "expectedValid": true
+          },
+          {
+            "group": 13,
+            "tcId": 194,
+            "context": "",
+            "expectedValid": true
+          }
+        ],
+        "fieldSemantics": {
+          "context": "Source hex string. An empty or absent context is recorded as an empty string.",
+          "expectedValid": "The source testPassed flag for sigVer. KeyGen and sigGen are successful known-answer cases and use true. Group expected-valid and expected-invalid counters cover source sigVer flags."
+        }
+      }
+    },
+    "N2": {
+      "files": [
+        {
+          "path": "crypto/ml-dsa-rs/src/service.rs",
+          "lines": [
+            229,
+            367
+          ]
+        },
+        {
+          "path": "packages/sdk/signer/security.test.ts",
+          "lines": [
+            284,
+            289
+          ]
+        },
+        {
+          "path": "docs/phase3-acceptance-report.md",
+          "lines": [
+            73
+          ]
+        }
+      ],
+      "validation": [
+        "npm test",
+        "npm run test:security"
+      ],
+      "rateLimit": {
+        "windowSeconds": 10,
+        "missingBearerStatus": 401,
+        "invalidBearerStatus": 401,
+        "authenticatedRequestsAccepted": 96,
+        "nextAuthenticatedRequestStatus": 429
+      },
+      "securityAudit": {
+        "runtime": "win32",
+        "httpResponseBodies": 148,
+        "rejectedResponses": 40,
+        "leakMatches": {
+          "processOrResponses": 0,
+          "logFiles": 0
+        },
+        "gracefulShutdowns": 3
+      }
+    },
+    "N3": {
+      "files": [
+        {
+          "path": "docs/phase3-acceptance-report.md",
+          "lines": [
+            64
+          ]
+        },
+        {
+          "path": "delivery-receipt.json",
+          "lines": [
+            1503,
+            1523
+          ],
+          "scope": "Local ignored receipt"
+        }
+      ],
+      "verification": {
+        "item": "Live Linux permission and SIGINT/SIGTERM exercise",
+        "status": "verified",
+        "source": "phase3-verification-note.md",
+        "sourceLines": [
+          65,
+          73
+        ],
+        "testedCommit": "ee3b0970df127ee7001668b39b58c3f4ea843f2f",
+        "privateDirectoryMode": "0700",
+        "sessionTokenMode": "0600",
+        "signalExitCodes": {
+          "SIGINT": 0,
+          "SIGTERM": 0
+        },
+        "tokenRemovedAfterEachSignal": true,
+        "survivingDaemons": 0,
+        "sourceSha256": "2072a2227a2e9fc2bf32712e6e974a392f4ccd5633b2ef7a64e835507b24fd9d",
+        "execution": "Independent Linux VM replay on the implementation commit. The current close-loop runs used Windows."
+      }
+    }
+  },
+  "requiredChecks": [
+    {
+      "command": "cargo test --locked",
+      "exitCode": 0,
+      "tests": {
+        "passed": 12,
+        "failed": 0,
+        "unit": 11,
+        "service": 1
+      }
+    },
+    {
+      "command": "cargo fmt --check",
+      "exitCode": 0,
+      "result": "Format check passed."
+    },
+    {
+      "command": "cargo clippy --locked --all-targets -- -D warnings",
+      "exitCode": 0,
+      "warnings": 0
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "tests": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "command": "npm run test:security",
+      "exitCode": 0,
+      "tests": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "command": "forge test --root contracts",
+      "exitCode": 0,
+      "suites": 6,
+      "tests": {
+        "passed": 41,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "command": "git diff --exit-code 08680ca -- contracts/",
+      "exitCode": 0,
+      "result": "Empty diff."
+    }
+  ]
+}

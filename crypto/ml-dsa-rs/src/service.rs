@@ -226,7 +226,7 @@ impl State {
         if request.method() == Method::GET && size.exact() != Some(0) {
             return Err(INVALID_REQUEST);
         }
-        self.take_request()
+        Ok(())
     }
 }
 
@@ -364,6 +364,7 @@ async fn request_result(
 ) -> Result<(StatusCode, Value), Issue> {
     state.guard(&request)?;
     state.authorize(&request).await?;
+    state.take_request()?;
     request.headers_mut().remove(AUTHORIZATION);
     let (parts, body) = request.into_parts();
     let body = Limited::new(body, BODY_LIMIT)

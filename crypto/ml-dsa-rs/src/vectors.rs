@@ -345,7 +345,13 @@ fn nist_acvp_ml_dsa_44() {
                         failed[i] += 1;
                     }
                 }
-                outcomes.push(json!({"tcId":tc_id,"fips204":result[0],"rustcrypto":result[1]}));
+                outcomes.push(json!({
+                    "tcId": tc_id,
+                    "context": case["context"].as_str().unwrap_or(""),
+                    "expectedValid": expected["testPassed"].as_bool().unwrap_or(true),
+                    "fips204": result[0],
+                    "rustcrypto": result[1],
+                }));
             }
             let fips_pass = outcomes
                 .iter()

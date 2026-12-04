@@ -197,8 +197,6 @@ test("defensive loopback boundaries and zero-leak audit", { timeout: 90000 }, as
       ["Access-Control-Request", 403, { headers: ["Access-Control-Request-Headers: authorization"] }, "browser_request_rejected"],
       ["forwarding header", 403, { headers: ["X-Forwarded-Host: example.invalid"] }, "browser_request_rejected"],
       ["OPTIONS", 403, { method: "OPTIONS" }, "browser_request_rejected"],
-      ["missing Bearer", 401, { auth: null }, "unauthorized"],
-      ["bad Bearer", 401, { auth: Buffer.alloc(64, 48) }, "unauthorized"],
       ["duplicate Authorization", 401, { headers: ["Authorization: Bearer duplicate"] }, "unauthorized"],
       ["query credential", 400, { auth: null, path: "/health?token=" + old.toString("ascii") }, "invalid_request"],
       ["absolute-form target", 400, { path: "http://" + server.host + "/health" }, "invalid_request"],
@@ -283,6 +281,8 @@ test("defensive loopback boundaries and zero-leak audit", { timeout: 90000 }, as
 
     server = await startDaemon({ password, trace: true });
     const rateToken = trackToken(await readFile(server.tokenFile));
+    await observe(server, rateToken, "missing Bearer", 401, { auth: null }, "unauthorized");
+    await observe(server, rateToken, "bad Bearer", 401, { auth: Buffer.alloc(64, 48) }, "unauthorized");
     for (let index = 0; index < 96; index += 1) {
       await observe(server, rateToken, "request before rate limit " + (index + 1), 200);
     }
