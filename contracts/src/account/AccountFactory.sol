@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.30;
+
+import {Create2} from "@openzeppelin/contracts/utils/Create2.sol";
+import {IEntryPoint} from "@account-abstraction/interfaces/IEntryPoint.sol";
+import {StorageMode} from "../registry/AccountPolicy.sol";
+import {KeyRegistryStorage as Registry} from "../registry/KeyRegistryStorage.sol";
+import {QuantumSafeAccount} from "./QuantumSafeAccount.sol";
+
+contract AccountFactory {
+    IEntryPoint public immutable entryPoint;
+    StorageMode public immutable storageMode;
+
+    constructor(IEntryPoint entryPoint_, StorageMode storageMode_) {
+        if (address(entryPoint_) == address(0)) revert QuantumSafeAccount.InvalidEntryPoint();
+        entryPoint = entryPoint_;
+        storageMode = storageMode_;
+    }
+
+    function createAccount(address owner, bytes32 salt) external returns (QuantumSafeAccount account) {
+        address predicted = getAddress(owner, salt);
+        if (predicted.code.length != 0) return QuantumSafeAccount(payable(predicted));
+        return new QuantumSafeAccount{salt: salt}(owner, entryPoint, storageMode, salt);
+    }
+
+    function getAddress(address owner, bytes32 salt) public view returns (address predicted) {
+        if (owner == address(0)) revert QuantumSafeAccount.InvalidOwner();
+        bytes32 initCodeHash = keccak256(
+            abi.encodePacked(type(QuantumSafeAccount).creationCode, abi.encode(owner, entryPoint, storageMode, salt))
+        );
+        predicted = Create2.computeAddress(salt, initCodeHash);
+        Registry.deriveKeyId(predicted, salt);
+    }
+}

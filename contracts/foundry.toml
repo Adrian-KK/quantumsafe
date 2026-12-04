@@ -1,0 +1,28 @@
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+libs = ["lib"]
+remappings = [
+    "@account-abstraction/=lib/account-abstraction/contracts/",
+    "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
+    "forge-std/=lib/forge-std/src/",
+]
+solc_version = "0.8.30"
+auto_detect_solc = false
+evm_version = "prague"
+optimizer = true
+optimizer_runs = 200
+via_ir = true
+bytecode_hash = "none"
+cbor_metadata = false
+gas_limit = 60000000
+block_gas_limit = 60000000
+fs_permissions = [{ access = "write", path = "./cache/phase2-entrypoint.json" }]
+
+[fuzz]
+runs = 1024
+
+[lint]
+severity = ["high", "med", "low"]

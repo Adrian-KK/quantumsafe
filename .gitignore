@@ -2,6 +2,7 @@
 out/
 cache/
 broadcast/
+/contracts/lib/
 # Rust
 target/
 # Node

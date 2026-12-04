@@ -4,6 +4,23 @@
 
 ## 固定版本
 
+### Phase 2 工具链
+
+| 依赖 | 精确版本 | Solidity 兼容核对 |
+|---|---|---|
+| Foundry（forge、cast、anvil） | `1.5.1-v1.5.1`，`b0a9dd9ceda36f63e2326ce530c10e6916f4b8a2`，maxperf | Windows 通过 `foundryup --install 1.5.1` 安装并验证签名证明。[发布页](https://github.com/foundry-rs/foundry/releases/tag/v1.5.1) |
+| Solidity | `0.8.30+commit.73712a01` | `prague`、optimizer 开启、200 runs、via IR。Windows 编译器 SHA-256 为 `ccbd3ed44d5fbd26fe039702d403421f1212d2e8752e3cbe3bfd074986911586`。[官方编译器清单](https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/windows-amd64/list.json) |
+| account-abstraction | `v0.7.0`，`7af70c8993a6f42973f520ae0752386a5032abe7` | EntryPoint 及 SenderCreator `^0.8.23`。编译通过。[EntryPoint](https://github.com/eth-infinitism/account-abstraction/blob/7af70c8993a6f42973f520ae0752386a5032abe7/contracts/core/EntryPoint.sol) |
+| OpenZeppelin Contracts | `v5.3.0`，`e4f70216d759d8e6a64144a9e1f7bbeed78e7079`（MIT） | ECDSA 与 ReentrancyGuard `^0.8.20`。编译通过。[ECDSA](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/e4f70216d759d8e6a64144a9e1f7bbeed78e7079/contracts/utils/cryptography/ECDSA.sol) · [ReentrancyGuard](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/e4f70216d759d8e6a64144a9e1f7bbeed78e7079/contracts/utils/ReentrancyGuard.sol) |
+| SKALE（Phase 4 来源） | `088fee22dcacfc788fbf79bcc1b62daf4f26a5cf` | 固定快照 `src/**/*.sol` 均采用 `^0.8.24`，满足 `0.8.30`。其上游复现配置固定 `0.8.37`。Phase 2 核对源码 pragma。[Factory](https://github.com/skalenetwork/mldsa-solidity/blob/088fee22dcacfc788fbf79bcc1b62daf4f26a5cf/src/MLDSAKeyFactory.sol) · [上游配置](https://github.com/skalenetwork/mldsa-solidity/blob/088fee22dcacfc788fbf79bcc1b62daf4f26a5cf/foundry.toml) |
+| forge-std（仅测试／脚本） | `v1.10.0`，`8bbcf6e3f8f62f419e5429a0bd89331c85c37824` | [发布页](https://github.com/foundry-rs/forge-std/releases/tag/v1.10.0) |
+
+Anvil 固定 Prague、60,000,000 block gas limit。Prague 与编译目标一致并支持 EIP-7623 calldata floor，Phase 2 的本地交易仅采用此分叉的 Gas 规则。[EIP-7623](https://eips.ethereum.org/EIPS/eip-7623)
+
+从 `contracts/` 运行 `./script/install-dependencies.ps1`。安装器按完整提交下载并核对 SHA-256，提取至被 Git 忽略的 `lib/`。归档安装遵循禁止克隆的交付要求。项目源码通过 remapping 引用上游接口与库，GPL-3.0 EntryPoint 实现仅由测试和脚本依赖。
+
+### Phase 1 基线与后续依赖
+
 下列「已核实」指 Step 1 核对的源码、标签、许可证或上游测试描述。部署、端到端接收及项目差分结论使用独立的后续证据。
 
 | 依赖 | 版本和固定提交 | 许可证 | 用途 | 核实状态与来源 |
@@ -23,7 +40,7 @@
 
 来源为 Step 1 §2–3、§8。以上是锁定上游的测量口径，项目差分和 Gas 复测待核实。
 
-所列提交作为实验复现基线。部署引用 v0.7 官方发布地址，旧 `deployments/*.json` 中的 v0.6 地址 `0x5FF137…2789` 仅用于识别误配。OpenZeppelin ECDSA 的 low-s 接口以 [v5.0.0 库源码](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.0.0/contracts/utils/cryptography/ECDSA.sol) 为设计引用（MIT）。项目最终用到的 OpenZeppelin、Solidity compiler、Foundry／Anvil、Node／TypeScript 工具链和传递依赖应在相关实施阶段锁定。本次七项的固定版本已经明确。来源为规格 §0.1、§4、§5.2 和 Step 1 §1–5。
+所列提交作为实验复现基线。部署引用 v0.7 官方发布地址，旧 `deployments/*.json` 中的 v0.6 地址 `0x5FF137…2789` 仅用于识别误配。Phase 1 的 OpenZeppelin ECDSA low-s 接口以 [v5.0.0 库源码](https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.0.0/contracts/utils/cryptography/ECDSA.sol) 为设计引用（MIT）。Node／TypeScript 工具链和后续传递依赖在相关实施阶段锁定。来源为规格 §0.1、§4、§5.2 和 Step 1 §1–5。
 
 Phase 8 的账户存储对照中，方案 A 保留完整 pk 供导出／诊断，方案 B 省略副本。两者同用 `pkHash` 定位 SKALE A/T 快验，共享每钥 A/T 部署与普通交易输入。验证器 Gas 基准单独控制输入、预计算状态、编译优化、硬分叉和冷暖访问条件；A/B 记录写入、占用、导出／诊断及摊销。详见 [ADR-013](adr/ADR-013.md)。
 
