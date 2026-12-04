@@ -1,0 +1,14 @@
+Compiling 78 files with Solc 0.8.30
+Solc 0.8.30 finished in 230.21s
+Compiler run successful with warnings:
+Warning (2018): Function state mutability can be restricted to pure
+   --> lib/mldsa-solidity/src/MLDSA.sol:193:5:
+    |
+193 |     function verifyInternal(ParamSet set, bytes memory publicKey, bytes memory mPrime, bytes memory signature)
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
+Warning (2018): Function state mutability can be restricted to pure
+   --> lib/mldsa-solidity/src/MLDSA.sol:350:5:
+    |
+350 |     function verifyPrecomputedInternal(ParamSet set, bytes memory blob, bytes memory mPrime, bytes memory signature)
+    |     ^ (Relevant source part starts here and spans across multiple lines).

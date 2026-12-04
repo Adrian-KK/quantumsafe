@@ -4,7 +4,7 @@
 
 ## 固定版本
 
-### Phase 2 工具链
+### Phase 2–4 Solidity 工具链
 
 | 依赖 | 精确版本 | Solidity 兼容核对 |
 |---|---|---|
@@ -18,6 +18,22 @@
 Anvil 固定 Prague、60,000,000 block gas limit。Prague 与编译目标一致并支持 EIP-7623 calldata floor，Phase 2 的本地交易仅采用此分叉的 Gas 规则。[EIP-7623](https://eips.ethereum.org/EIPS/eip-7623)
 
 从 `contracts/` 运行 `./script/install-dependencies.ps1`。安装器按完整提交下载并核对 SHA-256，提取至被 Git 忽略的 `lib/`。归档安装遵循禁止克隆的交付要求。项目源码通过 remapping 引用上游接口与库，GPL-3.0 EntryPoint 实现仅由测试和脚本依赖。
+
+Linux 使用 `bash script/install-dependencies.sh [archive-directory]`。两个平台使用相同的归档、提交、SHA-256 与 `.pinned-commit` 标记。
+
+### Phase 4 归档与源码核对
+
+| 归档 | 完整提交 | codeload tar.gz SHA-256 |
+|---|---|---|
+| `skalenetwork/mldsa-solidity` | `088fee22dcacfc788fbf79bcc1b62daf4f26a5cf` | `6392a5357cae43c435057943c1a66e8d08004113b6aabfd53757a0f47addd65c` |
+| `skalenetwork/pq-verifier-interface` | `6efa8e3eed3d89c301856e3fa8bb74b63eaa9f02` | `e0a57f257ccb7714544977bb8d716ef0f703af18a4af7c615aaa2bf8d206640b` |
+
+- `MLDSAKeyFactory.sol` 同时定义 `MLDSAKeys`。`registerA(ParamSet,bytes)` 与 `registerT(ParamSet,bytes)` 返回数据合约地址，地址已有代码时直接返回。`commitA(ParamSet,bytes)` 返回 `bytes32`，已有承诺时复用。`storeA(ParamSet,bytes32,bytes)` 返回 A 地址，缺少承诺或数据不匹配时回滚，A 已存储时直接返回。准备器额外拒绝非零但尺寸不符的 runtime。固定快照中的重复准备直接返回，简报中关于重复部署回滚的推论与源码行为有出入。
+- `addressesOf(factory,set,pkHash)` 使用 `CREATE2` 的 `0xff || factory || salt || keccak256(DATA_INITCODE)`。A 与 T 的 salt 分别以 `MLDSA.A_hat` 和 `MLDSA.tr_t_hat` 域分隔，包含 `set` 和 `pkHash`。ML-DSA-44 的 `ParamSet.unwrap(ML_DSA_44) == 0`。预计算 runtime 为 `STOP || Â`（12,289 B）与 `STOP || tr || t̂`（3,137 B）。
+- `MLDSAKeys.verify(address,ParamSet,bytes32,bytes memory,bytes memory)` 调用 `verifyPrecomputed`，其 Pure 入口内部构建 `00 00 || message`。不存在 A/T 或签名无效时返回 `false`。`MLDSAVerifier` 在没有准备数据时改走慢路径。其 `IPQVerifier.sol` 来自锁定 gitlink，只用于独立对照；它的 ML-DSA-44 算法 ID 是 `0x0101`。
+- 项目固定 `0.8.30 / prague / optimizer 200 / via IR`，上游固定 `0.8.37 / optimizer 200 / via IR`。锁定源码在项目配置下编译成功，`MLDSA.sol` 对两个内部函数给出 `pure` 可用性提示。字节码和 Gas 采用项目口径。
+
+Phase 4 锁定四项决策。A/T 由独立准备交易部署，注册 UserOp 只读核验并写入账户。Legacy 只有一个候选槽，替换须版本严格相等且公钥哈希不同，每次成功登记推进 epoch，Legacy 活跃 keyId 恒为零。独立且无存储的不可升级适配器固定工厂，账户仅走快路径。Phase 4 只集成 SKALE，ADR-010 中的 Fireblocks 差分与基准延期至 Phase 8。
 
 ### Phase 1 基线与后续依赖
 

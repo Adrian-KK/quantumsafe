@@ -6,33 +6,63 @@ import {IAccountExecute} from "@account-abstraction/interfaces/IAccountExecute.s
 import {IEntryPoint} from "@account-abstraction/interfaces/IEntryPoint.sol";
 import {PackedUserOperation} from "@account-abstraction/interfaces/PackedUserOperation.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import {CanonicalABI as ABI} from "../codec/CanonicalABI.sol";
 import {ManagementCodec as Operation} from "../codec/ManagementCodec.sol";
 import {SignatureEnvelopeCodec as Signature} from "../codec/SignatureEnvelopeCodec.sol";
 import {StorageMode, LEGACY, INITIAL_POLICY_EPOCH} from "../registry/AccountPolicy.sol";
 import {KeyRegistryStorage as Registry} from "../registry/KeyRegistryStorage.sol";
 import {ECDSAValidator} from "../validators/ECDSAValidator.sol";
+import {IMLDSAValidator} from "../validators/IMLDSAValidator.sol";
 
 contract QuantumSafeAccount is IAccount, IAccountExecute, ReentrancyGuard {
     error InvalidOwner();
     error InvalidEntryPoint();
+    error InvalidMLDSAValidator();
     error OnlyEntryPoint();
     error UnsupportedOperation(uint8 operation);
     error UnsupportedMode(uint8 mode);
     error PolicySnapshotMismatch();
     error SelfCall();
     error ExecutionFailed();
+    error InvalidCandidateKeyId();
+    error InvalidPublicKeyHash();
+    error CandidateVersionMismatch();
+    error CandidateKeyUnchanged();
+    error InvalidProofOfPossession();
+
+    event PQKeyRegistered(
+        bytes32 indexed keyId,
+        bytes32 indexed publicKeyHash,
+        uint64 keyVersion,
+        uint64 policyEpoch,
+        bool isReplacement,
+        bytes32 aCodeHash,
+        bytes32 tCodeHash
+    );
+
+    // The registry stores the SKALE parameter set. RegisterPayload uses algorithm ID 0x0101.
+    uint8 private constant ML_DSA_44_PARAM_SET = 0;
 
     IEntryPoint public immutable entryPoint;
     StorageMode public immutable storageMode;
     bytes32 public immutable keySalt;
+    IMLDSAValidator public immutable mldsaValidator;
 
-    constructor(address owner, IEntryPoint entryPoint_, StorageMode storageMode_, bytes32 salt) {
+    constructor(
+        address owner,
+        IEntryPoint entryPoint_,
+        StorageMode storageMode_,
+        bytes32 salt,
+        IMLDSAValidator validator
+    ) {
         if (owner == address(0)) revert InvalidOwner();
         if (address(entryPoint_) == address(0)) revert InvalidEntryPoint();
+        if (address(validator) == address(0)) revert InvalidMLDSAValidator();
         Registry.deriveKeyId(address(this), salt);
         entryPoint = entryPoint_;
         storageMode = storageMode_;
         keySalt = salt;
+        mldsaValidator = validator;
         bytes32 base = Registry.baseSlot(address(this));
         Registry.writeSigner(base, owner);
         Registry.writePolicy(base, LEGACY, INITIAL_POLICY_EPOCH);
@@ -54,8 +84,12 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, ReentrancyGuard {
         bytes32 base = Registry.baseSlot(address(this));
         (Operation.Header memory header, bytes calldata payload) = Operation.decodeHeader(userOp.callData);
         _checkSnapshot(base, header);
-        (address target,,) = Operation.decodeExecution(payload);
-        if (target == address(this)) revert SelfCall();
+        if (header.operation == Operation.EXECUTE) {
+            (address target,,) = Operation.decodeExecution(payload);
+            if (target == address(this)) revert SelfCall();
+        } else {
+            Operation.decodeRegister(payload);
+        }
 
         Signature.Envelope memory envelope = Signature.decode(userOp.signature);
         if (envelope.mode != LEGACY) revert UnsupportedMode(envelope.mode);
@@ -78,7 +112,12 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, ReentrancyGuard {
 
     function executeUserOp(PackedUserOperation calldata userOp, bytes32) external override nonReentrant onlyEntryPoint {
         (Operation.Header memory header, bytes calldata payload) = Operation.decodeHeader(userOp.callData);
-        _checkSnapshot(Registry.baseSlot(address(this)), header);
+        bytes32 base = Registry.baseSlot(address(this));
+        _checkSnapshot(base, header);
+        if (header.operation == Operation.REGISTER) {
+            _register(base, header, payload);
+            return;
+        }
         (address target, uint256 value, bytes calldata data) = Operation.decodeExecution(payload);
         if (target == address(this)) revert SelfCall();
         (bool success,) = target.call{value: value}(data);
@@ -103,8 +142,35 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, ReentrancyGuard {
         return Registry.codeHashes(Registry.baseSlot(address(this)));
     }
 
+    function _register(bytes32 base, Operation.Header memory header, bytes calldata payload) private {
+        Operation.RegisterPayload memory p = Operation.decodeRegister(payload);
+        if (p.candidateKeyId != Registry.deriveKeyId(address(this), keySalt)) revert InvalidCandidateKeyId();
+        if (keccak256(p.newPublicKey) != p.newKeyHash) revert InvalidPublicKeyHash();
+        (uint64 currentVersion,,) = Registry.keyMetadata(base);
+        if (currentVersion != p.expectedCandidateVersion) revert CandidateVersionMismatch();
+        bool replacing = currentVersion != 0;
+        if (Registry.keyId(base) != (replacing ? p.candidateKeyId : bytes32(0))) revert InvalidCandidateKeyId();
+        if (replacing && p.newKeyHash == Registry.publicKeyHash(base)) revert CandidateKeyUnchanged();
+
+        (,, bytes32 aCodeHash, bytes32 tCodeHash) = mldsaValidator.inspectPrecomputed(p.newKeyHash);
+        bytes32 popDigest = Operation.managementPopDigest(header, payload, block.chainid, address(this));
+        if (!mldsaValidator.verifyRegistered(p.newKeyHash, popDigest, p.newKeyPoP)) revert InvalidProofOfPossession();
+
+        uint64 newVersion = currentVersion + 1;
+        uint64 newEpoch = header.expectedEpoch + 1;
+        // The canonical Register payload has six head words. The first dynamic field is the public key.
+        (bytes calldata publicKey,) = ABI.tail(payload, 4 * 32, 6 * 32);
+        Registry.writeKey(base, p.candidateKeyId, p.newKeyHash, newVersion, ML_DSA_44_PARAM_SET, true);
+        Registry.writePublicKey(base, storageMode, publicKey);
+        Registry.writeCodeHashes(base, aCodeHash, tCodeHash);
+        Registry.writePolicy(base, LEGACY, newEpoch);
+        emit PQKeyRegistered(p.candidateKeyId, p.newKeyHash, newVersion, newEpoch, replacing, aCodeHash, tCodeHash);
+    }
+
     function _checkSnapshot(bytes32 base, Operation.Header memory header) private view {
-        if (header.operation != Operation.EXECUTE) revert UnsupportedOperation(header.operation);
+        if (header.operation != Operation.EXECUTE && header.operation != Operation.REGISTER) {
+            revert UnsupportedOperation(header.operation);
+        }
         (uint8 mode, uint64 epoch) = Registry.policy(base);
         if (mode != LEGACY) revert UnsupportedMode(mode);
         if (header.expectedMode != LEGACY || header.expectedKeyId != bytes32(0) || header.expectedEpoch != epoch) {

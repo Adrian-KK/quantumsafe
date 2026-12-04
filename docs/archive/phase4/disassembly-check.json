@@ -1,0 +1,43 @@
+{
+  "QuantumSafeAccount": {
+    "runtimeBytes": 10841,
+    "disassembly": "QuantumSafeAccount.disasm.txt.gz",
+    "sha256": "1490435fe4a987b2b2f81c0dc43baa7e0d8a2ba6981b037504867bfca03a8ea6",
+    "opcodeCounts": {
+      "SLOAD": 14,
+      "SSTORE": 9,
+      "TIMESTAMP": 0,
+      "TLOAD": 0,
+      "TSTORE": 0,
+      "CREATE": 0,
+      "CREATE2": 0,
+      "GAS": 5,
+      "CALL": 2,
+      "STATICCALL": 3,
+      "EXTCODESIZE": 0,
+      "EXTCODEHASH": 0,
+      "EXTCODECOPY": 0
+    }
+  },
+  "MLDSAValidator": {
+    "runtimeBytes": 14244,
+    "disassembly": "MLDSAValidator.disasm.txt.gz",
+    "sha256": "cd261cdef1406c06c5cea6cf70202ba63a39e4dd6a25f7f4882aafe35642a7f3",
+    "compilerDataSeparator": "INVALID at 0x3783, after the unconditional JUMP at 0x3782 and before 32 bytes of runtime data",
+    "opcodeCounts": {
+      "SLOAD": 0,
+      "SSTORE": 0,
+      "TIMESTAMP": 0,
+      "TLOAD": 0,
+      "TSTORE": 0,
+      "CREATE": 0,
+      "CREATE2": 0,
+      "GAS": 0,
+      "CALL": 0,
+      "STATICCALL": 0,
+      "EXTCODESIZE": 4,
+      "EXTCODEHASH": 2,
+      "EXTCODECOPY": 5
+    }
+  }
+}

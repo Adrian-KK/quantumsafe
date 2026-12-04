@@ -6,12 +6,14 @@ import {Vm} from "forge-std/Vm.sol";
 import {IEntryPoint} from "@account-abstraction/interfaces/IEntryPoint.sol";
 import {PackedUserOperation} from "@account-abstraction/interfaces/PackedUserOperation.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import {MLDSAKeyFactory} from "mldsa-solidity/MLDSAKeyFactory.sol";
 import {AccountFactory} from "../src/account/AccountFactory.sol";
 import {QuantumSafeAccount} from "../src/account/QuantumSafeAccount.sol";
 import {CanonicalABI as ABI} from "../src/codec/CanonicalABI.sol";
 import {ManagementCodec as Management} from "../src/codec/ManagementCodec.sol";
 import {SignatureEnvelopeCodec as Signature} from "../src/codec/SignatureEnvelopeCodec.sol";
 import {StorageMode} from "../src/registry/AccountPolicy.sol";
+import {MLDSAValidator} from "../src/validators/MLDSAValidator.sol";
 import {EntryPointFixture} from "./helpers/EntryPointFixture.sol";
 import {AnvilTestKeys} from "./helpers/AnvilTestKeys.sol";
 import {LegacyUserOp as Ops} from "./helpers/LegacyUserOp.sol";
@@ -51,6 +53,7 @@ contract ExecutionGuardProbe {
 contract QuantumSafeAccountTest is Test {
     IEntryPoint private ep;
     AccountFactory private factory;
+    MLDSAValidator private validator;
     QuantumSafeAccount private account;
     ExecutionTarget private target;
     address private owner;
@@ -61,7 +64,8 @@ contract QuantumSafeAccountTest is Test {
 
     function setUp() public {
         ep = EntryPointFixture.mount();
-        factory = new AccountFactory(ep, StorageMode.A);
+        validator = new MLDSAValidator(address(new MLDSAKeyFactory()));
+        factory = new AccountFactory(ep, StorageMode.A, validator);
         // 仅测试密钥. Public Anvil default account #0 is the local fixture owner.
         owner = vm.addr(AnvilTestKeys.FIRST);
         account = factory.createAccount(owner, bytes32(0));
@@ -97,6 +101,9 @@ contract QuantumSafeAccountTest is Test {
         vm.deal(predicted, 1 ether);
         PackedUserOperation memory op =
             Ops.make(predicted, 0, address(target), 0, abi.encodeCall(ExecutionTarget.add, (9)));
+        // Counterfactual verification also pays for the larger Phase 4 account runtime's code deposit.
+        uint256 creationVerificationGas = 3_000_000;
+        op.accountGasLimits = bytes32((creationVerificationGas << 128) | 250_000);
         op.initCode =
             bytes.concat(bytes20(address(factory)), abi.encodeCall(AccountFactory.createAccount, (owner, salt)));
         op.signature = Ops.sign(ep, op, 0, 0);
@@ -107,7 +114,7 @@ contract QuantumSafeAccountTest is Test {
         _assertUserOpEvent(op, true);
         assertGt(predicted.code.length, 0);
         assertEq(target.total(), 9);
-        uint256 prefund = (1_500_000 + 250_000 + 50_000) * 2 gwei;
+        uint256 prefund = (creationVerificationGas + 250_000 + 50_000) * 2 gwei;
         assertEq(predicted.balance, 1 ether - prefund);
         assertEq(ep.balanceOf(predicted), prefund - beneficiary.balance);
         assertEq(ep.getNonce(predicted, 0), 1);
@@ -172,7 +179,9 @@ contract QuantumSafeAccountTest is Test {
         bytes memory payload = abi.encode(address(account), 0, bytes(""));
         op.callData = Ops.route(0, 1, bytes32(0), 1, payload);
         _expectAccountRevert(op, abi.encodeWithSelector(QuantumSafeAccount.SelfCall.selector));
-        for (uint8 operation = 1; operation <= 4; ++operation) {
+        op.callData = Ops.route(1, 1, bytes32(0), 1, bytes(""));
+        _expectAccountRevert(op, abi.encodeWithSelector(ABI.NonCanonicalABI.selector));
+        for (uint8 operation = 2; operation <= 4; ++operation) {
             op.callData = Ops.route(operation, 1, bytes32(0), 1, bytes(""));
             _expectAccountRevert(
                 op, abi.encodeWithSelector(QuantumSafeAccount.UnsupportedOperation.selector, operation)
@@ -339,7 +348,7 @@ contract QuantumSafeAccountTest is Test {
 
         ExecutionGuardProbe probe = new ExecutionGuardProbe();
         QuantumSafeAccount isolated =
-            new QuantumSafeAccount(owner, IEntryPoint(address(probe)), StorageMode.B, bytes32(0));
+            new QuantumSafeAccount(owner, IEntryPoint(address(probe)), StorageMode.B, bytes32(0), validator);
         PackedUserOperation memory nested =
             Ops.make(address(isolated), 0, address(target), 0, abi.encodeCall(ExecutionTarget.add, (5)));
         PackedUserOperation memory outer = Ops.make(
@@ -359,7 +368,7 @@ contract QuantumSafeAccountTest is Test {
     function testExecutionEntryChecksSelfCallAndUnsupportedOperation() public {
         ExecutionGuardProbe probe = new ExecutionGuardProbe();
         QuantumSafeAccount isolated =
-            new QuantumSafeAccount(owner, IEntryPoint(address(probe)), StorageMode.B, bytes32(0));
+            new QuantumSafeAccount(owner, IEntryPoint(address(probe)), StorageMode.B, bytes32(0), validator);
         PackedUserOperation memory op = Ops.make(address(isolated), 0, address(isolated), 0, bytes(""));
         vm.expectRevert(QuantumSafeAccount.SelfCall.selector);
         probe.forward(isolated, op);

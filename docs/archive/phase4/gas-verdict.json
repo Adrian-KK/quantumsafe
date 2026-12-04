@@ -1,0 +1,166 @@
+{
+  "verdict": "green",
+  "measurements": {
+    "skaleFoundryCalls": [
+      {
+        "name": "registerA",
+        "gas": 5493615,
+        "calldataBytes": 1412
+      },
+      {
+        "name": "registerT",
+        "gas": 2238818,
+        "calldataBytes": 1412
+      },
+      {
+        "name": "commitA",
+        "gas": 2840074,
+        "calldataBytes": 1412
+      },
+      {
+        "name": "storeA",
+        "gas": 2655199,
+        "calldataBytes": 12420
+      },
+      {
+        "name": "SKALE fast verify",
+        "gas": 2648372,
+        "calldataBytes": 2660
+      },
+      {
+        "name": "SKALE slow verify",
+        "gas": 5754283,
+        "calldataBytes": 4004
+      }
+    ],
+    "adapterFoundryFrameGas": 2675747,
+    "anvil": {
+      "key1.registerA": {
+        "gasUsed": 5531099,
+        "estimatedGas": 5568607,
+        "gasLimit": 5668607,
+        "calldataBytes": 1412,
+        "calldataGas": 21368,
+        "calldataFloorIncludingBase": 74420
+      },
+      "key1.registerT": {
+        "gasUsed": 2280824,
+        "estimatedGas": 2288532,
+        "gasLimit": 2388532,
+        "calldataBytes": 1412,
+        "calldataGas": 21368,
+        "calldataFloorIncludingBase": 74420
+      },
+      "key2.registerA": {
+        "gasUsed": 5533614,
+        "estimatedGas": 5571122,
+        "gasLimit": 5671122,
+        "calldataBytes": 1412,
+        "calldataGas": 21452,
+        "calldataFloorIncludingBase": 74630
+      },
+      "key2.registerT": {
+        "gasUsed": 2280908,
+        "estimatedGas": 2288616,
+        "gasLimit": 2388616,
+        "calldataBytes": 1412,
+        "calldataGas": 21452,
+        "calldataFloorIncludingBase": 74630
+      },
+      "aFirst": {
+        "gasUsed": 3932376,
+        "estimatedGas": 4827971,
+        "gasLimit": 4927971,
+        "calldataBytes": 5220,
+        "calldataGas": 68208,
+        "calldataFloorIncludingBase": 191520,
+        "validateUserOp": {
+          "gasUsed": 32443,
+          "gasForwarded": 500000,
+          "selector": "0x19822f7c",
+          "error": null
+        },
+        "executeUserOp": {
+          "gasUsed": 3752578,
+          "gasForwarded": 4500000,
+          "selector": "0x8dd7712f",
+          "error": null
+        }
+      },
+      "aReplacement": {
+        "gasUsed": 3123568,
+        "estimatedGas": 4810751,
+        "gasLimit": 4910751,
+        "calldataBytes": 5220,
+        "calldataGas": 68088,
+        "calldataFloorIncludingBase": 191220,
+        "validateUserOp": {
+          "gasUsed": 32443,
+          "gasForwarded": 500000,
+          "selector": "0x19822f7c",
+          "error": null
+        },
+        "executeUserOp": {
+          "gasUsed": 2960990,
+          "gasForwarded": 4500000,
+          "selector": "0x8dd7712f",
+          "error": null
+        }
+      },
+      "bFirst": {
+        "gasUsed": 3021518,
+        "estimatedGas": 4827911,
+        "gasLimit": 4927911,
+        "calldataBytes": 5220,
+        "calldataGas": 68148,
+        "calldataFloorIncludingBase": 191370,
+        "validateUserOp": {
+          "gasUsed": 32443,
+          "gasForwarded": 500000,
+          "selector": "0x19822f7c",
+          "error": null
+        },
+        "executeUserOp": {
+          "gasUsed": 2841780,
+          "gasForwarded": 4500000,
+          "selector": "0x8dd7712f",
+          "error": null
+        }
+      },
+      "bReplacement": {
+        "gasUsed": 2912514,
+        "estimatedGas": 4810647,
+        "gasLimit": 4910647,
+        "calldataBytes": 5220,
+        "calldataGas": 68016,
+        "calldataFloorIncludingBase": 191040,
+        "validateUserOp": {
+          "gasUsed": 32411,
+          "gasForwarded": 500000,
+          "selector": "0x19822f7c",
+          "error": null
+        },
+        "executeUserOp": {
+          "gasUsed": 2750040,
+          "gasForwarded": 4500000,
+          "selector": "0x8dd7712f",
+          "error": null
+        }
+      }
+    }
+  },
+  "budgets": {
+    "fastVerificationGreen": 3500000,
+    "firstRegistrationModeAGreen": 6000000,
+    "selectionTarget": 8390000,
+    "preparationGreen": 8000000,
+    "builderLimit": 15100000,
+    "hardCap": 16777216,
+    "rundlerValidation": 8000000,
+    "canonicalValidation": 500000
+  },
+  "phase6Comparison": {
+    "twoFastAdapterFramesOnly": 5351494,
+    "includesAccountAndEntryPointOverhead": false
+  }
+}

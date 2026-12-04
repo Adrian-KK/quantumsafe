@@ -64,5 +64,119 @@
                           "sha256":  "09404115e6ae01df4d7da39d26923f5e7d0f4f4aa8337968e06151ec322e4013",
                           "bytes":  13956
                       }
-                  ]
+                  ],
+    "phase4": {
+        "artifacts": [
+            {
+                "source": "mldsa-solidity",
+                "url": "https://codeload.github.com/skalenetwork/mldsa-solidity/tar.gz/088fee22dcacfc788fbf79bcc1b62daf4f26a5cf",
+                "reachable": true,
+                "sha256": "6392a5357cae43c435057943c1a66e8d08004113b6aabfd53757a0f47addd65c",
+                "bytes": 1484001,
+                "commit": "088fee22dcacfc788fbf79bcc1b62daf4f26a5cf"
+            },
+            {
+                "source": "pq-verifier-interface",
+                "url": "https://codeload.github.com/skalenetwork/pq-verifier-interface/tar.gz/6efa8e3eed3d89c301856e3fa8bb74b63eaa9f02",
+                "reachable": true,
+                "sha256": "e0a57f257ccb7714544977bb8d716ef0f703af18a4af7c615aaa2bf8d206640b",
+                "bytes": 4709,
+                "commit": "6efa8e3eed3d89c301856e3fa8bb74b63eaa9f02"
+            },
+            {
+                "source": "account-abstraction",
+                "url": "https://codeload.github.com/eth-infinitism/account-abstraction/tar.gz/7af70c8993a6f42973f520ae0752386a5032abe7",
+                "reachable": true,
+                "sha256": "1332720ec19c0b20e21d4803bfa8c4accee8b48635797d88027374223f25c11d",
+                "bytes": 1316945,
+                "commit": "7af70c8993a6f42973f520ae0752386a5032abe7"
+            },
+            {
+                "source": "openzeppelin-contracts",
+                "url": "https://codeload.github.com/OpenZeppelin/openzeppelin-contracts/tar.gz/e4f70216d759d8e6a64144a9e1f7bbeed78e7079",
+                "reachable": true,
+                "sha256": "49c41e34c683c6593932aa6c5485e621e61ec55d2b9c7c74b5e1aed99c9715a5",
+                "bytes": 5264396,
+                "commit": "e4f70216d759d8e6a64144a9e1f7bbeed78e7079"
+            },
+            {
+                "source": "forge-std",
+                "url": "https://codeload.github.com/foundry-rs/forge-std/tar.gz/8bbcf6e3f8f62f419e5429a0bd89331c85c37824",
+                "reachable": true,
+                "sha256": "8b2279ebeb0ba8954b43492d75e00957482a11c93dd46ef0d436a5e11c702a1a",
+                "bytes": 105053,
+                "commit": "8bbcf6e3f8f62f419e5429a0bd89331c85c37824"
+            },
+            {
+                "source": "SKALE root tree",
+                "url": "https://api.github.com/repos/skalenetwork/mldsa-solidity/git/trees/088fee22dcacfc788fbf79bcc1b62daf4f26a5cf",
+                "reachable": true,
+                "sha256": "1782acb302a7d03a0ff9d1e0d0a7992e9e48e05bde7c783c3df2b32a4fac50cb",
+                "bytes": 3529,
+                "commit": "088fee22dcacfc788fbf79bcc1b62daf4f26a5cf"
+            },
+            {
+                "source": "SKALE gitlinks",
+                "url": "https://api.github.com/repos/skalenetwork/mldsa-solidity/git/trees/1d6fc75935ea16392f093b77831945b9b79af1cb",
+                "reachable": true,
+                "sha256": "3b20b48dd32728a7b30ad3d6b2c14d81ff5b24e5673b3782753b47d64bd542af",
+                "bytes": 671,
+                "commit": "088fee22dcacfc788fbf79bcc1b62daf4f26a5cf"
+            },
+            {
+                "source": "Foundry 1.5.1 Windows",
+                "url": "https://github.com/foundry-rs/foundry/releases/download/v1.5.1/foundry_v1.5.1_win32_amd64.zip",
+                "reachable": true,
+                "sha256": "293fedd9ad45eb9d774008815dbda820bddd3c85cab3baf55a0be3775e86d5ae",
+                "bytes": 67807810,
+                "commit": "b0a9dd9ceda36f63e2326ce530c10e6916f4b8a2"
+            },
+            {
+                "source": "Solidity 0.8.30 Windows",
+                "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/windows-amd64/solc-windows-amd64-v0.8.30+commit.73712a01.exe",
+                "reachable": true,
+                "sha256": "ccbd3ed44d5fbd26fe039702d403421f1212d2e8752e3cbe3bfd074986911586",
+                "bytes": 10314240,
+                "commit": "73712a01"
+            },
+            {
+                "source": "Solidity compiler manifest",
+                "url": "https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/windows-amd64/list.json",
+                "reachable": true,
+                "sha256": "869b32f275c349294ebc0b4cdd1acfb269185ed4d4996c1a0989228a42894ceb",
+                "bytes": 53957
+            },
+            {
+                "source": "Visual Studio 17 release channel",
+                "url": "https://aka.ms/vs/17/release/channel",
+                "version": "17.14.45",
+                "reachable": true,
+                "bytes": 91688,
+                "sha256": "44a3e7dc44486c945abdc1fae97e7e22de4d05e80f03b00e9302ba4b72c3e0e3"
+            },
+            {
+                "source": "Visual Studio package catalogue",
+                "url": "https://download.visualstudio.microsoft.com/download/pr/95995f57-8355-4ff5-8d90-a7e1669fb3b3/da49c304df0fff4e75c20849171840a06840e845ce814104d709dfb5cd461668/VisualStudio.vsman",
+                "version": "17.14.45",
+                "reachable": true,
+                "bytes": 17959942,
+                "sha256": "d1d8109899558618035724949673f69f8c1b5704f542a2e76f31d87e425d5710",
+                "catalogueHashMatch": false
+            },
+            {
+                "source": "MSVC x64 static CRT",
+                "url": "https://download.visualstudio.microsoft.com/download/pr/67cf767c-5e71-47c2-a54a-cd5631e28942/f01f701a7bcd9587a340898c851424f6a52bb913a70c185ff0d5bf0288c5831a/Microsoft.VC.14.44.17.14.CRT.x64.Desktop.base.vsix",
+                "version": "14.44.35226",
+                "reachable": true,
+                "bytes": 50776097,
+                "sha256": "f01f701a7bcd9587a340898c851424f6a52bb913a70c185ff0d5bf0288c5831a"
+            }
+        ],
+        "cargo": {
+            "source": "crates.io",
+            "reachable": true,
+            "cachedArchivesVerifiedAgainstCargoLock": 93,
+            "cargoLockSha256": "247f95238e6ecfcc4cb851ecb938fbae333696cfba936aa32e32861e0a8c1bce"
+        }
+    }
 }

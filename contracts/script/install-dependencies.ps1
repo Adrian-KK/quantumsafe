@@ -19,6 +19,16 @@ $pins = @(
         Name = 'forge-std'; Repo = 'foundry-rs/forge-std'
         Commit = '8bbcf6e3f8f62f419e5429a0bd89331c85c37824'
         Sha256 = '8B2279EBEB0BA8954B43492D75E00957482A11C93DD46EF0D436A5E11C702A1A'
+    },
+    @{
+        Name = 'mldsa-solidity'; Repo = 'skalenetwork/mldsa-solidity'
+        Commit = '088fee22dcacfc788fbf79bcc1b62daf4f26a5cf'
+        Sha256 = '6392A5357CAE43C435057943C1A66E8D08004113B6AABFD53757A0F47ADDD65C'
+    },
+    @{
+        Name = 'pq-verifier-interface'; Repo = 'skalenetwork/pq-verifier-interface'
+        Commit = '6efa8e3eed3d89c301856e3fa8bb74b63eaa9f02'
+        Sha256 = 'E0A57F257CCB7714544977BB8D716EF0F703AF18A4AF7C615AAA2BF8D206640B'
     }
 )
 

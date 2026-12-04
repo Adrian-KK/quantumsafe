@@ -1,0 +1,70 @@
+{
+  "sha256": {
+    "contracts/test/fixtures/phase4-acvp.json": "e31d28c893bacdb5e11e07ccdbc8298f4771d4d61d863d30707c7bc07ac6b2a2",
+    "contracts/test/fixtures/phase4-cross.json": "01cece09daa05e6ed295774388e0951c5aff4af82a83b52a194765e587b0401b",
+    "contracts/test/fixtures/phase4-pop.json": "2d3e15a41d478514e75ccbf057b58290a4c921af5b130d5ecaca1cedf8012230",
+    "crypto/ml-dsa-rs/tests/fixtures/phase4-golden.json": "48e610d0a3d1b232b1a7bcfa4042dd636d169bb6eef3b24f08cacec4f589ae0a",
+    "crypto/ml-dsa-rs/tests/fixtures/phase2-digests.json": "ad09a56f1beb73da50fd8f00ccd6fb29d0e6dffea89d4283d60b48f5fef765d5"
+  },
+  "acvp": {
+    "archive": "Phase 3 AES-GCM/gzip archive, manifest checked by its existing decoder",
+    "oracles": [
+      "fips204 0.5.0",
+      "ml-dsa 0.1.2"
+    ],
+    "cases": {
+      "sigGen_194": {
+        "messageBytes": 6393,
+        "expected": true
+      },
+      "sigGen_8": {
+        "messageBytes": 4608,
+        "expected": true
+      },
+      "sigVer_2": {
+        "messageBytes": 8192,
+        "expected": false
+      },
+      "sigVer_6": {
+        "messageBytes": 6142,
+        "expected": false
+      }
+    }
+  },
+  "proofOfPossession": {
+    "source": "Phase 3 daemon /v1/sign/pop and /v1/verify, hedged test-only keys",
+    "chainId": 31337,
+    "keyFactory": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+    "validator": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+    "accounts": {
+      "A": {
+        "accountFactory": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+        "account": "0xd9aE2f23aBCc5DE170f268Ae33aa524f49A14000",
+        "keySalt": "0x785a84b4f6d51cdeb6d39df6821cca01bceab671dffcec62a43b8ae3be73b919",
+        "derivedKeyId": "0x29483655f66a422119ea7bcb6a9169f1ca5fce489b6626173941f1b021354d8a",
+        "first": {
+          "expectedCandidateVersion": 0,
+          "expectedEpoch": 1
+        },
+        "replacement": {
+          "expectedCandidateVersion": 1,
+          "expectedEpoch": 2
+        }
+      },
+      "B": {
+        "accountFactory": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+        "account": "0xfc6921b5aa2c543A9f9f9Af70d11Bca5C5cd3e7e",
+        "keySalt": "0x785a84b4f6d51cdeb6d39df6821cca01bceab671dffcec62a43b8ae3be73b919",
+        "derivedKeyId": "0x30cfeb68d91a78f3e68ac6f95c41ce23843e45715733f9be86d476e23cb25c91",
+        "first": {
+          "expectedCandidateVersion": 0,
+          "expectedEpoch": 1
+        },
+        "replacement": {
+          "expectedCandidateVersion": 1,
+          "expectedEpoch": 2
+        }
+      }
+    }
+  }
+}

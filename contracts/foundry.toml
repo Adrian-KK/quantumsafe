@@ -8,6 +8,8 @@ remappings = [
     "@account-abstraction/=lib/account-abstraction/contracts/",
     "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
     "forge-std/=lib/forge-std/src/",
+    "mldsa-solidity/=lib/mldsa-solidity/src/",
+    "pq-verifier-interface/=lib/pq-verifier-interface/src/",
 ]
 solc_version = "0.8.30"
 auto_detect_solc = false
@@ -19,7 +21,14 @@ bytecode_hash = "none"
 cbor_metadata = false
 gas_limit = 60000000
 block_gas_limit = 60000000
-fs_permissions = [{ access = "write", path = "./cache/phase2-entrypoint.json" }]
+# The validation audit records opcode stacks through Foundry's tracer.
+verbosity = 3
+fs_permissions = [
+    { access = "write", path = "./cache/phase2-entrypoint.json" },
+    { access = "write", path = "./cache/phase4-calls.json" },
+    { access = "read", path = "../crypto/ml-dsa-rs/tests/fixtures/phase4-golden.json" },
+    { access = "read", path = "./test/fixtures" },
+]
 
 [fuzz]
 runs = 1024

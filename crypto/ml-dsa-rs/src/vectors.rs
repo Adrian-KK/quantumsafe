@@ -504,3 +504,103 @@ fn dual_library_differential_and_phase4_golden() {
         );
     }
 }
+
+fn phase4_public_case(pk: [u8; 1312], msg: &[u8], sig: [u8; 2420], expected: bool) -> Value {
+    assert_eq!(fips_verify(&pk, msg, &[], &sig), expected);
+    assert_eq!(rustcrypto_verify(&pk, msg, &[], &sig), expected);
+    json!({"pk": hex::encode(pk), "msg": hex::encode(msg), "sig": hex::encode(sig), "expected": expected})
+}
+
+#[test]
+#[ignore = "exports public test fixtures to QS_PHASE4_EXPORT_DIR"]
+#[allow(deprecated, reason = "NIST sigGen supplies the expanded FIPS 204 key")]
+fn phase4_export_public_vectors() {
+    let directory = PathBuf::from(std::env::var_os("QS_PHASE4_EXPORT_DIR").unwrap());
+    let mut acvp = serde_json::Map::new();
+    for suite in ["sigGen", "sigVer"] {
+        let mut prompts = load_acvp(suite, "prompt");
+        let outputs = load_acvp(suite, "expectedResults");
+        let groups = prompts["testGroups"].as_array_mut().unwrap();
+        let answers = outputs["testGroups"].as_array().unwrap();
+        assert_eq!(groups.len(), answers.len());
+        let mut exported = 0;
+        for (group, answer) in groups.iter_mut().zip(answers) {
+            assert_eq!(group["tgId"], answer["tgId"]);
+            if group["parameterSet"] != "ML-DSA-44"
+                || group["signatureInterface"] != "external"
+                || group["preHash"] == "preHash"
+            {
+                continue;
+            }
+            let cases = group["tests"].as_array_mut().unwrap();
+            let expected_cases = answer["tests"].as_array().unwrap();
+            assert_eq!(cases.len(), expected_cases.len());
+            for (case, answer) in cases.iter_mut().zip(expected_cases) {
+                assert_eq!(case["tcId"], answer["tcId"]);
+                if case["context"] != "" {
+                    continue;
+                }
+                let msg = bytes(case, "message");
+                let (pk, sig, expected) = if suite == "sigGen" {
+                    let key = secret_bytes::<2560>(case, "sk");
+                    let mut expanded = ml_dsa::ExpandedSigningKeyBytes::<MlDsa44>::from(*key);
+                    let rc = ExpandedSigningKey::<MlDsa44>::from_expanded(&expanded);
+                    use zeroize::Zeroize;
+                    expanded.as_mut_slice().zeroize();
+                    (
+                        rc.verifying_key().encode().into(),
+                        fixed(answer, "signature"),
+                        true,
+                    )
+                } else {
+                    assert_eq!(answer["testPassed"], false);
+                    (fixed(case, "pk"), fixed(case, "signature"), false)
+                };
+                let id = case["tcId"].as_u64().unwrap();
+                assert!(
+                    acvp.insert(
+                        format!("{suite}_{id}"),
+                        phase4_public_case(pk, &msg, sig, expected)
+                    )
+                    .is_none()
+                );
+                exported += 1;
+            }
+        }
+        assert_eq!(exported, 2, "{suite}");
+    }
+
+    let seed = Seed(Sha256::digest(SEED_LABEL.as_bytes()).into());
+    let rc = SigningKey::<MlDsa44>::from_seed(&B32::from(seed.0));
+    let pk = rc.verifying_key().encode().into();
+    let msg = fixture_digest();
+    let rnd = Seed(random().unwrap());
+    let hedged = rc
+        .expanded_key()
+        .sign_randomized(&msg, &[], &mut VectorRng(&rnd))
+        .unwrap()
+        .encode()
+        .into();
+    let with_context = rc
+        .expanded_key()
+        .sign_deterministic(&msg, &[1])
+        .unwrap()
+        .encode()
+        .into();
+    assert!(fips_verify(&pk, &msg, &[1], &with_context));
+    assert!(rustcrypto_verify(&pk, &msg, &[1], &with_context));
+    let cross = json!({
+        "rustCryptoHedged": phase4_public_case(pk, &msg, hedged, true),
+        "nonEmptyContext": phase4_public_case(pk, &msg, with_context, false),
+    });
+    for (name, contents) in [
+        ("phase4-acvp.json", Value::Object(acvp)),
+        ("phase4-cross.json", cross),
+    ] {
+        fs::write(
+            directory.join(name),
+            format!("{}\n", serde_json::to_string_pretty(&contents).unwrap()),
+        )
+        .unwrap();
+    }
+}

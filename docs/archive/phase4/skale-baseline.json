@@ -1,0 +1,18 @@
+{
+  "compiler": "0.8.30+commit.73712a01, Prague, optimizer 200, via IR",
+  "command": "forge test --match-contract MLDSAFactoryBaselineTest -vv",
+  "tests": { "passed": 3, "failed": 0 },
+  "measurement": "Foundry gasleft delta around a cold external call, including local call overhead and excluding transaction intrinsic gas and calldata pricing",
+  "goldenRuntime": {
+    "a": { "bytes": 12289, "firstByte": "0x00", "codeHash": "0x91d5fa2db84b3f1554083cb32c1c045be21f6d76293728aab663344a8f76b50c" },
+    "t": { "bytes": 3137, "firstByte": "0x00", "codeHash": "0x92651a613f6d6662903b5392ebab6a0f1dc8f3e28904e127d1912104a700842b" }
+  },
+  "calls": [
+    { "name": "registerA", "gas": 5493615, "calldataBytes": 1412 },
+    { "name": "registerT", "gas": 2238818, "calldataBytes": 1412 },
+    { "name": "commitA", "gas": 2840074, "calldataBytes": 1412 },
+    { "name": "storeA", "gas": 2655199, "calldataBytes": 12420 },
+    { "name": "SKALE fast verify", "gas": 2648372, "calldataBytes": 2660 },
+    { "name": "SKALE slow verify", "gas": 5754283, "calldataBytes": 4004 }
+  ]
+}

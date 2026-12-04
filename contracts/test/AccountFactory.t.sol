@@ -3,21 +3,33 @@ pragma solidity 0.8.30;
 
 import {Test} from "forge-std/Test.sol";
 import {IEntryPoint} from "@account-abstraction/interfaces/IEntryPoint.sol";
+import {MLDSAKeyFactory} from "mldsa-solidity/MLDSAKeyFactory.sol";
 import {AccountFactory} from "../src/account/AccountFactory.sol";
 import {QuantumSafeAccount} from "../src/account/QuantumSafeAccount.sol";
 import {StorageMode, INITIAL_POLICY_EPOCH} from "../src/registry/AccountPolicy.sol";
 import {KeyRegistryStorage} from "../src/registry/KeyRegistryStorage.sol";
+import {IMLDSAValidator} from "../src/validators/IMLDSAValidator.sol";
+import {MLDSAValidator} from "../src/validators/MLDSAValidator.sol";
 import {EntryPointFixture} from "./helpers/EntryPointFixture.sol";
 
 contract AccountFactoryTest is Test {
+    IMLDSAValidator private validator;
+
+    function setUp() public {
+        validator = new MLDSAValidator(address(new MLDSAKeyFactory()));
+    }
+
     function testCreate2IdempotencyAndNoFactoryStorageAccess() public {
         IEntryPoint ep = IEntryPoint(EntryPointFixture.CANONICAL);
-        AccountFactory factory = new AccountFactory(ep, StorageMode.B);
+        AccountFactory factory = new AccountFactory(ep, StorageMode.B, validator);
         address owner = address(0xCAFE);
         bytes32 salt = keccak256("account salt");
         address predicted = factory.getAddress(owner, salt);
         bytes32 initCodeHash = keccak256(
-            abi.encodePacked(type(QuantumSafeAccount).creationCode, abi.encode(owner, address(ep), uint8(1), salt))
+            abi.encodePacked(
+                type(QuantumSafeAccount).creationCode,
+                abi.encode(owner, address(ep), uint8(1), salt, address(validator))
+            )
         );
         assertEq(predicted, vm.computeCreate2Address(salt, initCodeHash, address(factory)));
         assertNotEq(factory.getAddress(address(0xFACE), salt), predicted);
@@ -41,6 +53,8 @@ contract AccountFactoryTest is Test {
         assertEq(state.publicKeyHash, bytes32(0));
         assertFalse(state.ready);
         assertEq(address(account.entryPoint()), address(ep));
+        assertEq(address(factory.mldsaValidator()), address(validator));
+        assertEq(address(account.mldsaValidator()), address(validator));
         assertEq(uint8(account.storageMode()), uint8(StorageMode.B));
         assertEq(account.keySalt(), salt);
         assertEq(account.derivedKeyId(), keccak256(abi.encode(predicted, salt)));
@@ -49,14 +63,18 @@ contract AccountFactoryTest is Test {
 
     function testRejectsZeroOwnerAndEntryPoint() public {
         IEntryPoint ep = IEntryPoint(EntryPointFixture.CANONICAL);
-        AccountFactory factory = new AccountFactory(ep, StorageMode.A);
+        AccountFactory factory = new AccountFactory(ep, StorageMode.A, validator);
         vm.expectRevert(QuantumSafeAccount.InvalidOwner.selector);
         factory.getAddress(address(0), bytes32(0));
         vm.expectRevert(QuantumSafeAccount.InvalidOwner.selector);
         factory.createAccount(address(0), bytes32(0));
         vm.expectRevert(QuantumSafeAccount.InvalidOwner.selector);
-        new QuantumSafeAccount(address(0), ep, StorageMode.A, bytes32(0));
+        new QuantumSafeAccount(address(0), ep, StorageMode.A, bytes32(0), validator);
         vm.expectRevert(QuantumSafeAccount.InvalidEntryPoint.selector);
-        new AccountFactory(IEntryPoint(address(0)), StorageMode.A);
+        new AccountFactory(IEntryPoint(address(0)), StorageMode.A, validator);
+        vm.expectRevert(QuantumSafeAccount.InvalidMLDSAValidator.selector);
+        new AccountFactory(ep, StorageMode.A, IMLDSAValidator(address(0)));
+        vm.expectRevert(QuantumSafeAccount.InvalidMLDSAValidator.selector);
+        new QuantumSafeAccount(address(this), ep, StorageMode.A, bytes32(0), IMLDSAValidator(address(0)));
     }
 }
