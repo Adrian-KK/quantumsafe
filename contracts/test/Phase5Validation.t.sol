@@ -400,7 +400,7 @@ contract Phase5ValidationTest is Test {
         vm.store(op.sender, bytes32(uint256(Registry.baseSlot(op.sender)) + 1), bytes32(uint256(0x02ff)));
         for (uint8 operation = Management.MIGRATE; operation <= Management.GUARDIAN_CONFIG; ++operation) {
             op.callData = Ops.route(operation, mode, bytes32(0), 2, "");
-            _failAccount(op, abi.encodeWithSelector(QuantumSafeAccount.UnsupportedOperation.selector, operation));
+            _failAccount(op, abi.encodeWithSelector(QuantumSafeAccount.UnsupportedMode.selector, uint8(255)));
         }
         op.callData = Ops.route(Management.EXECUTE, mode, bytes32(0), 2, "");
         _failAccount(op, abi.encodeWithSelector(QuantumSafeAccount.UnsupportedMode.selector, uint8(255)));

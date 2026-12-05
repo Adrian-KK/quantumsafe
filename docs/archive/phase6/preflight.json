@@ -1,0 +1,138 @@
+{
+  "start": {
+    "commit": "e719e5ac5eaadd809e0e3d5ac501c48d63ec0d21",
+    "main": "e719e5ac5eaadd809e0e3d5ac501c48d63ec0d21",
+    "parent": "449609c5acc832e3284972c3eda3cc8af821cea9",
+    "tag": "phase5-accepted",
+    "tagCommit": "e719e5ac5eaadd809e0e3d5ac501c48d63ec0d21",
+    "branch": "feat/phase6-migration",
+    "phase4ReceiptSha256": "35371261983cd7450661f13fa8b5bc1da1f0a52cf07ed06cc0d148fed8c620c7",
+    "workingTree": "The Phase 4 receipt had pre-existing unstaged edits. Phase supervision and handoff files were untracked."
+  },
+  "plan": {
+    "bytes": 78281,
+    "sha256": "594f990919c88267f7cf81c6af819ad93fc8bc67004633d977e3a19a02a36079",
+    "confirmed": "2026-12-05 19:55",
+    "guardian": "Option B",
+    "legacyRotation": "ECDSA slot 1 enabled, candidate PQ replacement via REGISTER"
+  },
+  "tools": {
+    "forge1.5.1": {
+      "commit": "b0a9dd9ceda36f63e2326ce530c10e6916f4b8a2",
+      "path": "contracts/lib/phase4-tools/forge.exe",
+      "source": "existing pinned workspace copy"
+    },
+    "forge1.10.1": {
+      "commit": "7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378",
+      "path": "contracts/cache/phase4-close-loop-foundry-1.10.1/forge.exe",
+      "source": "existing pinned workspace copy"
+    },
+    "anvil": "1.5.1 from contracts/lib/phase4-tools/anvil.exe",
+    "solc": {
+      "version": "0.8.30+commit.73712a01.Windows.msvc",
+      "sha256": "ccbd3ed44d5fbd26fe039702d403421f1212d2e8752e3cbe3bfd074986911586",
+      "evm": "prague",
+      "optimizerRuns": 200,
+      "viaIR": true
+    },
+    "rust": "1.98.0 with rust-lld and static MSVC CRT",
+    "node": "26.1.0",
+    "npm": "11.13.0"
+  },
+  "baseline": {
+    "forgeTest": {
+      "1.5.1": {
+        "passed": 94,
+        "failed": 0,
+        "skipped": 0
+      },
+      "1.10.1": {
+        "passed": 94,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "forgeLint": {
+      "version": "1.10.1",
+      "warningCount": 5,
+      "findings": [
+        "AccountFactory.sol encode-packed-collision",
+        "QuantumSafeAccount.sol reentrancy-eth",
+        "ManagementCodec.sol require-revert-in-loop via ExportPhase5Signatures",
+        "QuantumSafeAccount.t.sol environment-read-across-mutation",
+        "LegacyUserOp.sol environment-read-across-mutation"
+      ]
+    },
+    "forgeBuildForce": {
+      "version": "1.5.1",
+      "warnings": [
+        "2018 lib/mldsa-solidity/src/MLDSA.sol:193",
+        "2018 lib/mldsa-solidity/src/MLDSA.sol:350"
+      ],
+      "notes": "Forge 1.5.1 also emitted an existing forge-lint incorrect-shift diagnostic for the slot-bitset assertion; the compile warnings are the two SKALE diagnostics above."
+    },
+    "cargoTestLocked": {
+      "passed": 12,
+      "failed": 0,
+      "ignored": 1
+    },
+    "npmTest": {
+      "passed": 4,
+      "failed": 0
+    },
+    "npmTestSecurity": {
+      "passed": 1,
+      "failed": 0
+    }
+  },
+  "bytecode": {
+    "QuantumSafeAccount": {
+      "creationBytes": 11765,
+      "creationSha256": "d6f25f52b4f42d88fd996dc980e3e35b997750e7e9752b03c6caed816a6ecad3",
+      "runtimeBytes": 11250,
+      "runtimeSha256": "b6e2a066c4e230a3986bd5c05c985978d3cada3424d5c5f9e146a1d065d99b25"
+    },
+    "AccountFactory": {
+      "creationBytes": 13146,
+      "creationSha256": "552929022e285531b67386e4f1d958e2d785719665af06ff75b031a9ac84a9fe",
+      "runtimeBytes": 12869,
+      "runtimeSha256": "00180b99ce325ce19ea28ba046996dbb5d016f527535785c4f657267aae8c768"
+    },
+    "MLDSAValidator": {
+      "creationBytes": 14410,
+      "creationSha256": "c42acdf00bfdc8d4349c66928f8abfa2f737431edffd8f6c224807d945cc43f0",
+      "runtimeBytes": 14244,
+      "runtimeSha256": "4d17c5cbea7961b29199209c5196b4d1735f8cb26ea17393aebfc6bee0204fff"
+    }
+  },
+  "planSection0": [
+    {
+      "item": 1,
+      "verified": "ManagementCodec.sol defines op 0–4, five domains, and four 7-word PoPs. SignatureEnvelopeCodec.sol builds the 11-word current authorization. digest.rs and service.rs support the defined domains and reject Legacy ML-DSA UserOp signing. The base account still rejects management op 2–4."
+    },
+    {
+      "item": 2,
+      "verified": "Registry writes the Legacy candidate at S+2..S+47 and increments epoch. The frozen Migration payload has no new public key and requires 2,420-byte PoP for Legacy to Hybrid. Spec §7.4 and architecture describe registering first."
+    },
+    {
+      "item": 3,
+      "verified": "The frozen codec permits only 1→2 or 2→3 and requires empty independent PoP for 2→3. Spec §7.5/§7.7 and architecture require retaining the active PQ key, disabling ECDSA and enforcing the Guardian gate."
+    },
+    {
+      "item": 4,
+      "verified": "The frozen Rotate payload enforces the slot, algorithm and canonical material lengths. The architecture requires stable keyId and version progression. Spec §7.6 is policy-neutral; the original tables need the confirmed Legacy ECDSA decision."
+    },
+    {
+      "item": 5,
+      "verified": "Spec §7.7, §12 and §13 permit the fail-closed recovery interface with a real PQ Guardian gate. No Rust recovery route exists. The factory embeds account creation code and the Phase 5 static audit checks whole-runtime TIMESTAMP count."
+    },
+    {
+      "item": 6,
+      "verified": "Phase 5 acceptance transfers the real lifecycle, rotation measurement and op 2–4 gates to Phase 6. It defers live Bundler tracer verification. Phase 5 gas-verdict.json labels 5.9M–6.2M receipt and 7.5M–8.5M declared outer gas as estimates."
+    },
+    {
+      "item": 7,
+      "verified": "Reproduced the test, lint, build and bytecode baseline in this preflight. Phase 5 evidence records 21 receipts + 6 eth_call reverts, 2,717,288 max validation gas, 3,360,746 recommended verification gas, and 3,185,927 max outer EXECUTE limit."
+    }
+  ]
+}

@@ -183,9 +183,7 @@ contract QuantumSafeAccountTest is Test {
         _expectAccountRevert(op, abi.encodeWithSelector(ABI.NonCanonicalABI.selector));
         for (uint8 operation = 2; operation <= 4; ++operation) {
             op.callData = Ops.route(operation, 1, bytes32(0), 1, bytes(""));
-            _expectAccountRevert(
-                op, abi.encodeWithSelector(QuantumSafeAccount.UnsupportedOperation.selector, operation)
-            );
+            _expectAccountRevert(op, abi.encodeWithSelector(ABI.NonCanonicalABI.selector));
         }
         op.callData = Ops.route(5, 1, bytes32(0), 1, bytes(""));
         _expectAccountRevert(op, abi.encodeWithSelector(Management.UnknownOperation.selector, uint8(5)));
@@ -373,7 +371,10 @@ contract QuantumSafeAccountTest is Test {
         vm.expectRevert(QuantumSafeAccount.SelfCall.selector);
         probe.forward(isolated, op);
         op.callData = Ops.route(3, 1, bytes32(0), 1, bytes(""));
-        vm.expectRevert(abi.encodeWithSelector(QuantumSafeAccount.UnsupportedOperation.selector, uint8(3)));
+        vm.expectRevert(ABI.NonCanonicalABI.selector);
+        probe.forward(isolated, op);
+        op.callData = Ops.route(5, 1, bytes32(0), 1, bytes(""));
+        vm.expectRevert(abi.encodeWithSelector(Management.UnknownOperation.selector, uint8(5)));
         probe.forward(isolated, op);
     }
 

@@ -1,0 +1,24 @@
+{
+  "accountCreationSha256": "5d304ee829009e2dc416fd3c4e225fb4a453a0bf3c8603952822f93405b3e1f2",
+  "fixtures": {
+    "contracts/test/fixtures/phase4-pop.json": {
+      "status": "regenerated",
+      "sha256": "2ca42eafb33b193fbd43d25cba6533531e4726b382905b1dbd10a15bc2319c8b",
+      "vectors": 4,
+      "publicFieldsOnly": true
+    },
+    "contracts/test/fixtures/phase5-userops.json": {
+      "status": "regenerated",
+      "sha256": "0104f8ffbf10dd120c545339fb751da52a51d10e62c2259b26910b2a9ac9423b",
+      "vectors": 40,
+      "publicFieldsOnly": true
+    },
+    "contracts/test/fixtures/phase6-migration.json": {
+      "status": "pending",
+      "reason": "T1 requires all 94 historical tests to pass before exporting new vectors. The unchanged 3,000,000-gas initCode regression fails during deployed-code installation with EntryPoint AA13."
+    }
+  },
+  "signer": "Rust 1.98.0 locked build. Historical exporters used temporary, IPv4-loopback signer sessions and exported public fields only.",
+  "phase5RustSolidityUserOpDigestComparisons": 14,
+  "phase6RustSolidityDigestComparisons": "pending"
+}
