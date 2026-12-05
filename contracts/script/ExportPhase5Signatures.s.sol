@@ -21,7 +21,7 @@ contract ExportPhase5Signatures is Script {
         uint48 validUntil;
     }
 
-    function run(Request[] calldata requests) external view {
+    function run(Request[] calldata requests) external pure {
         for (uint256 i; i < requests.length; ++i) {
             Request calldata request = requests[i];
             Signature.Envelope memory envelope = Signature.Envelope(

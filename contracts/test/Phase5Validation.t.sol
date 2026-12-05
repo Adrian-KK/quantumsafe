@@ -463,12 +463,15 @@ contract Phase5ValidationTest is Test {
         bytes memory signature = _field("aHybridOtherMldsa", "sig");
         uint256 hybridA = _measureMatchedMLDSAInput(accountA, _hybrid(accountA), signature);
         uint256 hybridB = _measureMatchedMLDSAInput(accountB, _hybrid(accountB), signature);
-        assertEq(hybridA, hybridB);
+        // The 100 gas tolerance only covers zero/nonzero calldata billing drift (36 gas) in
+        // vm.lastCallGas().gasTotalUsed across Forge versions. Mode A's 41-slot public-key copy
+        // read costs 4,100 to 86,100 gas. Anvil callTracer checks exact equality (phase5_anvil.py:234).
+        assertApproxEqAbs(hybridA, hybridB, 100);
         _enterPQ(accountA);
         _enterPQ(accountB);
         uint256 pqA = _measureMatchedMLDSAInput(accountA, _pq(accountA), signature);
         uint256 pqB = _measureMatchedMLDSAInput(accountB, _pq(accountB), signature);
-        assertEq(pqA, pqB);
+        assertApproxEqAbs(pqA, pqB, 100);
         emit log_named_uint("matched-input Hybrid validation gas A and B", hybridA);
         emit log_named_uint("matched-input PQ validation gas A and B", pqA);
     }
@@ -481,6 +484,7 @@ contract Phase5ValidationTest is Test {
         Signature.Envelope memory env = abi.decode(op.signature, (Signature.Envelope));
         // Both operations reject after verifying the same ML-DSA bytes against different digests.
         env.mldsaSignature = signature;
+        if (env.mode == HYBRID) env.ecdsaSignature = _dummyECDSA();
         op.signature = abi.encode(env);
         bytes32 hash = ep.getUserOpHash(op);
         // Prime the account, adapter and data contracts so both samples use the same warm inputs.

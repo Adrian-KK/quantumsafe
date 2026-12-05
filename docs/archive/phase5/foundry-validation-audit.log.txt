@@ -1,10 +1,8 @@
-Compiling 1 files with Solc 0.8.30
-Solc 0.8.30 finished in 53.37s
-Compiler run successful with warnings:
-Warning (2018): Function state mutability can be restricted to pure
-Warning (2018): Function state mutability can be restricted to pure
+No files changed, compilation skipped
+
 Ran 7 tests for test/Phase5Validation.t.sol:Phase5ValidationTest
 [PASS] testAuditHybridModeA() (gas: 6367743)
+Logs:
   aHybrid Foundry validation frame gas: 2702288
   account registry slot bitset: 31
   adapter precomputed code accesses: 11
@@ -13,7 +11,9 @@ Ran 7 tests for test/Phase5Validation.t.sol:Phase5ValidationTest
   STATICCALL ecrecover: 1
   STATICCALL MLDSAValidator: 1
   A/T EXTCODECOPY offsets asserted: 5
+
 [PASS] testAuditHybridModeB() (gas: 6367823)
+Logs:
   bHybrid Foundry validation frame gas: 2701241
   account registry slot bitset: 31
   adapter precomputed code accesses: 11
@@ -22,7 +22,9 @@ Ran 7 tests for test/Phase5Validation.t.sol:Phase5ValidationTest
   STATICCALL ecrecover: 1
   STATICCALL MLDSAValidator: 1
   A/T EXTCODECOPY offsets asserted: 5
+
 [PASS] testAuditLegacyModeA() (gas: 883684)
+Logs:
   aLegacy Foundry validation frame gas: 17903
   account registry slot bitset: 3
   adapter precomputed code accesses: 0
@@ -31,7 +33,9 @@ Ran 7 tests for test/Phase5Validation.t.sol:Phase5ValidationTest
   STATICCALL ecrecover: 1
   STATICCALL MLDSAValidator: 0
   A/T EXTCODECOPY offsets asserted: 0
+
 [PASS] testAuditLegacyModeB() (gas: 885672)
+Logs:
   bLegacy Foundry validation frame gas: 17935
   account registry slot bitset: 3
   adapter precomputed code accesses: 0
@@ -40,7 +44,9 @@ Ran 7 tests for test/Phase5Validation.t.sol:Phase5ValidationTest
   STATICCALL ecrecover: 1
   STATICCALL MLDSAValidator: 0
   A/T EXTCODECOPY offsets asserted: 0
+
 [PASS] testAuditPQModeA() (gas: 10244347)
+Logs:
   aPQ Foundry validation frame gas: 2693009
   account registry slot bitset: 30
   adapter precomputed code accesses: 11
@@ -49,7 +55,9 @@ Ran 7 tests for test/Phase5Validation.t.sol:Phase5ValidationTest
   STATICCALL ecrecover: 0
   STATICCALL MLDSAValidator: 1
   A/T EXTCODECOPY offsets asserted: 5
+
 [PASS] testAuditPQModeB() (gas: 10248400)
+Logs:
   bPQ Foundry validation frame gas: 2693689
   account registry slot bitset: 30
   adapter precomputed code accesses: 11
@@ -58,8 +66,12 @@ Ran 7 tests for test/Phase5Validation.t.sol:Phase5ValidationTest
   STATICCALL ecrecover: 0
   STATICCALL MLDSAValidator: 1
   A/T EXTCODECOPY offsets asserted: 5
-[PASS] testAuditStorageModesHaveEqualWorkForTheSameMLDSAInput() (gas: 43054288)
-  matched-input Hybrid validation gas A and B: 2698948
+
+[PASS] testAuditStorageModesHaveEqualWorkForTheSameMLDSAInput() (gas: 43058210)
+Logs:
+  matched-input Hybrid validation gas A and B: 2698855
   matched-input PQ validation gas A and B: 2694583
-Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 1.55s (6.74s CPU time)
-Ran 1 test suite in 1.58s (1.55s CPU time): 7 tests passed, 0 failed, 0 skipped (7 total tests)
+
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 354.09ms (1.58s CPU time)
+
+Ran 1 test suite in 361.98ms (354.09ms CPU time): 7 tests passed, 0 failed, 0 skipped (7 total tests)

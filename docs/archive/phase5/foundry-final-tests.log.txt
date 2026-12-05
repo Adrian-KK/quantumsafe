@@ -1,12 +1,21 @@
 No files changed, compilation skipped
+
 Ran 2 tests for test/EntryPointFixture.t.sol:EntryPointFixtureTest
 [PASS] testCanonicalCodeAndEntryPointHash() (gas: 15215)
 [PASS] testTwoDimensionalNonce() (gas: 38039)
-Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 2.03ms (1.24ms CPU time)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 2.42ms (356.20µs CPU time)
+
 Ran 2 tests for test/AccountFactory.t.sol:AccountFactoryTest
 [PASS] testCreate2IdempotencyAndNoFactoryStorageAccess() (gas: 5055226)
 [PASS] testRejectsZeroOwnerAndEntryPoint() (gas: 2805751)
-Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 4.17ms (1.46ms CPU time)
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 4.21ms (1.83ms CPU time)
+
+Ran 3 tests for test/KeyRegistryStorage.t.sol:KeyRegistryStorageTest
+[PASS] testAllSlotsInModeA() (gas: 1505132)
+[PASS] testAllSlotsInModeB() (gas: 575162)
+[PASS] testModeAStrictPublicKeyLength() (gas: 550934)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 253.99ms (4.26ms CPU time)
+
 Ran 7 tests for test/Phase4Differential.t.sol:Phase4DifferentialTest
 [PASS] testACVPSigGenEmptyContextPositives() (gas: 47598453)
 [PASS] testACVPSigVerEmptyContextNegatives() (gas: 52040793)
@@ -15,34 +24,158 @@ Ran 7 tests for test/Phase4Differential.t.sol:Phase4DifferentialTest
 [PASS] testGoldenHedgedContextDoublePrefixAndHexText() (gas: 33005267)
 [PASS] testGoldenHedgedDigestKeyAndSignature() (gas: 49246925)
 [PASS] testIndependentRustCryptoHedgedAndContextSignedVectors() (gas: 24694672)
-Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 411.08ms (2.13s CPU time)
-Ran 4 tests for test/Phase4ValidationAudit.t.sol:Phase4ValidationAuditTest
-[PASS] testAdapterCodeCopyStackAndMissingPrecomputationControl() (gas: 11106392)
-[PASS] testAdapterRevertsAfterSingleEmptyTProbeWithADeployed() (gas: 5781023)
-[PASS] testReadyAdapterTouchesOnlyDeployedATAndNeverStorage() (gas: 10752824)
-[PASS] testValidationOpcodeAndSlotScopesForExecuteAndRegister() (gas: 685507)
-Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 494.68ms (970.12ms CPU time)
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 419.15ms (2.14s CPU time)
+
+Ran 3 tests for test/MLDSAFactoryBaseline.t.sol:MLDSAFactoryBaselineTest
+[PASS] testCommitAndStoreControl() (gas: 14961767)
+Logs:
+  commitA call gas: 2840074
+  commitA calldata bytes: 1412
+  storeA call gas: 2655199
+  storeA calldata bytes: 12420
+
+[PASS] testPreparationAndVerifierBaseline() (gas: 23105965)
+Logs:
+  registerA call gas: 5493615
+  registerA calldata bytes: 1412
+  registerT call gas: 2238818
+  registerT calldata bytes: 1412
+  golden A codehash: 0x91d5fa2db84b3f1554083cb32c1c045be21f6d76293728aab663344a8f76b50c
+  golden T codehash: 0x92651a613f6d6662903b5392ebab6a0f1dc8f3e28904e127d1912104a700842b
+  SKALE fast verify call gas: 2648372
+  SKALE fast verify calldata bytes: 2660
+  SKALE slow verify call gas: 5754283
+  SKALE slow verify calldata bytes: 4004
+
+[PASS] testPreparationSkipsReadyAndRejectsUnexpectedLength() (gas: 7855137)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 461.76ms (185.59ms CPU time)
+
 Ran 5 tests for test/MLDSAValidator.t.sol:MLDSAValidatorTest
 [PASS] testInspectsAndVerifiesReadyKey() (gas: 10699725)
 [PASS] testRejectsIllegalSignatureLengthsAndZeroFactory() (gas: 56732)
 [PASS] testRejectsMissingAAndTIncludingPartialDeployment() (gas: 8090515)
 [PASS] testRejectsTamperedDigestSignatureAndPreparedKey() (gas: 23823526)
 [PASS] testRejectsWrongSizeAndNonStopRuntime() (gas: 281495)
-Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 617.57ms (225.09ms CPU time)
-Ran 3 tests for test/MLDSAFactoryBaseline.t.sol:MLDSAFactoryBaselineTest
-[PASS] testCommitAndStoreControl() (gas: 14961767)
-[PASS] testPreparationAndVerifierBaseline() (gas: 23105965)
-[PASS] testPreparationSkipsReadyAndRejectsUnexpectedLength() (gas: 7855137)
-Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 10.96s (177.91ms CPU time)
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 595.10ms (228.35ms CPU time)
+
+Ran 4 tests for test/Phase4ValidationAudit.t.sol:Phase4ValidationAuditTest
+[PASS] testAdapterCodeCopyStackAndMissingPrecomputationControl() (gas: 11106392)
+Logs:
+  adapter ready EXTCODECOPY stack assertions: 5
+  missing adapter preflight EXTCODESIZE: 0xAf6bfcdc096E7131fbf45024058F23B5405d12c1
+  upstream slow-path EXTCODESIZE: 0xF39e2FB66BA3A0E9c54924adADE4E63111127d80
+
+[PASS] testAdapterRevertsAfterSingleEmptyTProbeWithADeployed() (gas: 5781023)
+[PASS] testReadyAdapterTouchesOnlyDeployedATAndNeverStorage() (gas: 10752824)
+Logs:
+  adapter fast verification frame gas: 2675747
+  adapter ready derived-code accesses: 11
+
+[PASS] testValidationOpcodeAndSlotScopesForExecuteAndRegister() (gas: 685507)
+Logs:
+  operation 0 validation frame gas: 21903
+  operation 0 S+0: 0x5a5d90bc8f54cfa8587ec8302358bfc1321381b2a6f262393cbd1c489159d056
+  operation 0 S+1: 0x5a5d90bc8f54cfa8587ec8302358bfc1321381b2a6f262393cbd1c489159d057
+  operation 1 validation frame gas: 28691
+  operation 1 S+0: 0x5a5d90bc8f54cfa8587ec8302358bfc1321381b2a6f262393cbd1c489159d056
+  operation 1 S+1: 0x5a5d90bc8f54cfa8587ec8302358bfc1321381b2a6f262393cbd1c489159d057
+
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 9.67s (915.24ms CPU time)
+
+Ran 6 tests for test/SignatureEnvelopeCodec.t.sol:SignatureEnvelopeCodecTest
+[PASS] testECDSARejectsBadVCompactHighSAndFailedRecovery() (gas: 22138)
+[PASS] testEnvelopeBudgetsAndDigests() (gas: 11310)
+[PASS] testEnvelopeRejectsDirtyOffsetsLengthsAndPadding() (gas: 105287)
+[PASS] testEnvelopeRejectsInvalidFormatAndWindow() (gas: 56785)
+[PASS] testFuzzCanonicalRoundTrip(uint8,uint64,uint48,uint48,bytes32) (runs: 1024, μ: 21647, ~: 24218)
+[PASS] testFuzzRejectsUnexpectedDynamicOffset(uint256) (runs: 1024, μ: 12367, ~: 12367)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 9.67s (1.05s CPU time)
+
+Ran 9 tests for test/ManagementCodec.t.sol:ManagementCodecTest
+[PASS] testECDSARotateAndGuardianPoP() (gas: 44159)
+[PASS] testFuzzRejectsRegisterTailOffset(uint256) (runs: 1024, μ: 20647, ~: 20647)
+[PASS] testHeaderAndExecutionRejectDirtyAbi() (gas: 41906)
+[PASS] testHybridToPQHasNoIndependentPoP() (gas: 40996)
+[PASS] testMLDSARotateAndGuardianPoPAndByteBudget() (gas: 87991)
+[PASS] testManagementRejectsWrongLengthsAlgorithmOverlapPaddingAndTrailingBytes() (gas: 99090)
+[PASS] testOperationDomains() (gas: 216)
+[PASS] testPoPBytesDoNotChangeTheirOwnDigest() (gas: 74220)
+[PASS] testRegisterAndMigratePoP() (gas: 70929)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 9.67s (297.94ms CPU time)
+
 Ran 26 tests for test/Phase5Validation.t.sol:Phase5ValidationTest
 [PASS] testAuditHybridModeA() (gas: 6367743)
+Logs:
+  aHybrid Foundry validation frame gas: 2702288
+  account registry slot bitset: 31
+  adapter precomputed code accesses: 11
+  aHybrid Foundry handleOps frame gas: 2757908
+  aHybrid Foundry standalone execution frame gas: 19654
+  STATICCALL ecrecover: 1
+  STATICCALL MLDSAValidator: 1
+  A/T EXTCODECOPY offsets asserted: 5
+
 [PASS] testAuditHybridModeB() (gas: 6367823)
+Logs:
+  bHybrid Foundry validation frame gas: 2701241
+  account registry slot bitset: 31
+  adapter precomputed code accesses: 11
+  bHybrid Foundry handleOps frame gas: 2756861
+  bHybrid Foundry standalone execution frame gas: 19654
+  STATICCALL ecrecover: 1
+  STATICCALL MLDSAValidator: 1
+  A/T EXTCODECOPY offsets asserted: 5
+
 [PASS] testAuditLegacyModeA() (gas: 883684)
+Logs:
+  aLegacy Foundry validation frame gas: 17903
+  account registry slot bitset: 3
+  adapter precomputed code accesses: 0
+  aLegacy Foundry handleOps frame gas: 73643
+  aLegacy Foundry standalone execution frame gas: 19029
+  STATICCALL ecrecover: 1
+  STATICCALL MLDSAValidator: 0
+  A/T EXTCODECOPY offsets asserted: 0
+
 [PASS] testAuditLegacyModeB() (gas: 885672)
+Logs:
+  bLegacy Foundry validation frame gas: 17935
+  account registry slot bitset: 3
+  adapter precomputed code accesses: 0
+  bLegacy Foundry handleOps frame gas: 73675
+  bLegacy Foundry standalone execution frame gas: 19029
+  STATICCALL ecrecover: 1
+  STATICCALL MLDSAValidator: 0
+  A/T EXTCODECOPY offsets asserted: 0
+
 [PASS] testAuditPQModeA() (gas: 10244347)
+Logs:
+  aPQ Foundry validation frame gas: 2693009
+  account registry slot bitset: 30
+  adapter precomputed code accesses: 11
+  aPQ Foundry handleOps frame gas: 2740483
+  aPQ Foundry standalone execution frame gas: 17180
+  STATICCALL ecrecover: 0
+  STATICCALL MLDSAValidator: 1
+  A/T EXTCODECOPY offsets asserted: 5
+
 [PASS] testAuditPQModeB() (gas: 10248400)
-[PASS] testAuditStorageModesHaveEqualWorkForTheSameMLDSAInput() (gas: 43054288)
-[PASS] testFuzzRejectsMalformedEnvelope(uint16,uint8,uint64,bytes32) (runs: 1024, μ: 1029273, ~: 1029292)
+Logs:
+  bPQ Foundry validation frame gas: 2693689
+  account registry slot bitset: 30
+  adapter precomputed code accesses: 11
+  bPQ Foundry handleOps frame gas: 2741163
+  bPQ Foundry standalone execution frame gas: 17180
+  STATICCALL ecrecover: 0
+  STATICCALL MLDSAValidator: 1
+  A/T EXTCODECOPY offsets asserted: 5
+
+[PASS] testAuditStorageModesHaveEqualWorkForTheSameMLDSAInput() (gas: 43058210)
+Logs:
+  matched-input Hybrid validation gas A and B: 2698855
+  matched-input PQ validation gas A and B: 2694583
+
+[PASS] testFuzzRejectsMalformedEnvelope(uint16,uint8,uint64,bytes32) (runs: 1024, μ: 1029275, ~: 1029291)
 [PASS] testHybridAndPQRejectLegacyEnvelopesEvenWithSignerInPQSlot() (gas: 6490042)
 [PASS] testHybridAndPQRejectUnreadyRegistryInBothEntrypoints() (gas: 6708063)
 [PASS] testHybridAndPQSelfPaidPrefund() (gas: 11806863)
@@ -61,10 +194,22 @@ Ran 26 tests for test/Phase5Validation.t.sol:Phase5ValidationTest
 [PASS] testRegisteredModeAAndModeBExecuteAllThreePolicies() (gas: 26748274)
 [PASS] testSnapshotRejectsStaleEpochWrongKeyIdAndWrongHeaderMode() (gas: 893731)
 [PASS] testWrongECDSAStillCallsMLDSAAndPreservesTimeBits() (gas: 7259605)
-Suite result: ok. 26 passed; 0 failed; 0 skipped; finished in 10.96s (14.18s CPU time)
+Suite result: ok. 26 passed; 0 failed; 0 skipped; finished in 9.67s (12.88s CPU time)
+
+Ran 8 tests for test/Phase4Registration.t.sol:Phase4RegistrationTest
+[PASS] testAuthorizedWrongPoPConsumesNonceButLeavesEverySlotUnchanged() (gas: 10700135)
+[PASS] testExternallyTamperedPoPIsAA24AndPreservesNonce() (gas: 7964757)
+[PASS] testFuzzRejectsRegisterCanonicalAbiMutation(uint8) (runs: 1024, μ: 127020, ~: 126264)
+[PASS] testFuzzRejectsRegisterFieldMismatch(uint8,uint64,bytes32) (runs: 1024, μ: 261010, ~: 260508)
+[PASS] testMissingBothOnlyTAndOnlyAPrecomputationsAreExecutionFailures() (gas: 8292538)
+[PASS] testModeAFirstRegistrationLegacyAndReplacement() (gas: 23033473)
+[PASS] testModeBFirstRegistrationLegacyAndReplacement() (gas: 22069291)
+[PASS] testSameBundleOldLegacyOperationFailsDuringExecution() (gas: 11813485)
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 11.20s (17.10s CPU time)
+
 Ran 19 tests for test/QuantumSafeAccount.t.sol:QuantumSafeAccountTest
 [PASS] testExecutionEntryChecksSelfCallAndUnsupportedOperation() (gas: 2646116)
-[PASS] testFuzzHandleOpsIndependentNonceKey(uint192) (runs: 1024, μ: 193324, ~: 193340)
+[PASS] testFuzzHandleOpsIndependentNonceKey(uint192) (runs: 1024, μ: 193323, ~: 193308)
 [PASS] testHandleOpsChecksSnapshotAgainAfterFirstExecutionInSameBundle() (gas: 253999)
 [PASS] testHandleOpsExecutionRevertConsumesNonceAndChargesFee() (gas: 194075)
 [PASS] testHandleOpsInitCodeAndMissingAccountFunds() (gas: 2598419)
@@ -82,39 +227,6 @@ Ran 19 tests for test/QuantumSafeAccount.t.sol:QuantumSafeAccountTest
 [PASS] testLegacyActiveKeyIdRemainsZeroWithCandidateInRegistry() (gas: 192009)
 [PASS] testOnlyEntryPointAndExecutionOnlyReentrancyGuard() (gas: 2734206)
 [PASS] testValidationHasNoStorageWritesAndOnlyReadsRegistry() (gas: 76566)
-Suite result: ok. 19 passed; 0 failed; 0 skipped; finished in 19.52s (809.34ms CPU time)
-Ran 8 tests for test/Phase4Registration.t.sol:Phase4RegistrationTest
-[PASS] testAuthorizedWrongPoPConsumesNonceButLeavesEverySlotUnchanged() (gas: 10700135)
-[PASS] testExternallyTamperedPoPIsAA24AndPreservesNonce() (gas: 7964757)
-[PASS] testFuzzRejectsRegisterCanonicalAbiMutation(uint8) (runs: 1024, μ: 127110, ~: 126264)
-[PASS] testFuzzRejectsRegisterFieldMismatch(uint8,uint64,bytes32) (runs: 1024, μ: 260999, ~: 260508)
-[PASS] testMissingBothOnlyTAndOnlyAPrecomputationsAreExecutionFailures() (gas: 8292538)
-[PASS] testModeAFirstRegistrationLegacyAndReplacement() (gas: 23033473)
-[PASS] testModeBFirstRegistrationLegacyAndReplacement() (gas: 22069291)
-[PASS] testSameBundleOldLegacyOperationFailsDuringExecution() (gas: 11813485)
-Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 19.52s (24.46s CPU time)
-Ran 3 tests for test/KeyRegistryStorage.t.sol:KeyRegistryStorageTest
-[PASS] testAllSlotsInModeA() (gas: 1505132)
-[PASS] testAllSlotsInModeB() (gas: 575162)
-[PASS] testModeAStrictPublicKeyLength() (gas: 550934)
-Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 19.88s (4.72ms CPU time)
-Ran 6 tests for test/SignatureEnvelopeCodec.t.sol:SignatureEnvelopeCodecTest
-[PASS] testECDSARejectsBadVCompactHighSAndFailedRecovery() (gas: 22138)
-[PASS] testEnvelopeBudgetsAndDigests() (gas: 11310)
-[PASS] testEnvelopeRejectsDirtyOffsetsLengthsAndPadding() (gas: 105287)
-[PASS] testEnvelopeRejectsInvalidFormatAndWindow() (gas: 56785)
-[PASS] testFuzzCanonicalRoundTrip(uint8,uint64,uint48,uint48,bytes32) (runs: 1024, μ: 21747, ~: 24218)
-[PASS] testFuzzRejectsUnexpectedDynamicOffset(uint256) (runs: 1024, μ: 12367, ~: 12367)
-Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 19.88s (20.17s CPU time)
-Ran 9 tests for test/ManagementCodec.t.sol:ManagementCodecTest
-[PASS] testECDSARotateAndGuardianPoP() (gas: 44159)
-[PASS] testFuzzRejectsRegisterTailOffset(uint256) (runs: 1024, μ: 20647, ~: 20647)
-[PASS] testHeaderAndExecutionRejectDirtyAbi() (gas: 41906)
-[PASS] testHybridToPQHasNoIndependentPoP() (gas: 40996)
-[PASS] testMLDSARotateAndGuardianPoPAndByteBudget() (gas: 87991)
-[PASS] testManagementRejectsWrongLengthsAlgorithmOverlapPaddingAndTrailingBytes() (gas: 99090)
-[PASS] testOperationDomains() (gas: 216)
-[PASS] testPoPBytesDoNotChangeTheirOwnDigest() (gas: 74220)
-[PASS] testRegisterAndMigratePoP() (gas: 70929)
-Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 19.88s (178.21ms CPU time)
-Ran 12 test suites in 19.89s (122.13s CPU time): 94 tests passed, 0 failed, 0 skipped (94 total tests)
+Suite result: ok. 19 passed; 0 failed; 0 skipped; finished in 11.20s (798.34ms CPU time)
+
+Ran 12 test suites in 11.25s (62.81s CPU time): 94 tests passed, 0 failed, 0 skipped (94 total tests)

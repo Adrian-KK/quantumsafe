@@ -18,7 +18,7 @@
 
 ## Commands run
 
-Solidity commands use Forge 1.5.1 and local solc `0.8.30+commit.73712a01`, with Prague, optimizer 200 and via IR. The separate lint pass uses Forge 1.10.1 to match the Phase 4 reviewer.
+Phase 5 baseline tests and gas metering are pinned to Forge 1.5.1 and Anvil 1.5.1, with 94/94 tests passing. Solidity commands use local solc `0.8.30+commit.73712a01` with Prague, optimizer 200 and via IR, and Forge 1.10.1 is used for cross-version tests and lint.
 
 | Check | Commands |
 |---|---|
@@ -39,7 +39,7 @@ Solidity commands use Forge 1.5.1 and local solc `0.8.30+commit.73712a01`, with 
 | Time and prefund | Hybrid and PQ accepted both window endpoints and rejected requests outside the window. Changing signed `validUntil = 0` to the maximum or changing `validAfter` produced AA24. Hybrid high-s returned AA24 and illegal v produced AA23. Both modes prefunded the EntryPoint when requested. |
 | Audits | Six per-policy A/B traces and the Foundry matched-input control passed. Both runtime disassemblies passed. Format, forced build and lint commands finished with zero errors. |
 
-Forge 1.10.1 retains four baseline lint findings, documented in the Phase 4 report. The additional `uninitialized-local` finding refers to the Solidity zero value of `activeKeyId` in Legacy, which the legacy snapshot regression exercises. The `require-revert-in-loop` finding points to the exhaustive `ManagementCodec.domain` lookup used by the fixture export loop. Forge 1.5.1 flags `1 << offset` in the audit, where a checked registry offset selects the bit for the observed slot. Solc reports two upstream SKALE mutability notices and one for the test-only export entry point, which can be pure. [Phase 4 report](phase4-acceptance-report.md) · [Final tests](archive/phase5/foundry-final-tests.log.txt) · [Lint output](archive/phase5/foundry-final-lint.log.txt) · [Forced build](archive/phase5/foundry-final-build.log.txt)
+Forge 1.10.1 reports five lint findings. Explicit initialization of `activeKeyId` eliminated `uninitialized-local` and preserved the account and factory bytecode. Four baseline findings are documented in the Phase 4 report. The `require-revert-in-loop` finding points to the exhaustive `ManagementCodec.domain` lookup used by the fixture export loop. Forge 1.5.1 flags `1 << offset` in the audit, where a checked registry offset selects the bit for the observed slot. Declaring the test-only export entry point `pure` resolved its compiler hint. Solc reports two upstream SKALE mutability notices. [Phase 4 report](phase4-acceptance-report.md) · [Final tests](archive/phase5/foundry-final-tests.log.txt) · [Lint output](archive/phase5/foundry-final-lint.log.txt) · [Forced build](archive/phase5/foundry-final-build.log.txt)
 
 ## Evidence
 
@@ -65,7 +65,7 @@ The static review found no A/T code-address restriction that requires a custom r
 
 ### Gas
 
-The Anvil 1.5.1 `callTracer` validation figures govern the gate. Forge 1.5.1 frame measurements are a separate metering point. The archive also records the Forge execution and `handleOps` frames. The recommended verification limit rounds up `1.2 × validation frame + 100,000` to cover the EntryPoint validation prologue and AA26 budget. The declared outer limit adds 100,000 to the RPC estimate.
+The Anvil 1.5.1 `callTracer` validation figures govern the gate. Forge 1.5.1 frame measurements are a separate metering point. Forge 1.10.1 counts simulated-call calldata byte costs in `vm.lastCallGas()`, producing A/B differences of about 24–36 gas, so the Foundry matched-input control allows up to 100 gas on both versions and Anvil `callTracer` remains authoritative for exact on-chain equality. The archive also records the Forge execution and `handleOps` frames. The recommended verification limit rounds up `1.2 × validation frame + 100,000` to cover the EntryPoint validation prologue and AA26 budget. The declared outer limit adds 100,000 to the RPC estimate.
 
 | Storage and policy | Forge validate | Anvil validate | Anvil execute | Receipt gas used | RPC estimate | Declared outer limit | Recommended verification limit |
 |---|---:|---:|---:|---:|---:|---:|---:|

@@ -194,7 +194,7 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, ReentrancyGuard {
             revert PolicySnapshotMismatch();
         }
 
-        bytes32 activeKeyId;
+        bytes32 activeKeyId = bytes32(0);
         if (mode != LEGACY) {
             activeKeyId = Registry.keyId(base);
             pkHash = Registry.publicKeyHash(base);
