@@ -72,9 +72,9 @@ SKALE 的 `MLDSAKeyRegistry.keyIdOf` 定义 `keccak256(abi.encode(registrant,sal
 
 | 模式 | 普通交易必须满足 | 管理动作与状态转移 |
 |---|---|---|
-| Legacy | 当前 ECDSA | 注册／替换候选 PQ，或由当前 ECDSA + 候选 ML-DSA 迁移 PoP 进入 Hybrid。若启用恢复，Guardian 门槛只可恢复现模式的主钥。 |
-| Hybrid | 当前 ECDSA AND 当前 ML-DSA | 当前 Hybrid 策略可轮换一把钥，或在确认三名 Guardian 均为 ML-DSA 后进入 PQ。若启用恢复，按门槛恢复缺失主钥。 |
-| Post-Quantum（PQ） | 当前 ML-DSA | 当前 ML-DSA 可轮换 PQ 钥。若启用恢复，由纯 ML-DSA Guardian 门槛授权。ECDSA 路径永久关闭。 |
+| Legacy | 当前 ECDSA | Phase 6 允许 `ROTATE(targetSlot=1)`，由当前 ECDSA 授权并验证新地址 PoP。候选 PQ 钥通过 `REGISTER` 登记或替换。允许配置 ECDSA／ML-DSA Guardian，并由当前 ECDSA + 候选 ML-DSA 迁移 PoP 进入 Hybrid。 |
+| Hybrid | 当前 ECDSA AND 当前 ML-DSA | 可轮换任一单钥，配置 ECDSA／ML-DSA Guardian。进入 PQ 前需三名互异 ML-DSA Guardian。 |
+| Post-Quantum（PQ） | 当前 ML-DSA | 只可轮换 PQ 钥及配置 ML-DSA Guardian。ECDSA 主钥路径永久关闭。 |
 
 首次可信绑定依赖迁移前的 ECDSA 密钥安全，应在旧钥仍可信时完成迁移。详见 [头号威胁](threat-model.md)。
 
@@ -85,7 +85,7 @@ SKALE 的 `MLDSAKeyRegistry.keyIdOf` 定义 `keccak256(abi.encode(registrant,sal
 | Legacy 注册 PQ 公钥（含替换尚未激活的候选钥） | 当前 ECDSA | 候选 ML-DSA 签独立注册 PoP 摘要 |
 | Legacy → Hybrid | 当前 ECDSA | 同一候选 ML-DSA 签独立迁移 PoP 摘要 |
 | Hybrid → PQ | 当前 ECDSA AND 当前 ML-DSA，签同一迁移摘要 | 沿用当前 ML-DSA，双方已签迁移摘要，无独立新钥 PoP |
-| Hybrid 或 PQ 轮换 | Hybrid 为当前 ECDSA AND 当前 ML-DSA，PQ 为当前 ML-DSA | 拟启用的新密钥签独立轮换 PoP 摘要 |
+| Phase 6 轮换 | Legacy 为当前 ECDSA（仅槽 1，候选 PQ 替换走 `REGISTER`），Hybrid 为当前 ECDSA AND 当前 ML-DSA（槽 1 或 2），PQ 为当前 ML-DSA（仅槽 2） | 拟启用的新密钥签独立轮换 PoP 摘要 |
 
 执行期复核当前快照，再验一次新钥 PoP，通过后更新钥、模式和 epoch；失败回滚账户写入。新钥先签独立 `popDigest`，SDK 将 PoP 放入 `callData` 后冻结 UserOp，再由当前策略签 `D`。v0.7 `userOpHash` 覆盖 `callData`，外部改动 PoP 会改变 `userOpHash` 和 `D`，原有当前授权在验证期即失败，EntryPoint 不消费该操作的 nonce。验证期仍只验当前授权。默认先单独完成 A/T 准备，Legacy 注册只登记候选，再单独签发迁移；轮换为旧钥快验 + 新钥执行期快验，计算小计 `2 × 2.69M = 5.38M`，另计 H。两慢与一快一慢保留作预算对照。来源为规格 §7.3–7.6、§8.3、Step 1 §1、§6 与 Step 3 S2。
 
@@ -97,7 +97,7 @@ SKALE 的 `MLDSAKeyRegistry.keyIdOf` 定义 `keccak256(abi.encode(registrant,sal
 
 初始化与 `GuardianConfig` 强制三个 Guardian 公钥身份 `pkHash` 两两不等。新增或替换任一钥时，比较其 `pkHash` 与其余已配置的两把钥，任一相等即 revert；初始化完成时检查三组配对。执行期 PQ 迁移门禁要求三名 Guardian 均为人工配置、符合互异检查的 ML-DSA-44 身份，旧批准随策略变更失效。PQ 恢复有效强度 = min(主密钥, Guardian 门槛方案)。完整恢复启用前完成 Guardian 准备与逐个 PoP，现行主策略可经 Guardian 配置域更新单个 Guardian，成功时增加组版本与策略 epoch。若启用 Hybrid 下的 ECDSA Guardian，须逐个升级为 ML-DSA 后才能进入 PQ。
 
-排期受限时交付设计和合约接口占位，恢复入口 fail closed。占位可在账户初始化时登记三个格式正确且 `pkHash` 两两不等的 ML-DSA Guardian 身份，PQ 迁移仍执行相同算法门禁。接口约定为 `approvePQRecovery(RecoveryRequest request, uint8 guardianIndex, MLDSA44Signature approval)`、`finalizePQRecovery(RecoveryRequest request, MLDSA44Signature newKeyPoP)`。这些是设计签名，PQ 及占位 Guardian 配置只接收 1,312 B ML-DSA-44 公钥，`MLDSA44Signature` 只接受 2,420 B ML-DSA-44 签名，算法由入口固定。交付状态单独记录，接口占位不代表恢复已实现。来源为规格 §5.1、§7.7、§10.2–10.4 和 Step 1 §3、§6。
+Phase 6 交付链上 `GUARDIAN_CONFIG` 和 PQ 迁移门禁。Guardian 在账户部署后逐个配置。PQ Guardian 使用 1,312 B ML-DSA-44 公钥和 2,420 B PoP。恢复执行目前为强类型接口占位，`approvePQRecovery` 与 `finalizePQRecovery` 的有效 ABI 调用均固定回滚 `RecoveryNotImplemented()`。未来实现中，两个入口的 `bytes` 参数仅接收 2,420 B ML-DSA-44 签名。来源为规格 §5.1、§7.7、§10.2–10.4 和 Step 1 §3、§6。[恢复设计](recovery-design.md)
 
 ### Phase 6/9 恢复端到端用例
 

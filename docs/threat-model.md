@@ -40,7 +40,7 @@
 | Legacy 注册 PQ 公钥（含替换尚未激活的候选钥） | 当前 ECDSA | 候选 ML-DSA 签独立注册 PoP 摘要 |
 | Legacy → Hybrid | 当前 ECDSA | 同一候选 ML-DSA 签独立迁移 PoP 摘要 |
 | Hybrid → PQ | 当前 ECDSA AND 当前 ML-DSA，签同一迁移摘要 | 沿用当前 ML-DSA，双方已签迁移摘要，无独立新钥 PoP |
-| Hybrid 或 PQ 轮换 | Hybrid 为当前 ECDSA AND 当前 ML-DSA，PQ 为当前 ML-DSA | 拟启用的新密钥签独立轮换 PoP 摘要 |
+| Phase 6 轮换 | Legacy 为当前 ECDSA（仅槽 1，候选 PQ 替换走 `REGISTER`），Hybrid 为当前 ECDSA AND 当前 ML-DSA（槽 1 或 2），PQ 为当前 ML-DSA（仅槽 2） | 拟启用的新密钥签独立轮换 PoP 摘要 |
 
 主体签名在验证期，A/B 共享由 `pkHash` 定位已预注册 A/T 的快验路径。管理 PoP 位于 `callData` 并签不含 `userOpHash` 的独立 `popDigest`。当前授权 `D` 通过 `userOpHash` 覆盖 PoP 字节；PoP 本身在执行期校验一次。验证通过但执行回滚的用例限于授权者确实签过无效的 PoP、快照改变等执行失败条件，另检查回执与状态。提前分笔准备 A/T，Legacy 注册记录候选，迁移或轮换再提交授权操作。轮换同笔计入 A/T 的两快 13.21M、一快一慢 16.28M、两慢 19.35M 对照 16,777,216 cap，最后一种超限，一快一慢仅约余 0.50M。来源为规格 §6–8、Step 1 §1、§3、§6 和 [ADR-013](adr/ADR-013.md)。
 

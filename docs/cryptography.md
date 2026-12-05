@@ -85,10 +85,10 @@ Rust 按同一字段次序拼接 11 个大端、32 B ABI 字（352 B），用 Et
 |---|---|
 | `1` 注册，`QuantumSafe.Register.v1` | `abi.encode(bytes32 candidateKeyId, uint64 expectedCandidateVersion, uint16 newAlgorithm, bytes32 newKeyHash, bytes newPublicKey, bytes newKeyPoP)`。初次登记用版本 0，替换候选用当前候选版本。新算法为 `0x0101`，newKeyHash 为原始 pk 的 Keccak-256。当前 Legacy ECDSA 授权，候选 ML-DSA 签独立注册 PoP 摘要。 |
 | `2` 迁移，`QuantumSafe.Migrate.v1` | `abi.encode(uint8 fromMode, uint8 toMode, bytes32 targetKeyId, uint64 targetKeyVersion, bytes32 targetKeyHash, uint64 guardianSetVersion, bytes newKeyPoP)`。Legacy → Hybrid 针对已登记候选，由当前 ECDSA 授权，候选 ML-DSA 签独立迁移 PoP 摘要。Hybrid → PQ 沿用当前 ML-DSA，由当前 ECDSA 与 ML-DSA 签同一 D，且执行时 Guardian 组版本与三名 ML-DSA Guardian 配置须满足算法及 `pkHash` 两两不等的门禁。 |
-| `3` 轮换，`QuantumSafe.Rotate.v1` | `abi.encode(uint8 targetSlot, bytes32 currentKeyHash, uint64 expectedPQKeyVersion, uint16 newAlgorithm, bytes32 newKeyHash, bytes newKeyMaterial, bytes newKeyPoP)`。targetSlot `1` 为 ECDSA，`2` 为 ML-DSA。ECDSA 算法 ID `0x0001` 为项目内部标识，材料为 20 B 地址，hash 为其 Keccak-256，ML-DSA 使用 `0x0101` 与原始 pk。现行 Hybrid／PQ 策略授权，新钥签独立轮换 PoP 摘要。PQ 只允许 `targetSlot = 2`。 |
+| `3` 轮换，`QuantumSafe.Rotate.v1` | `abi.encode(uint8 targetSlot, bytes32 currentKeyHash, uint64 expectedPQKeyVersion, uint16 newAlgorithm, bytes32 newKeyHash, bytes newKeyMaterial, bytes newKeyPoP)`。ECDSA 使用槽 1、项目算法 ID `0x0001` 和 20 B 地址，其 hash 为地址的 Keccak-256。ML-DSA 使用槽 2、`0x0101` 与原始 pk。Phase 6 中 Legacy 只许槽 1，由当前 ECDSA 授权，候选 PQ 替换走 `REGISTER`。Hybrid 双签可轮换槽 1 或 2。PQ 只许槽 2，由当前 ML-DSA 授权。新钥均签独立轮换 PoP。 |
 | 独立恢复，`QuantumSafe.Recover.v1` | 采用下方独立恢复摘要。2-of-3 Guardian 批准及新主钥 PoP 均使用 `recoveryDigest`，账户按模式、角色和预期状态分别验证。此路径为中继交易。 |
 
-若实现可更新 Guardian 配置，操作编号为 `4`，域为 `QuantumSafe.GuardianConfig.v1`，payload 为 `abi.encode(uint64 expectedGuardianSetVersion, uint8 guardianIndex, uint16 newAlgorithm, bytes32 newKeyHash, bytes newKeyMaterial, bytes newKeyPoP)`。现行主策略在验证期授权，一次更新一个 Guardian，完整恢复实现要求新 Guardian 在执行期提供独立配置 PoP。算法与材料编码沿用轮换规则，PQ 配置强制 ML-DSA-44。配置成功同时增加 Guardian 集版本和策略 epoch。
+Phase 6 Guardian 配置操作编号为 `4`，域为 `QuantumSafe.GuardianConfig.v1`，payload 为 `abi.encode(uint64 expectedGuardianSetVersion, uint8 guardianIndex, uint16 newAlgorithm, bytes32 newKeyHash, bytes newKeyMaterial, bytes newKeyPoP)`。现行主策略在验证期授权，一次更新一个 Guardian，新 Guardian 在执行期提供独立配置 PoP。算法与材料编码沿用轮换规则，PQ 配置强制 ML-DSA-44。配置成功同时增加 Guardian 集版本和策略 epoch。
 
 ### 管理 UserOp 的 PoP 摘要
 

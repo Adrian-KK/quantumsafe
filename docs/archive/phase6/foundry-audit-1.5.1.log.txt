@@ -1,0 +1,198 @@
+Compiling 2 files with Solc 0.8.30
+Solc 0.8.30 finished in 85.67s
+Compiler run successful with warnings:
+Warning (2018): Function state mutability can be restricted to pure
+   --> lib/mldsa-solidity/src/MLDSA.sol:193:5:
+    |
+193 |     function verifyInternal(ParamSet set, bytes memory publicKey, bytes memory mPrime, bytes memory signature)
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
+Warning (2018): Function state mutability can be restricted to pure
+   --> lib/mldsa-solidity/src/MLDSA.sol:350:5:
+    |
+350 |     function verifyPrecomputedInternal(ParamSet set, bytes memory blob, bytes memory mPrime, bytes memory signature)
+    |     ^ (Relevant source part starts here and spans across multiple lines).
+
+
+Ran 7 tests for test/Phase5Validation.t.sol:Phase5ValidationTest
+[PASS] testAuditHybridModeA() (gas: 6361359)
+Logs:
+  aHybrid Foundry validation frame gas: 2700018
+  account registry slot bitset: 31
+  adapter precomputed code accesses: 11
+  aHybrid Foundry handleOps frame gas: 2755840
+  aHybrid Foundry standalone execution frame gas: 19856
+  STATICCALL ecrecover: 1
+  STATICCALL MLDSAValidator: 1
+  A/T EXTCODECOPY offsets asserted: 5
+
+[PASS] testAuditHybridModeB() (gas: 6371817)
+Logs:
+  bHybrid Foundry validation frame gas: 2702952
+  account registry slot bitset: 31
+  adapter precomputed code accesses: 11
+  bHybrid Foundry handleOps frame gas: 2758774
+  bHybrid Foundry standalone execution frame gas: 19856
+  STATICCALL ecrecover: 1
+  STATICCALL MLDSAValidator: 1
+  A/T EXTCODECOPY offsets asserted: 5
+
+[PASS] testAuditLegacyModeA() (gas: 883961)
+Logs:
+  aLegacy Foundry validation frame gas: 17933
+  account registry slot bitset: 3
+  adapter precomputed code accesses: 0
+  aLegacy Foundry handleOps frame gas: 73832
+  aLegacy Foundry standalone execution frame gas: 19188
+  STATICCALL ecrecover: 1
+  STATICCALL MLDSAValidator: 0
+  A/T EXTCODECOPY offsets asserted: 0
+
+[PASS] testAuditLegacyModeB() (gas: 885949)
+Logs:
+  bLegacy Foundry validation frame gas: 17965
+  account registry slot bitset: 3
+  adapter precomputed code accesses: 0
+  bLegacy Foundry handleOps frame gas: 73864
+  bLegacy Foundry standalone execution frame gas: 19188
+  STATICCALL ecrecover: 1
+  STATICCALL MLDSAValidator: 0
+  A/T EXTCODECOPY offsets asserted: 0
+
+[PASS] testAuditPQModeA() (gas: 10243021)
+Logs:
+  aPQ Foundry validation frame gas: 2692981
+  account registry slot bitset: 30
+  adapter precomputed code accesses: 11
+  aPQ Foundry handleOps frame gas: 2740657
+  aPQ Foundry standalone execution frame gas: 17382
+  STATICCALL ecrecover: 0
+  STATICCALL MLDSAValidator: 1
+  A/T EXTCODECOPY offsets asserted: 5
+
+[PASS] testAuditPQModeB() (gas: 10244601)
+Logs:
+  bPQ Foundry validation frame gas: 2691760
+  account registry slot bitset: 30
+  adapter precomputed code accesses: 11
+  bPQ Foundry handleOps frame gas: 2739436
+  bPQ Foundry standalone execution frame gas: 17382
+  STATICCALL ecrecover: 0
+  STATICCALL MLDSAValidator: 1
+  A/T EXTCODECOPY offsets asserted: 5
+
+[PASS] testAuditStorageModesHaveEqualWorkForTheSameMLDSAInput() (gas: 43047195)
+Logs:
+  matched-input Hybrid validation gas A and B: 2697481
+  matched-input PQ validation gas A and B: 2693209
+
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 6.63s (9.82s CPU time)
+
+Ran 8 tests for test/Phase6ValidationAudit.t.sol:Phase6ValidationAuditTest
+[PASS] testAuditHybridFirstHalfModeA() (gas: 11175423)
+Logs:
+  A.hybridExecute validate: 2695474
+  A.hybridExecute execute: 17356
+  A.hybridECDSAGuardian validate: 2702443
+  A.hybridECDSAGuardian execute: 29646
+  A.hybridECDSARotate validate: 2704596
+  A.hybridECDSARotate execute: 31704
+  A.hybridNewOwner validate: 2700843
+  A.hybridNewOwner execute: 17356
+  A.hybridGuardian0 validate: 2710634
+  A.hybridGuardian0 execute: 2800292
+  A.hybridGuardian1 validate: 2710638
+  A.hybridGuardian1 execute: 2798571
+
+[PASS] testAuditHybridFirstHalfModeB() (gas: 11169699)
+Logs:
+  B.hybridExecute validate: 2698044
+  B.hybridExecute execute: 17356
+  B.hybridECDSAGuardian validate: 2705600
+  B.hybridECDSAGuardian execute: 29630
+  B.hybridECDSARotate validate: 2704600
+  B.hybridECDSARotate execute: 31704
+  B.hybridNewOwner validate: 2697718
+  B.hybridNewOwner execute: 17356
+  B.hybridGuardian0 validate: 2708429
+  B.hybridGuardian0 execute: 2798463
+  B.hybridGuardian1 validate: 2710351
+  B.hybridGuardian1 execute: 2797156
+
+[PASS] testAuditHybridSecondHalfModeA() (gas: 5633941)
+Logs:
+  A.hybridGuardian2 validate: 2709202
+  A.hybridGuardian2 execute: 2758866
+  A.hybridMLDSARotate validate: 2713237
+  A.hybridMLDSARotate execute: 2730530
+  A.hybridNewKey validate: 2698807
+  A.hybridNewKey execute: 17356
+  A.hybridToPQ validate: 2700062
+  A.hybridToPQ execute: 18250
+
+[PASS] testAuditHybridSecondHalfModeB() (gas: 5638424)
+Logs:
+  B.hybridGuardian2 validate: 2709930
+  B.hybridGuardian2 execute: 2758221
+  B.hybridMLDSARotate validate: 2710491
+  B.hybridMLDSARotate execute: 2720459
+  B.hybridNewKey validate: 2700631
+  B.hybridNewKey execute: 17356
+  B.hybridToPQ validate: 2701861
+  B.hybridToPQ execute: 18250
+
+[PASS] testAuditLegacyModeA() (gas: 2969585)
+Logs:
+  A.legacyExecute validate: 17965
+  A.legacyExecute execute: 44188
+  A.legacyECDSARotate validate: 22562
+  A.legacyECDSARotate execute: 33887
+  A.register validate: 28755
+  A.register execute: 3645824
+  A.legacyMLDSAGuardian validate: 29241
+  A.legacyMLDSAGuardian execute: 2819369
+  A.legacyGuardian validate: 22205
+  A.legacyGuardian execute: 88662
+  A.legacyToHybrid validate: 24888
+  A.legacyToHybrid execute: 2706086
+
+[PASS] testAuditLegacyModeB() (gas: 2967189)
+Logs:
+  B.legacyExecute validate: 17933
+  B.legacyExecute execute: 44188
+  B.legacyECDSARotate validate: 22562
+  B.legacyECDSARotate execute: 33871
+  B.register validate: 28755
+  B.register execute: 2823634
+  B.legacyMLDSAGuardian validate: 29241
+  B.legacyMLDSAGuardian execute: 2815994
+  B.legacyGuardian validate: 22237
+  B.legacyGuardian execute: 88662
+  B.legacyToHybrid validate: 24856
+  B.legacyToHybrid execute: 2703710
+
+[PASS] testAuditPQModeA() (gas: 8350100)
+Logs:
+  A.pqExecute validate: 2694750
+  A.pqExecute execute: 17382
+  A.pqMLDSARotate validate: 2703809
+  A.pqMLDSARotate execute: 2727908
+  A.pqNewKey validate: 2692706
+  A.pqNewKey execute: 17382
+  A.pqGuardian validate: 2706009
+  A.pqGuardian execute: 2716648
+
+[PASS] testAuditPQModeB() (gas: 8349775)
+Logs:
+  B.pqExecute validate: 2692858
+  B.pqExecute execute: 17382
+  B.pqMLDSARotate validate: 2704761
+  B.pqMLDSARotate execute: 2721779
+  B.pqNewKey validate: 2694950
+  B.pqNewKey execute: 17382
+  B.pqGuardian validate: 2704553
+  B.pqGuardian execute: 2716747
+
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 7.33s (40.57s CPU time)
+
+Ran 2 test suites in 7.39s (13.96s CPU time): 15 tests passed, 0 failed, 0 skipped (15 total tests)

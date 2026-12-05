@@ -14,11 +14,75 @@
       "publicFieldsOnly": true
     },
     "contracts/test/fixtures/phase6-migration.json": {
-      "status": "pending",
-      "reason": "T1 requires all 94 historical tests to pass before exporting new vectors. The unchanged 3,000,000-gas initCode regression fails during deployed-code installation with EntryPoint AA13."
+      "status": "generated",
+      "sha256": "accff3edd3fff23dc0e977dc0c2fcc290b6f1e60d3d67baf257a4ca51f61cbce",
+      "vectors": 72,
+      "publicFieldsOnly": true
     }
   },
   "signer": "Rust 1.98.0 locked build. Historical exporters used temporary, IPv4-loopback signer sessions and exported public fields only.",
   "phase5RustSolidityUserOpDigestComparisons": 14,
-  "phase6RustSolidityDigestComparisons": "pending"
+  "phase6RustSolidityDigestComparisons": {
+    "A": {
+      "authorization": 24,
+      "pop": 13,
+      "legacyAuthorizationPreimages": 12,
+      "authorizationOperations": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "popOperations": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "B": {
+      "authorization": 24,
+      "pop": 13,
+      "legacyAuthorizationPreimages": 12,
+      "authorizationOperations": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "popOperations": [
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  },
+  "phase6Signer": "One temporary Rust daemon on IPv4 loopback. Seven ephemeral ML-DSA-44 keys.",
+  "phase6AlternatePoPContexts": {
+    "A": {
+      "migrateWrongPoPEpoch": {
+        "operation": 2,
+        "epoch": 2,
+        "digest": "0x09e9932a290979e5c3a561a9b826da7726768ec89132b0329743fc6b44cdbddc"
+      },
+      "migrateWrongPoPDomain": {
+        "operation": 1,
+        "epoch": 3,
+        "digest": "0x18e8a97c06025389a71bb38d1ec378d7734026dcbfe7411b915ef8d9b46d3a86"
+      }
+    },
+    "B": {
+      "migrateWrongPoPEpoch": {
+        "operation": 2,
+        "epoch": 2,
+        "digest": "0x2f757d373407572dcb5dfcd05fb12e6ee687175c3208cd98e6180df9cccccd54"
+      },
+      "migrateWrongPoPDomain": {
+        "operation": 1,
+        "epoch": 3,
+        "digest": "0x95b82dcbebd9f8b93c608e0b10d7ba4c2f7815a765169677482ddfc5c35f7617"
+      }
+    }
+  }
 }

@@ -134,5 +134,22 @@
       "item": 7,
       "verified": "Reproduced the test, lint, build and bytecode baseline in this preflight. Phase 5 evidence records 21 receipts + 6 eth_call reverts, 2,717,288 max validation gas, 3,360,746 recommended verification gas, and 3,185,927 max outer EXECUTE limit."
     }
-  ]
+  ],
+  "continuation": {
+    "commit": "4d9343d9076e0181520ef114d2c8476a00acb4cf",
+    "branch": "feat/phase6-migration",
+    "revisedPlanBytes": 80360,
+    "revisedPlanSha256": "85a3c9cac06a7607eec6cbc5d993ed56d08cc5ad5340168e04fb9e761676a888",
+    "decision": "A1 raises the named counterfactual test's verification gas to 4,000,000. The Phase 6 runtime and all assertions are preserved.",
+    "historyRegression": {
+      "Forge 1.5.1": {
+        "passed": 94,
+        "failed": 0
+      },
+      "Forge 1.10.1": {
+        "passed": 94,
+        "failed": 0
+      }
+    }
+  }
 }

@@ -1,0 +1,3918 @@
+{
+  "authoritative": "anvil/v1.5.1 callTracer validation and execution frames",
+  "forgeMeasurement": "Cold standalone validation and execution frames, separated by Foundry version",
+  "caps": {
+    "verificationDefault": 5000000,
+    "verificationADR009": 8000000,
+    "selectionTarget": 8388608,
+    "builderHardCap": 15099494,
+    "transactionCap": 16777216
+  },
+  "records": {
+    "A.legacyExecute": {
+      "policyMode": 1,
+      "operation": 0,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 21965,
+          "gasForwarded": 415929,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 46188,
+          "gasForwarded": 250000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "CALL",
+              "to": "0x000000000000000000000000000000000000beef",
+              "gasUsed": 0
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 17965,
+          "execute": 44188
+        },
+        "1.10.1": {
+          "validate": 21965,
+          "execute": 48188
+        }
+      },
+      "verificationGasLimitRecommended": 126358,
+      "receiptGasUsed": 150664,
+      "ethEstimateGas": 366648,
+      "outerGasLimit": 466648,
+      "signedLimits": {
+        "verification": 500000,
+        "execution": 250000,
+        "preVerification": 100000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 65,
+          "zeroBytes": 0,
+          "nonzeroBytes": 65,
+          "tokens": 260,
+          "calldataGas": 1040,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 0
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 0,
+          "zeroBytes": 0,
+          "nonzeroBytes": 0,
+          "tokens": 0,
+          "calldataGas": 0,
+          "materialBytes": 0,
+          "popBytes": 0
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1283,
+          "zeroBytes": 1189,
+          "nonzeroBytes": 94,
+          "tokens": 1565,
+          "calldataGas": 6260
+        },
+        "total": {
+          "bytes": 1348,
+          "zeroBytes": 1189,
+          "nonzeroBytes": 159,
+          "tokens": 1825,
+          "calldataGas": 7300
+        },
+        "calldataFloorIncludingBase": 39250,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 100000,
+        "preVerificationGasMinusCalldataCharge": 92700
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "A.legacyECDSARotate": {
+      "policyMode": 1,
+      "operation": 3,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 26562,
+          "gasForwarded": 403766,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 43887,
+          "gasForwarded": 250000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 22562,
+          "execute": 33887
+        },
+        "1.10.1": {
+          "validate": 26562,
+          "execute": 47887
+        }
+      },
+      "verificationGasLimitRecommended": 131875,
+      "receiptGasUsed": 139143,
+      "ethEstimateGas": 357429,
+      "outerGasLimit": 457429,
+      "signedLimits": {
+        "verification": 500000,
+        "execution": 250000,
+        "preVerification": 100000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 65,
+          "zeroBytes": 0,
+          "nonzeroBytes": 65,
+          "tokens": 260,
+          "calldataGas": 1040,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 0
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 85,
+          "zeroBytes": 0,
+          "nonzeroBytes": 85,
+          "tokens": 340,
+          "calldataGas": 1360,
+          "materialBytes": 20,
+          "popBytes": 65
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1486,
+          "zeroBytes": 1323,
+          "nonzeroBytes": 163,
+          "tokens": 1975,
+          "calldataGas": 7900
+        },
+        "total": {
+          "bytes": 1636,
+          "zeroBytes": 1323,
+          "nonzeroBytes": 313,
+          "tokens": 2575,
+          "calldataGas": 10300
+        },
+        "calldataFloorIncludingBase": 46750,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 100000,
+        "preVerificationGasMinusCalldataCharge": 89700
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "A.register": {
+      "policyMode": 1,
+      "operation": 1,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 32755,
+          "gasForwarded": 500000,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 3755224,
+          "gasForwarded": 4500000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 8145
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2673425
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 28755,
+          "execute": 3645824
+        },
+        "1.10.1": {
+          "validate": 32755,
+          "execute": 3757224
+        }
+      },
+      "verificationGasLimitRecommended": 139306,
+      "receiptGasUsed": 3917910,
+      "ethEstimateGas": 4810859,
+      "outerGasLimit": 4910859,
+      "signedLimits": {
+        "verification": 500000,
+        "execution": 4500000,
+        "preVerification": 160000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 65,
+          "zeroBytes": 1,
+          "nonzeroBytes": 64,
+          "tokens": 257,
+          "calldataGas": 1028,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 0
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 3732,
+          "zeroBytes": 41,
+          "nonzeroBytes": 3691,
+          "tokens": 14805,
+          "calldataGas": 59220,
+          "materialBytes": 1312,
+          "popBytes": 2420
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1423,
+          "zeroBytes": 1261,
+          "nonzeroBytes": 162,
+          "tokens": 1909,
+          "calldataGas": 7636
+        },
+        "total": {
+          "bytes": 5220,
+          "zeroBytes": 1303,
+          "nonzeroBytes": 3917,
+          "tokens": 16971,
+          "calldataGas": 67884
+        },
+        "calldataFloorIncludingBase": 190710,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 160000,
+        "preVerificationGasMinusCalldataCharge": 92116
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "A.legacyMLDSAGuardian": {
+      "policyMode": 1,
+      "operation": 4,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 33241,
+          "gasForwarded": 500000,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 2847969,
+          "gasForwarded": 4500000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 8145
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2677779
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 29241,
+          "execute": 2819369
+        },
+        "1.10.1": {
+          "validate": 33241,
+          "execute": 2851969
+        }
+      },
+      "verificationGasLimitRecommended": 139890,
+      "receiptGasUsed": 3011009,
+      "ethEstimateGas": 4811213,
+      "outerGasLimit": 4911213,
+      "signedLimits": {
+        "verification": 500000,
+        "execution": 4500000,
+        "preVerification": 160000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 65,
+          "zeroBytes": 0,
+          "nonzeroBytes": 65,
+          "tokens": 260,
+          "calldataGas": 1040,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 0
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 3732,
+          "zeroBytes": 23,
+          "nonzeroBytes": 3709,
+          "tokens": 14859,
+          "calldataGas": 59436,
+          "materialBytes": 1312,
+          "popBytes": 2420
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1423,
+          "zeroBytes": 1291,
+          "nonzeroBytes": 132,
+          "tokens": 1819,
+          "calldataGas": 7276
+        },
+        "total": {
+          "bytes": 5220,
+          "zeroBytes": 1314,
+          "nonzeroBytes": 3906,
+          "tokens": 16938,
+          "calldataGas": 67752
+        },
+        "calldataFloorIncludingBase": 190380,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 160000,
+        "preVerificationGasMinusCalldataCharge": 92248
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "A.legacyGuardian": {
+      "policyMode": 1,
+      "operation": 4,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 26205,
+          "gasForwarded": 403396,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 109762,
+          "gasForwarded": 250000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 22205,
+          "execute": 88662
+        },
+        "1.10.1": {
+          "validate": 26205,
+          "execute": 113762
+        }
+      },
+      "verificationGasLimitRecommended": 131446,
+      "receiptGasUsed": 204105,
+      "ethEstimateGas": 356515,
+      "outerGasLimit": 456515,
+      "signedLimits": {
+        "verification": 500000,
+        "execution": 250000,
+        "preVerification": 100000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 65,
+          "zeroBytes": 1,
+          "nonzeroBytes": 64,
+          "tokens": 257,
+          "calldataGas": 1028,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 0
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 85,
+          "zeroBytes": 0,
+          "nonzeroBytes": 85,
+          "tokens": 340,
+          "calldataGas": 1360,
+          "materialBytes": 20,
+          "popBytes": 65
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1454,
+          "zeroBytes": 1323,
+          "nonzeroBytes": 131,
+          "tokens": 1847,
+          "calldataGas": 7388
+        },
+        "total": {
+          "bytes": 1604,
+          "zeroBytes": 1324,
+          "nonzeroBytes": 280,
+          "tokens": 2444,
+          "calldataGas": 9776
+        },
+        "calldataFloorIncludingBase": 45440,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 100000,
+        "preVerificationGasMinusCalldataCharge": 90224
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "A.legacyToHybrid": {
+      "policyMode": 1,
+      "operation": 2,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 28888,
+          "gasForwarded": 500000,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 2726386,
+          "gasForwarded": 4500000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2681589
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 24888,
+          "execute": 2706086
+        },
+        "1.10.1": {
+          "validate": 28888,
+          "execute": 2728386
+        }
+      },
+      "verificationGasLimitRecommended": 134666,
+      "receiptGasUsed": 2863087,
+      "ethEstimateGas": 4784871,
+      "outerGasLimit": 4884871,
+      "signedLimits": {
+        "verification": 500000,
+        "execution": 4500000,
+        "preVerification": 160000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 65,
+          "zeroBytes": 1,
+          "nonzeroBytes": 64,
+          "tokens": 257,
+          "calldataGas": 1028,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 0
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 2420,
+          "zeroBytes": 21,
+          "nonzeroBytes": 2399,
+          "tokens": 9617,
+          "calldataGas": 38468,
+          "materialBytes": 0,
+          "popBytes": 2420
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1423,
+          "zeroBytes": 1261,
+          "nonzeroBytes": 162,
+          "tokens": 1909,
+          "calldataGas": 7636
+        },
+        "total": {
+          "bytes": 3908,
+          "zeroBytes": 1283,
+          "nonzeroBytes": 2625,
+          "tokens": 11783,
+          "calldataGas": 47132
+        },
+        "calldataFloorIncludingBase": 138830,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 160000,
+        "preVerificationGasMinusCalldataCharge": 112868
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "A.hybridExecute": {
+      "policyMode": 2,
+      "operation": 0,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2712974,
+          "gasForwarded": 3049309,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2677948
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 21856,
+          "gasForwarded": 250000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "CALL",
+              "to": "0x000000000000000000000000000000000000beef",
+              "gasUsed": 0
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2695474,
+          "execute": 17356
+        },
+        "1.10.1": {
+          "validate": 2712974,
+          "execute": 29856
+        }
+      },
+      "verificationGasLimitRecommended": 3355569,
+      "receiptGasUsed": 2841112,
+      "ethEstimateGas": 3081433,
+      "outerGasLimit": 3181433,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 250000,
+        "preVerification": 100000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2485,
+          "zeroBytes": 36,
+          "nonzeroBytes": 2449,
+          "tokens": 9832,
+          "calldataGas": 39328,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 0,
+          "zeroBytes": 0,
+          "nonzeroBytes": 0,
+          "tokens": 0,
+          "calldataGas": 0,
+          "materialBytes": 0,
+          "popBytes": 0
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1295,
+          "zeroBytes": 1136,
+          "nonzeroBytes": 159,
+          "tokens": 1772,
+          "calldataGas": 7088
+        },
+        "total": {
+          "bytes": 3780,
+          "zeroBytes": 1172,
+          "nonzeroBytes": 2608,
+          "tokens": 11604,
+          "calldataGas": 46416
+        },
+        "calldataFloorIncludingBase": 137040,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 100000,
+        "preVerificationGasMinusCalldataCharge": 53584
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "A.hybridECDSAGuardian": {
+      "policyMode": 2,
+      "operation": 4,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2719943,
+          "gasForwarded": 3056307,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2680618
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 57146,
+          "gasForwarded": 250000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2702443,
+          "execute": 29646
+        },
+        "1.10.1": {
+          "validate": 2719943,
+          "execute": 67146
+        }
+      },
+      "verificationGasLimitRecommended": 3363932,
+      "receiptGasUsed": 2886218,
+      "ethEstimateGas": 3091251,
+      "outerGasLimit": 3191251,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 250000,
+        "preVerification": 100000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2485,
+          "zeroBytes": 28,
+          "nonzeroBytes": 2457,
+          "tokens": 9856,
+          "calldataGas": 39424,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 85,
+          "zeroBytes": 0,
+          "nonzeroBytes": 85,
+          "tokens": 340,
+          "calldataGas": 1360,
+          "materialBytes": 20,
+          "popBytes": 65
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1466,
+          "zeroBytes": 1270,
+          "nonzeroBytes": 196,
+          "tokens": 2054,
+          "calldataGas": 8216
+        },
+        "total": {
+          "bytes": 4036,
+          "zeroBytes": 1298,
+          "nonzeroBytes": 2738,
+          "tokens": 12250,
+          "calldataGas": 49000
+        },
+        "calldataFloorIncludingBase": 143500,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 100000,
+        "preVerificationGasMinusCalldataCharge": 51000
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "A.hybridECDSARotate": {
+      "policyMode": 2,
+      "operation": 3,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2722096,
+          "gasForwarded": 3058442,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2682409
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 42504,
+          "gasForwarded": 250000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2704596,
+          "execute": 31704
+        },
+        "1.10.1": {
+          "validate": 2722096,
+          "execute": 52504
+        }
+      },
+      "verificationGasLimitRecommended": 3366516,
+      "receiptGasUsed": 2874346,
+      "ethEstimateGas": 3094020,
+      "outerGasLimit": 3194020,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 250000,
+        "preVerification": 100000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2485,
+          "zeroBytes": 22,
+          "nonzeroBytes": 2463,
+          "tokens": 9874,
+          "calldataGas": 39496,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 85,
+          "zeroBytes": 0,
+          "nonzeroBytes": 85,
+          "tokens": 340,
+          "calldataGas": 1360,
+          "materialBytes": 20,
+          "popBytes": 65
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1498,
+          "zeroBytes": 1270,
+          "nonzeroBytes": 228,
+          "tokens": 2182,
+          "calldataGas": 8728
+        },
+        "total": {
+          "bytes": 4068,
+          "zeroBytes": 1292,
+          "nonzeroBytes": 2776,
+          "tokens": 12396,
+          "calldataGas": 49584
+        },
+        "calldataFloorIncludingBase": 144960,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 100000,
+        "preVerificationGasMinusCalldataCharge": 50416
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "A.hybridNewOwner": {
+      "policyMode": 2,
+      "operation": 0,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2718343,
+          "gasForwarded": 3054594,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2683349
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 21856,
+          "gasForwarded": 250000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "CALL",
+              "to": "0x000000000000000000000000000000000000beef",
+              "gasUsed": 0
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2700843,
+          "execute": 17356
+        },
+        "1.10.1": {
+          "validate": 2718343,
+          "execute": 29856
+        }
+      },
+      "verificationGasLimitRecommended": 3362012,
+      "receiptGasUsed": 2846673,
+      "ethEstimateGas": 3086994,
+      "outerGasLimit": 3186994,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 250000,
+        "preVerification": 100000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2485,
+          "zeroBytes": 20,
+          "nonzeroBytes": 2465,
+          "tokens": 9880,
+          "calldataGas": 39520,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 0,
+          "zeroBytes": 0,
+          "nonzeroBytes": 0,
+          "tokens": 0,
+          "calldataGas": 0,
+          "materialBytes": 0,
+          "popBytes": 0
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1295,
+          "zeroBytes": 1136,
+          "nonzeroBytes": 159,
+          "tokens": 1772,
+          "calldataGas": 7088
+        },
+        "total": {
+          "bytes": 3780,
+          "zeroBytes": 1156,
+          "nonzeroBytes": 2624,
+          "tokens": 11652,
+          "calldataGas": 46608
+        },
+        "calldataFloorIncludingBase": 137520,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 100000,
+        "preVerificationGasMinusCalldataCharge": 53392
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "A.hybridGuardian0": {
+      "policyMode": 2,
+      "operation": 4,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2728134,
+          "gasForwarded": 3500000,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2681099
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 2827192,
+          "gasForwarded": 4500000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 8145
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2677934
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2710634,
+          "execute": 2800292
+        },
+        "1.10.1": {
+          "validate": 2728134,
+          "execute": 2839692
+        }
+      },
+      "verificationGasLimitRecommended": 3373761,
+      "receiptGasUsed": 5726259,
+      "ethEstimateGas": 7547248,
+      "outerGasLimit": 7647248,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 4500000,
+        "preVerification": 160000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2485,
+          "zeroBytes": 26,
+          "nonzeroBytes": 2459,
+          "tokens": 9862,
+          "calldataGas": 39448,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 3732,
+          "zeroBytes": 25,
+          "nonzeroBytes": 3707,
+          "tokens": 14853,
+          "calldataGas": 59412,
+          "materialBytes": 1312,
+          "popBytes": 2420
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1435,
+          "zeroBytes": 1239,
+          "nonzeroBytes": 196,
+          "tokens": 2023,
+          "calldataGas": 8092
+        },
+        "total": {
+          "bytes": 7652,
+          "zeroBytes": 1290,
+          "nonzeroBytes": 6362,
+          "tokens": 26738,
+          "calldataGas": 106952
+        },
+        "calldataFloorIncludingBase": 288380,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 160000,
+        "preVerificationGasMinusCalldataCharge": 53048
+      },
+      "axis1": "green",
+      "axis2": null,
+      "axis3": "green",
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "A.hybridGuardian1": {
+      "policyMode": 2,
+      "operation": 4,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2728138,
+          "gasForwarded": 3500000,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2681135
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 2825471,
+          "gasForwarded": 4500000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 8145
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2676213
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2710638,
+          "execute": 2798571
+        },
+        "1.10.1": {
+          "validate": 2728138,
+          "execute": 2837971
+        }
+      },
+      "verificationGasLimitRecommended": 3373766,
+      "receiptGasUsed": 5724578,
+      "ethEstimateGas": 7547288,
+      "outerGasLimit": 7647288,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 4500000,
+        "preVerification": 160000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2485,
+          "zeroBytes": 25,
+          "nonzeroBytes": 2460,
+          "tokens": 9865,
+          "calldataGas": 39460,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 3732,
+          "zeroBytes": 24,
+          "nonzeroBytes": 3708,
+          "tokens": 14856,
+          "calldataGas": 59424,
+          "materialBytes": 1312,
+          "popBytes": 2420
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1435,
+          "zeroBytes": 1238,
+          "nonzeroBytes": 197,
+          "tokens": 2026,
+          "calldataGas": 8104
+        },
+        "total": {
+          "bytes": 7652,
+          "zeroBytes": 1287,
+          "nonzeroBytes": 6365,
+          "tokens": 26747,
+          "calldataGas": 106988
+        },
+        "calldataFloorIncludingBase": 288470,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 160000,
+        "preVerificationGasMinusCalldataCharge": 53012
+      },
+      "axis1": "green",
+      "axis2": null,
+      "axis3": "green",
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "A.hybridGuardian2": {
+      "policyMode": 2,
+      "operation": 4,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2726702,
+          "gasForwarded": 3500000,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2679667
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 2791366,
+          "gasForwarded": 4500000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 8145
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2676308
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2709202,
+          "execute": 2758866
+        },
+        "1.10.1": {
+          "validate": 2726702,
+          "execute": 2803866
+        }
+      },
+      "verificationGasLimitRecommended": 3372043,
+      "receiptGasUsed": 5688833,
+      "ethEstimateGas": 7545648,
+      "outerGasLimit": 7645648,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 4500000,
+        "preVerification": 160000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2485,
+          "zeroBytes": 35,
+          "nonzeroBytes": 2450,
+          "tokens": 9835,
+          "calldataGas": 39340,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 3732,
+          "zeroBytes": 31,
+          "nonzeroBytes": 3701,
+          "tokens": 14835,
+          "calldataGas": 59340,
+          "materialBytes": 1312,
+          "popBytes": 2420
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1435,
+          "zeroBytes": 1238,
+          "nonzeroBytes": 197,
+          "tokens": 2026,
+          "calldataGas": 8104
+        },
+        "total": {
+          "bytes": 7652,
+          "zeroBytes": 1304,
+          "nonzeroBytes": 6348,
+          "tokens": 26696,
+          "calldataGas": 106784
+        },
+        "calldataFloorIncludingBase": 287960,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 160000,
+        "preVerificationGasMinusCalldataCharge": 53216
+      },
+      "axis1": "green",
+      "axis2": null,
+      "axis3": "green",
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "A.hybridMLDSARotate": {
+      "policyMode": 2,
+      "operation": 3,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2730737,
+          "gasForwarded": 3500000,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2683367
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 2962630,
+          "gasForwarded": 4500000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 8145
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2676985
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2713237,
+          "execute": 2730530
+        },
+        "1.10.1": {
+          "validate": 2730737,
+          "execute": 2973130
+        }
+      },
+      "verificationGasLimitRecommended": 3376885,
+      "receiptGasUsed": 5865088,
+      "ethEstimateGas": 7550639,
+      "outerGasLimit": 7650639,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 4500000,
+        "preVerification": 160000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2485,
+          "zeroBytes": 10,
+          "nonzeroBytes": 2475,
+          "tokens": 9910,
+          "calldataGas": 39640,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 3732,
+          "zeroBytes": 23,
+          "nonzeroBytes": 3709,
+          "tokens": 14859,
+          "calldataGas": 59436,
+          "materialBytes": 1312,
+          "popBytes": 2420
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1467,
+          "zeroBytes": 1237,
+          "nonzeroBytes": 230,
+          "tokens": 2157,
+          "calldataGas": 8628
+        },
+        "total": {
+          "bytes": 7684,
+          "zeroBytes": 1270,
+          "nonzeroBytes": 6414,
+          "tokens": 26926,
+          "calldataGas": 107704
+        },
+        "calldataFloorIncludingBase": 290260,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 160000,
+        "preVerificationGasMinusCalldataCharge": 52296
+      },
+      "axis1": "green",
+      "axis2": null,
+      "axis3": "green",
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "A.hybridNewKey": {
+      "policyMode": 2,
+      "operation": 0,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2716307,
+          "gasForwarded": 3052590,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2681281
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 21856,
+          "gasForwarded": 250000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "CALL",
+              "to": "0x000000000000000000000000000000000000beef",
+              "gasUsed": 0
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2698807,
+          "execute": 17356
+        },
+        "1.10.1": {
+          "validate": 2716307,
+          "execute": 29856
+        }
+      },
+      "verificationGasLimitRecommended": 3359569,
+      "receiptGasUsed": 2844613,
+      "ethEstimateGas": 3084934,
+      "outerGasLimit": 3184934,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 250000,
+        "preVerification": 100000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2485,
+          "zeroBytes": 22,
+          "nonzeroBytes": 2463,
+          "tokens": 9874,
+          "calldataGas": 39496,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 0,
+          "zeroBytes": 0,
+          "nonzeroBytes": 0,
+          "tokens": 0,
+          "calldataGas": 0,
+          "materialBytes": 0,
+          "popBytes": 0
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1295,
+          "zeroBytes": 1136,
+          "nonzeroBytes": 159,
+          "tokens": 1772,
+          "calldataGas": 7088
+        },
+        "total": {
+          "bytes": 3780,
+          "zeroBytes": 1158,
+          "nonzeroBytes": 2622,
+          "tokens": 11646,
+          "calldataGas": 46584
+        },
+        "calldataFloorIncludingBase": 137460,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 100000,
+        "preVerificationGasMinusCalldataCharge": 53416
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "A.hybridToPQ": {
+      "policyMode": 2,
+      "operation": 2,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2717562,
+          "gasForwarded": 3053893,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2680248
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 39850,
+          "gasForwarded": 250000,
+          "selector": "0x8dd7712f",
+          "calls": []
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2700062,
+          "execute": 18250
+        },
+        "1.10.1": {
+          "validate": 2717562,
+          "execute": 49950
+        }
+      },
+      "verificationGasLimitRecommended": 3361075,
+      "receiptGasUsed": 2860401,
+      "ethEstimateGas": 3087529,
+      "outerGasLimit": 3187529,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 250000,
+        "preVerification": 100000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2485,
+          "zeroBytes": 29,
+          "nonzeroBytes": 2456,
+          "tokens": 9853,
+          "calldataGas": 39412,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 0,
+          "zeroBytes": 0,
+          "nonzeroBytes": 0,
+          "tokens": 0,
+          "calldataGas": 0,
+          "materialBytes": 0,
+          "popBytes": 0
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1423,
+          "zeroBytes": 1199,
+          "nonzeroBytes": 224,
+          "tokens": 2095,
+          "calldataGas": 8380
+        },
+        "total": {
+          "bytes": 3908,
+          "zeroBytes": 1228,
+          "nonzeroBytes": 2680,
+          "tokens": 11948,
+          "calldataGas": 47792
+        },
+        "calldataFloorIncludingBase": 140480,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 100000,
+        "preVerificationGasMinusCalldataCharge": 52208
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "A.pqExecute": {
+      "policyMode": 3,
+      "operation": 0,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2710250,
+          "gasForwarded": 3046577,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2681621
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 21882,
+          "gasForwarded": 250000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "CALL",
+              "to": "0x000000000000000000000000000000000000beef",
+              "gasUsed": 0
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2694750,
+          "execute": 17382
+        },
+        "1.10.1": {
+          "validate": 2710250,
+          "execute": 29882
+        }
+      },
+      "verificationGasLimitRecommended": 3352300,
+      "receiptGasUsed": 2837382,
+      "ethEstimateGas": 3077678,
+      "outerGasLimit": 3177678,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 250000,
+        "preVerification": 100000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2420,
+          "zeroBytes": 18,
+          "nonzeroBytes": 2402,
+          "tokens": 9626,
+          "calldataGas": 38504,
+          "ecdsaBytes": 0,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 0,
+          "zeroBytes": 0,
+          "nonzeroBytes": 0,
+          "tokens": 0,
+          "calldataGas": 0,
+          "materialBytes": 0,
+          "popBytes": 0
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1264,
+          "zeroBytes": 1106,
+          "nonzeroBytes": 158,
+          "tokens": 1738,
+          "calldataGas": 6952
+        },
+        "total": {
+          "bytes": 3684,
+          "zeroBytes": 1124,
+          "nonzeroBytes": 2560,
+          "tokens": 11364,
+          "calldataGas": 45456
+        },
+        "calldataFloorIncludingBase": 134640,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 100000,
+        "preVerificationGasMinusCalldataCharge": 54544
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "A.pqMLDSARotate": {
+      "policyMode": 3,
+      "operation": 3,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2719309,
+          "gasForwarded": 3500000,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2678291
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 2960008,
+          "gasForwarded": 4500000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 8145
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2674303
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2703809,
+          "execute": 2727908
+        },
+        "1.10.1": {
+          "validate": 2719309,
+          "execute": 2970508
+        }
+      },
+      "verificationGasLimitRecommended": 3363171,
+      "receiptGasUsed": 5849279,
+      "ethEstimateGas": 7537451,
+      "outerGasLimit": 7637451,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 4500000,
+        "preVerification": 160000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2420,
+          "zeroBytes": 38,
+          "nonzeroBytes": 2382,
+          "tokens": 9566,
+          "calldataGas": 38264,
+          "ecdsaBytes": 0,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 3732,
+          "zeroBytes": 37,
+          "nonzeroBytes": 3695,
+          "tokens": 14817,
+          "calldataGas": 59268,
+          "materialBytes": 1312,
+          "popBytes": 2420
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1436,
+          "zeroBytes": 1207,
+          "nonzeroBytes": 229,
+          "tokens": 2123,
+          "calldataGas": 8492
+        },
+        "total": {
+          "bytes": 7588,
+          "zeroBytes": 1282,
+          "nonzeroBytes": 6306,
+          "tokens": 26506,
+          "calldataGas": 106024
+        },
+        "calldataFloorIncludingBase": 286060,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 160000,
+        "preVerificationGasMinusCalldataCharge": 53976
+      },
+      "axis1": "green",
+      "axis2": null,
+      "axis3": "green",
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "A.pqNewKey": {
+      "policyMode": 3,
+      "operation": 0,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2708206,
+          "gasForwarded": 3044565,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2679577
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 21882,
+          "gasForwarded": 250000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "CALL",
+              "to": "0x000000000000000000000000000000000000beef",
+              "gasUsed": 0
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2692706,
+          "execute": 17382
+        },
+        "1.10.1": {
+          "validate": 2708206,
+          "execute": 29882
+        }
+      },
+      "verificationGasLimitRecommended": 3349848,
+      "receiptGasUsed": 2835158,
+      "ethEstimateGas": 3075454,
+      "outerGasLimit": 3175454,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 250000,
+        "preVerification": 100000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2420,
+          "zeroBytes": 33,
+          "nonzeroBytes": 2387,
+          "tokens": 9581,
+          "calldataGas": 38324,
+          "ecdsaBytes": 0,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 0,
+          "zeroBytes": 0,
+          "nonzeroBytes": 0,
+          "tokens": 0,
+          "calldataGas": 0,
+          "materialBytes": 0,
+          "popBytes": 0
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1264,
+          "zeroBytes": 1106,
+          "nonzeroBytes": 158,
+          "tokens": 1738,
+          "calldataGas": 6952
+        },
+        "total": {
+          "bytes": 3684,
+          "zeroBytes": 1139,
+          "nonzeroBytes": 2545,
+          "tokens": 11319,
+          "calldataGas": 45276
+        },
+        "calldataFloorIncludingBase": 134190,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 100000,
+        "preVerificationGasMinusCalldataCharge": 54724
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "A.pqGuardian": {
+      "policyMode": 3,
+      "operation": 4,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2721509,
+          "gasForwarded": 3500000,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2680851
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 2751948,
+          "gasForwarded": 4500000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 8145
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2674010
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2706009,
+          "execute": 2716648
+        },
+        "1.10.1": {
+          "validate": 2721509,
+          "execute": 2762448
+        }
+      },
+      "verificationGasLimitRecommended": 3365811,
+      "receiptGasUsed": 5642944,
+      "ethEstimateGas": 7539176,
+      "outerGasLimit": 7639176,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 4500000,
+        "preVerification": 160000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2420,
+          "zeroBytes": 25,
+          "nonzeroBytes": 2395,
+          "tokens": 9605,
+          "calldataGas": 38420,
+          "ecdsaBytes": 0,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 3732,
+          "zeroBytes": 42,
+          "nonzeroBytes": 3690,
+          "tokens": 14802,
+          "calldataGas": 59208,
+          "materialBytes": 1312,
+          "popBytes": 2420
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1404,
+          "zeroBytes": 1209,
+          "nonzeroBytes": 195,
+          "tokens": 1989,
+          "calldataGas": 7956
+        },
+        "total": {
+          "bytes": 7556,
+          "zeroBytes": 1276,
+          "nonzeroBytes": 6280,
+          "tokens": 26396,
+          "calldataGas": 105584
+        },
+        "calldataFloorIncludingBase": 284960,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 160000,
+        "preVerificationGasMinusCalldataCharge": 54416
+      },
+      "axis1": "green",
+      "axis2": null,
+      "axis3": "green",
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "B.legacyExecute": {
+      "policyMode": 1,
+      "operation": 0,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 21933,
+          "gasForwarded": 415898,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 21188,
+          "gasForwarded": 250000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "CALL",
+              "to": "0x000000000000000000000000000000000000beef",
+              "gasUsed": 0
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 17933,
+          "execute": 44188
+        },
+        "1.10.1": {
+          "validate": 21933,
+          "execute": 48188
+        }
+      },
+      "verificationGasLimitRecommended": 126320,
+      "receiptGasUsed": 125632,
+      "ethEstimateGas": 366616,
+      "outerGasLimit": 466616,
+      "signedLimits": {
+        "verification": 500000,
+        "execution": 250000,
+        "preVerification": 100000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 65,
+          "zeroBytes": 0,
+          "nonzeroBytes": 65,
+          "tokens": 260,
+          "calldataGas": 1040,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 0
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 0,
+          "zeroBytes": 0,
+          "nonzeroBytes": 0,
+          "tokens": 0,
+          "calldataGas": 0,
+          "materialBytes": 0,
+          "popBytes": 0
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1283,
+          "zeroBytes": 1189,
+          "nonzeroBytes": 94,
+          "tokens": 1565,
+          "calldataGas": 6260
+        },
+        "total": {
+          "bytes": 1348,
+          "zeroBytes": 1189,
+          "nonzeroBytes": 159,
+          "tokens": 1825,
+          "calldataGas": 7300
+        },
+        "calldataFloorIncludingBase": 39250,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 100000,
+        "preVerificationGasMinusCalldataCharge": 92700
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "B.legacyECDSARotate": {
+      "policyMode": 1,
+      "operation": 3,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 26562,
+          "gasForwarded": 403766,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 43871,
+          "gasForwarded": 250000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 22562,
+          "execute": 33871
+        },
+        "1.10.1": {
+          "validate": 26562,
+          "execute": 47871
+        }
+      },
+      "verificationGasLimitRecommended": 131875,
+      "receiptGasUsed": 139091,
+      "ethEstimateGas": 357393,
+      "outerGasLimit": 457393,
+      "signedLimits": {
+        "verification": 500000,
+        "execution": 250000,
+        "preVerification": 100000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 65,
+          "zeroBytes": 0,
+          "nonzeroBytes": 65,
+          "tokens": 260,
+          "calldataGas": 1040,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 0
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 85,
+          "zeroBytes": 3,
+          "nonzeroBytes": 82,
+          "tokens": 331,
+          "calldataGas": 1324,
+          "materialBytes": 20,
+          "popBytes": 65
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1486,
+          "zeroBytes": 1323,
+          "nonzeroBytes": 163,
+          "tokens": 1975,
+          "calldataGas": 7900
+        },
+        "total": {
+          "bytes": 1636,
+          "zeroBytes": 1326,
+          "nonzeroBytes": 310,
+          "tokens": 2566,
+          "calldataGas": 10264
+        },
+        "calldataFloorIncludingBase": 46660,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 100000,
+        "preVerificationGasMinusCalldataCharge": 89736
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "B.register": {
+      "policyMode": 1,
+      "operation": 1,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 32755,
+          "gasForwarded": 500000,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 2846934,
+          "gasForwarded": 4500000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 8145
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2675583
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 28755,
+          "execute": 2823634
+        },
+        "1.10.1": {
+          "validate": 32755,
+          "execute": 2848934
+        }
+      },
+      "verificationGasLimitRecommended": 139306,
+      "receiptGasUsed": 3009788,
+      "ethEstimateGas": 4811027,
+      "outerGasLimit": 4911027,
+      "signedLimits": {
+        "verification": 500000,
+        "execution": 4500000,
+        "preVerification": 160000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 65,
+          "zeroBytes": 0,
+          "nonzeroBytes": 65,
+          "tokens": 260,
+          "calldataGas": 1040,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 0
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 3732,
+          "zeroBytes": 29,
+          "nonzeroBytes": 3703,
+          "tokens": 14841,
+          "calldataGas": 59364,
+          "materialBytes": 1312,
+          "popBytes": 2420
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1423,
+          "zeroBytes": 1260,
+          "nonzeroBytes": 163,
+          "tokens": 1912,
+          "calldataGas": 7648
+        },
+        "total": {
+          "bytes": 5220,
+          "zeroBytes": 1289,
+          "nonzeroBytes": 3931,
+          "tokens": 17013,
+          "calldataGas": 68052
+        },
+        "calldataFloorIncludingBase": 191130,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 160000,
+        "preVerificationGasMinusCalldataCharge": 91948
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "B.legacyMLDSAGuardian": {
+      "policyMode": 1,
+      "operation": 4,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 33241,
+          "gasForwarded": 500000,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 2844594,
+          "gasForwarded": 4500000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 8145
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2674404
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 29241,
+          "execute": 2815994
+        },
+        "1.10.1": {
+          "validate": 33241,
+          "execute": 2848594
+        }
+      },
+      "verificationGasLimitRecommended": 139890,
+      "receiptGasUsed": 3007394,
+      "ethEstimateGas": 4810973,
+      "outerGasLimit": 4910973,
+      "signedLimits": {
+        "verification": 500000,
+        "execution": 4500000,
+        "preVerification": 160000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 65,
+          "zeroBytes": 0,
+          "nonzeroBytes": 65,
+          "tokens": 260,
+          "calldataGas": 1040,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 0
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 3732,
+          "zeroBytes": 43,
+          "nonzeroBytes": 3689,
+          "tokens": 14799,
+          "calldataGas": 59196,
+          "materialBytes": 1312,
+          "popBytes": 2420
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1423,
+          "zeroBytes": 1291,
+          "nonzeroBytes": 132,
+          "tokens": 1819,
+          "calldataGas": 7276
+        },
+        "total": {
+          "bytes": 5220,
+          "zeroBytes": 1334,
+          "nonzeroBytes": 3886,
+          "tokens": 16878,
+          "calldataGas": 67512
+        },
+        "calldataFloorIncludingBase": 189780,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 160000,
+        "preVerificationGasMinusCalldataCharge": 92488
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "B.legacyGuardian": {
+      "policyMode": 1,
+      "operation": 4,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 26237,
+          "gasForwarded": 403428,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 109762,
+          "gasForwarded": 250000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 22237,
+          "execute": 88662
+        },
+        "1.10.1": {
+          "validate": 26237,
+          "execute": 113762
+        }
+      },
+      "verificationGasLimitRecommended": 131485,
+      "receiptGasUsed": 204149,
+      "ethEstimateGas": 356559,
+      "outerGasLimit": 456559,
+      "signedLimits": {
+        "verification": 500000,
+        "execution": 250000,
+        "preVerification": 100000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 65,
+          "zeroBytes": 0,
+          "nonzeroBytes": 65,
+          "tokens": 260,
+          "calldataGas": 1040,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 0
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 85,
+          "zeroBytes": 0,
+          "nonzeroBytes": 85,
+          "tokens": 340,
+          "calldataGas": 1360,
+          "materialBytes": 20,
+          "popBytes": 65
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1454,
+          "zeroBytes": 1323,
+          "nonzeroBytes": 131,
+          "tokens": 1847,
+          "calldataGas": 7388
+        },
+        "total": {
+          "bytes": 1604,
+          "zeroBytes": 1323,
+          "nonzeroBytes": 281,
+          "tokens": 2447,
+          "calldataGas": 9788
+        },
+        "calldataFloorIncludingBase": 45470,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 100000,
+        "preVerificationGasMinusCalldataCharge": 90212
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "B.legacyToHybrid": {
+      "policyMode": 1,
+      "operation": 2,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 28856,
+          "gasForwarded": 500000,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 2724010,
+          "gasForwarded": 4500000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2679213
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 24856,
+          "execute": 2703710
+        },
+        "1.10.1": {
+          "validate": 28856,
+          "execute": 2726010
+        }
+      },
+      "verificationGasLimitRecommended": 134628,
+      "receiptGasUsed": 2860523,
+      "ethEstimateGas": 4784683,
+      "outerGasLimit": 4884683,
+      "signedLimits": {
+        "verification": 500000,
+        "execution": 4500000,
+        "preVerification": 160000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 65,
+          "zeroBytes": 0,
+          "nonzeroBytes": 65,
+          "tokens": 260,
+          "calldataGas": 1040,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 0
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 2420,
+          "zeroBytes": 36,
+          "nonzeroBytes": 2384,
+          "tokens": 9572,
+          "calldataGas": 38288,
+          "materialBytes": 0,
+          "popBytes": 2420
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1423,
+          "zeroBytes": 1260,
+          "nonzeroBytes": 163,
+          "tokens": 1912,
+          "calldataGas": 7648
+        },
+        "total": {
+          "bytes": 3908,
+          "zeroBytes": 1296,
+          "nonzeroBytes": 2612,
+          "tokens": 11744,
+          "calldataGas": 46976
+        },
+        "calldataFloorIncludingBase": 138440,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 160000,
+        "preVerificationGasMinusCalldataCharge": 113024
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "B.hybridExecute": {
+      "policyMode": 2,
+      "operation": 0,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2715544,
+          "gasForwarded": 3051839,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2680550
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 21856,
+          "gasForwarded": 250000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "CALL",
+              "to": "0x000000000000000000000000000000000000beef",
+              "gasUsed": 0
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2698044,
+          "execute": 17356
+        },
+        "1.10.1": {
+          "validate": 2715544,
+          "execute": 29856
+        }
+      },
+      "verificationGasLimitRecommended": 3358653,
+      "receiptGasUsed": 2843766,
+      "ethEstimateGas": 3084087,
+      "outerGasLimit": 3184087,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 250000,
+        "preVerification": 100000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2485,
+          "zeroBytes": 31,
+          "nonzeroBytes": 2454,
+          "tokens": 9847,
+          "calldataGas": 39388,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 0,
+          "zeroBytes": 0,
+          "nonzeroBytes": 0,
+          "tokens": 0,
+          "calldataGas": 0,
+          "materialBytes": 0,
+          "popBytes": 0
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1295,
+          "zeroBytes": 1134,
+          "nonzeroBytes": 161,
+          "tokens": 1778,
+          "calldataGas": 7112
+        },
+        "total": {
+          "bytes": 3780,
+          "zeroBytes": 1165,
+          "nonzeroBytes": 2615,
+          "tokens": 11625,
+          "calldataGas": 46500
+        },
+        "calldataFloorIncludingBase": 137250,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 100000,
+        "preVerificationGasMinusCalldataCharge": 53500
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "B.hybridECDSAGuardian": {
+      "policyMode": 2,
+      "operation": 4,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2723100,
+          "gasForwarded": 3059414,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2683775
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 57130,
+          "gasForwarded": 250000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2705600,
+          "execute": 29630
+        },
+        "1.10.1": {
+          "validate": 2723100,
+          "execute": 67130
+        }
+      },
+      "verificationGasLimitRecommended": 3367720,
+      "receiptGasUsed": 2889587,
+      "ethEstimateGas": 3094636,
+      "outerGasLimit": 3194636,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 250000,
+        "preVerification": 100000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2485,
+          "zeroBytes": 11,
+          "nonzeroBytes": 2474,
+          "tokens": 9907,
+          "calldataGas": 39628,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 85,
+          "zeroBytes": 0,
+          "nonzeroBytes": 85,
+          "tokens": 340,
+          "calldataGas": 1360,
+          "materialBytes": 20,
+          "popBytes": 65
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1466,
+          "zeroBytes": 1268,
+          "nonzeroBytes": 198,
+          "tokens": 2060,
+          "calldataGas": 8240
+        },
+        "total": {
+          "bytes": 4036,
+          "zeroBytes": 1279,
+          "nonzeroBytes": 2757,
+          "tokens": 12307,
+          "calldataGas": 49228
+        },
+        "calldataFloorIncludingBase": 144070,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 100000,
+        "preVerificationGasMinusCalldataCharge": 50772
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "B.hybridECDSARotate": {
+      "policyMode": 2,
+      "operation": 3,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2722100,
+          "gasForwarded": 3058446,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2682445
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 42504,
+          "gasForwarded": 250000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2704600,
+          "execute": 31704
+        },
+        "1.10.1": {
+          "validate": 2722100,
+          "execute": 52504
+        }
+      },
+      "verificationGasLimitRecommended": 3366520,
+      "receiptGasUsed": 2874470,
+      "ethEstimateGas": 3094144,
+      "outerGasLimit": 3194144,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 250000,
+        "preVerification": 100000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2485,
+          "zeroBytes": 14,
+          "nonzeroBytes": 2471,
+          "tokens": 9898,
+          "calldataGas": 39592,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 85,
+          "zeroBytes": 0,
+          "nonzeroBytes": 85,
+          "tokens": 340,
+          "calldataGas": 1360,
+          "materialBytes": 20,
+          "popBytes": 65
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1498,
+          "zeroBytes": 1268,
+          "nonzeroBytes": 230,
+          "tokens": 2188,
+          "calldataGas": 8752
+        },
+        "total": {
+          "bytes": 4068,
+          "zeroBytes": 1282,
+          "nonzeroBytes": 2786,
+          "tokens": 12426,
+          "calldataGas": 49704
+        },
+        "calldataFloorIncludingBase": 145260,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 100000,
+        "preVerificationGasMinusCalldataCharge": 50296
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "B.hybridNewOwner": {
+      "policyMode": 2,
+      "operation": 0,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2715218,
+          "gasForwarded": 3051518,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2680192
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 21856,
+          "gasForwarded": 250000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "CALL",
+              "to": "0x000000000000000000000000000000000000beef",
+              "gasUsed": 0
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2697718,
+          "execute": 17356
+        },
+        "1.10.1": {
+          "validate": 2715218,
+          "execute": 29856
+        }
+      },
+      "verificationGasLimitRecommended": 3358262,
+      "receiptGasUsed": 2843500,
+      "ethEstimateGas": 3083821,
+      "outerGasLimit": 3183821,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 250000,
+        "preVerification": 100000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2485,
+          "zeroBytes": 26,
+          "nonzeroBytes": 2459,
+          "tokens": 9862,
+          "calldataGas": 39448,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 0,
+          "zeroBytes": 0,
+          "nonzeroBytes": 0,
+          "tokens": 0,
+          "calldataGas": 0,
+          "materialBytes": 0,
+          "popBytes": 0
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1295,
+          "zeroBytes": 1134,
+          "nonzeroBytes": 161,
+          "tokens": 1778,
+          "calldataGas": 7112
+        },
+        "total": {
+          "bytes": 3780,
+          "zeroBytes": 1160,
+          "nonzeroBytes": 2620,
+          "tokens": 11640,
+          "calldataGas": 46560
+        },
+        "calldataFloorIncludingBase": 137400,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 100000,
+        "preVerificationGasMinusCalldataCharge": 53440
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "B.hybridGuardian0": {
+      "policyMode": 2,
+      "operation": 4,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2725929,
+          "gasForwarded": 3500000,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2678894
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 2825363,
+          "gasForwarded": 4500000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 8145
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2676105
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2708429,
+          "execute": 2798463
+        },
+        "1.10.1": {
+          "validate": 2725929,
+          "execute": 2837863
+        }
+      },
+      "verificationGasLimitRecommended": 3371115,
+      "receiptGasUsed": 5722069,
+      "ethEstimateGas": 7544887,
+      "outerGasLimit": 7644887,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 4500000,
+        "preVerification": 160000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2485,
+          "zeroBytes": 35,
+          "nonzeroBytes": 2450,
+          "tokens": 9835,
+          "calldataGas": 39340,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 3732,
+          "zeroBytes": 31,
+          "nonzeroBytes": 3701,
+          "tokens": 14835,
+          "calldataGas": 59340,
+          "materialBytes": 1312,
+          "popBytes": 2420
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1435,
+          "zeroBytes": 1237,
+          "nonzeroBytes": 198,
+          "tokens": 2029,
+          "calldataGas": 8116
+        },
+        "total": {
+          "bytes": 7652,
+          "zeroBytes": 1303,
+          "nonzeroBytes": 6349,
+          "tokens": 26699,
+          "calldataGas": 106796
+        },
+        "calldataFloorIncludingBase": 287990,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 160000,
+        "preVerificationGasMinusCalldataCharge": 53204
+      },
+      "axis1": "green",
+      "axis2": null,
+      "axis3": "green",
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "B.hybridGuardian1": {
+      "policyMode": 2,
+      "operation": 4,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2727851,
+          "gasForwarded": 3500000,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2680848
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 2824056,
+          "gasForwarded": 4500000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 8145
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2674798
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2710351,
+          "execute": 2797156
+        },
+        "1.10.1": {
+          "validate": 2727851,
+          "execute": 2836556
+        }
+      },
+      "verificationGasLimitRecommended": 3373422,
+      "receiptGasUsed": 5722708,
+      "ethEstimateGas": 7546833,
+      "outerGasLimit": 7646833,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 4500000,
+        "preVerification": 160000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2485,
+          "zeroBytes": 28,
+          "nonzeroBytes": 2457,
+          "tokens": 9856,
+          "calldataGas": 39424,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 3732,
+          "zeroBytes": 37,
+          "nonzeroBytes": 3695,
+          "tokens": 14817,
+          "calldataGas": 59268,
+          "materialBytes": 1312,
+          "popBytes": 2420
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1435,
+          "zeroBytes": 1236,
+          "nonzeroBytes": 199,
+          "tokens": 2032,
+          "calldataGas": 8128
+        },
+        "total": {
+          "bytes": 7652,
+          "zeroBytes": 1301,
+          "nonzeroBytes": 6351,
+          "tokens": 26705,
+          "calldataGas": 106820
+        },
+        "calldataFloorIncludingBase": 288050,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 160000,
+        "preVerificationGasMinusCalldataCharge": 53180
+      },
+      "axis1": "green",
+      "axis2": null,
+      "axis3": "green",
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "B.hybridGuardian2": {
+      "policyMode": 2,
+      "operation": 4,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2727430,
+          "gasForwarded": 3500000,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2680395
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 2790721,
+          "gasForwarded": 4500000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 8145
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2675663
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2709930,
+          "execute": 2758221
+        },
+        "1.10.1": {
+          "validate": 2727430,
+          "execute": 2803221
+        }
+      },
+      "verificationGasLimitRecommended": 3372916,
+      "receiptGasUsed": 5689012,
+      "ethEstimateGas": 7546472,
+      "outerGasLimit": 7646472,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 4500000,
+        "preVerification": 160000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2485,
+          "zeroBytes": 28,
+          "nonzeroBytes": 2457,
+          "tokens": 9856,
+          "calldataGas": 39424,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 3732,
+          "zeroBytes": 32,
+          "nonzeroBytes": 3700,
+          "tokens": 14832,
+          "calldataGas": 59328,
+          "materialBytes": 1312,
+          "popBytes": 2420
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1435,
+          "zeroBytes": 1236,
+          "nonzeroBytes": 199,
+          "tokens": 2032,
+          "calldataGas": 8128
+        },
+        "total": {
+          "bytes": 7652,
+          "zeroBytes": 1296,
+          "nonzeroBytes": 6356,
+          "tokens": 26720,
+          "calldataGas": 106880
+        },
+        "calldataFloorIncludingBase": 288200,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 160000,
+        "preVerificationGasMinusCalldataCharge": 53120
+      },
+      "axis1": "green",
+      "axis2": null,
+      "axis3": "green",
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "B.hybridMLDSARotate": {
+      "policyMode": 2,
+      "operation": 3,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2727991,
+          "gasForwarded": 3500000,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2680589
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 2751659,
+          "gasForwarded": 4500000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 8145
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2675362
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2710491,
+          "execute": 2720459
+        },
+        "1.10.1": {
+          "validate": 2727991,
+          "execute": 2762159
+        }
+      },
+      "verificationGasLimitRecommended": 3373590,
+      "receiptGasUsed": 5650951,
+      "ethEstimateGas": 7547473,
+      "outerGasLimit": 7647473,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 4500000,
+        "preVerification": 160000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2485,
+          "zeroBytes": 35,
+          "nonzeroBytes": 2450,
+          "tokens": 9835,
+          "calldataGas": 39340,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 3732,
+          "zeroBytes": 35,
+          "nonzeroBytes": 3697,
+          "tokens": 14823,
+          "calldataGas": 59292,
+          "materialBytes": 1312,
+          "popBytes": 2420
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1467,
+          "zeroBytes": 1235,
+          "nonzeroBytes": 232,
+          "tokens": 2163,
+          "calldataGas": 8652
+        },
+        "total": {
+          "bytes": 7684,
+          "zeroBytes": 1305,
+          "nonzeroBytes": 6379,
+          "tokens": 26821,
+          "calldataGas": 107284
+        },
+        "calldataFloorIncludingBase": 289210,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 160000,
+        "preVerificationGasMinusCalldataCharge": 52716
+      },
+      "axis1": "green",
+      "axis2": null,
+      "axis3": "green",
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "B.hybridNewKey": {
+      "policyMode": 2,
+      "operation": 0,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2718131,
+          "gasForwarded": 3054385,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2683105
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 21856,
+          "gasForwarded": 250000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "CALL",
+              "to": "0x000000000000000000000000000000000000beef",
+              "gasUsed": 0
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2700631,
+          "execute": 17356
+        },
+        "1.10.1": {
+          "validate": 2718131,
+          "execute": 29856
+        }
+      },
+      "verificationGasLimitRecommended": 3361758,
+      "receiptGasUsed": 2846617,
+      "ethEstimateGas": 3086938,
+      "outerGasLimit": 3186938,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 250000,
+        "preVerification": 100000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2485,
+          "zeroBytes": 9,
+          "nonzeroBytes": 2476,
+          "tokens": 9913,
+          "calldataGas": 39652,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 0,
+          "zeroBytes": 0,
+          "nonzeroBytes": 0,
+          "tokens": 0,
+          "calldataGas": 0,
+          "materialBytes": 0,
+          "popBytes": 0
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1295,
+          "zeroBytes": 1134,
+          "nonzeroBytes": 161,
+          "tokens": 1778,
+          "calldataGas": 7112
+        },
+        "total": {
+          "bytes": 3780,
+          "zeroBytes": 1143,
+          "nonzeroBytes": 2637,
+          "tokens": 11691,
+          "calldataGas": 46764
+        },
+        "calldataFloorIncludingBase": 137910,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 100000,
+        "preVerificationGasMinusCalldataCharge": 53236
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "B.hybridToPQ": {
+      "policyMode": 2,
+      "operation": 2,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2719361,
+          "gasForwarded": 3055664,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0x0000000000000000000000000000000000000001",
+              "gasUsed": 3000
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2682015
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 39850,
+          "gasForwarded": 250000,
+          "selector": "0x8dd7712f",
+          "calls": []
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2701861,
+          "execute": 18250
+        },
+        "1.10.1": {
+          "validate": 2719361,
+          "execute": 49950
+        }
+      },
+      "verificationGasLimitRecommended": 3363234,
+      "receiptGasUsed": 2862236,
+      "ethEstimateGas": 3089364,
+      "outerGasLimit": 3189364,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 250000,
+        "preVerification": 100000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2485,
+          "zeroBytes": 29,
+          "nonzeroBytes": 2456,
+          "tokens": 9853,
+          "calldataGas": 39412,
+          "ecdsaBytes": 65,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 0,
+          "zeroBytes": 0,
+          "nonzeroBytes": 0,
+          "tokens": 0,
+          "calldataGas": 0,
+          "materialBytes": 0,
+          "popBytes": 0
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1423,
+          "zeroBytes": 1196,
+          "nonzeroBytes": 227,
+          "tokens": 2104,
+          "calldataGas": 8416
+        },
+        "total": {
+          "bytes": 3908,
+          "zeroBytes": 1225,
+          "nonzeroBytes": 2683,
+          "tokens": 11957,
+          "calldataGas": 47828
+        },
+        "calldataFloorIncludingBase": 140570,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 100000,
+        "preVerificationGasMinusCalldataCharge": 52172
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "B.pqExecute": {
+      "policyMode": 3,
+      "operation": 0,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2708358,
+          "gasForwarded": 3044715,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2679729
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 21882,
+          "gasForwarded": 250000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "CALL",
+              "to": "0x000000000000000000000000000000000000beef",
+              "gasUsed": 0
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2692858,
+          "execute": 17382
+        },
+        "1.10.1": {
+          "validate": 2708358,
+          "execute": 29882
+        }
+      },
+      "verificationGasLimitRecommended": 3350030,
+      "receiptGasUsed": 2835346,
+      "ethEstimateGas": 3075642,
+      "outerGasLimit": 3175642,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 250000,
+        "preVerification": 100000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2420,
+          "zeroBytes": 32,
+          "nonzeroBytes": 2388,
+          "tokens": 9584,
+          "calldataGas": 38336,
+          "ecdsaBytes": 0,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 0,
+          "zeroBytes": 0,
+          "nonzeroBytes": 0,
+          "tokens": 0,
+          "calldataGas": 0,
+          "materialBytes": 0,
+          "popBytes": 0
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1264,
+          "zeroBytes": 1104,
+          "nonzeroBytes": 160,
+          "tokens": 1744,
+          "calldataGas": 6976
+        },
+        "total": {
+          "bytes": 3684,
+          "zeroBytes": 1136,
+          "nonzeroBytes": 2548,
+          "tokens": 11328,
+          "calldataGas": 45312
+        },
+        "calldataFloorIncludingBase": 134280,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 100000,
+        "preVerificationGasMinusCalldataCharge": 54688
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "B.pqMLDSARotate": {
+      "policyMode": 3,
+      "operation": 3,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2720261,
+          "gasForwarded": 3500000,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2679243
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 2752979,
+          "gasForwarded": 4500000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 8145
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2676622
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2704761,
+          "execute": 2721779
+        },
+        "1.10.1": {
+          "validate": 2720261,
+          "execute": 2763479
+        }
+      },
+      "verificationGasLimitRecommended": 3364314,
+      "receiptGasUsed": 5643502,
+      "ethEstimateGas": 7538703,
+      "outerGasLimit": 7638703,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 4500000,
+        "preVerification": 160000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2420,
+          "zeroBytes": 29,
+          "nonzeroBytes": 2391,
+          "tokens": 9593,
+          "calldataGas": 38372,
+          "ecdsaBytes": 0,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 3732,
+          "zeroBytes": 23,
+          "nonzeroBytes": 3709,
+          "tokens": 14859,
+          "calldataGas": 59436,
+          "materialBytes": 1312,
+          "popBytes": 2420
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1436,
+          "zeroBytes": 1205,
+          "nonzeroBytes": 231,
+          "tokens": 2129,
+          "calldataGas": 8516
+        },
+        "total": {
+          "bytes": 7588,
+          "zeroBytes": 1257,
+          "nonzeroBytes": 6331,
+          "tokens": 26581,
+          "calldataGas": 106324
+        },
+        "calldataFloorIncludingBase": 286810,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 160000,
+        "preVerificationGasMinusCalldataCharge": 53676
+      },
+      "axis1": "green",
+      "axis2": null,
+      "axis3": "green",
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "B.pqNewKey": {
+      "policyMode": 3,
+      "operation": 0,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2710450,
+          "gasForwarded": 3046774,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2681821
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 21882,
+          "gasForwarded": 250000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "CALL",
+              "to": "0x000000000000000000000000000000000000beef",
+              "gasUsed": 0
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2694950,
+          "execute": 17382
+        },
+        "1.10.1": {
+          "validate": 2710450,
+          "execute": 29882
+        }
+      },
+      "verificationGasLimitRecommended": 3352540,
+      "receiptGasUsed": 2837522,
+      "ethEstimateGas": 3077818,
+      "outerGasLimit": 3177818,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 250000,
+        "preVerification": 100000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2420,
+          "zeroBytes": 25,
+          "nonzeroBytes": 2395,
+          "tokens": 9605,
+          "calldataGas": 38420,
+          "ecdsaBytes": 0,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 0,
+          "zeroBytes": 0,
+          "nonzeroBytes": 0,
+          "tokens": 0,
+          "calldataGas": 0,
+          "materialBytes": 0,
+          "popBytes": 0
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1264,
+          "zeroBytes": 1104,
+          "nonzeroBytes": 160,
+          "tokens": 1744,
+          "calldataGas": 6976
+        },
+        "total": {
+          "bytes": 3684,
+          "zeroBytes": 1129,
+          "nonzeroBytes": 2555,
+          "tokens": 11349,
+          "calldataGas": 45396
+        },
+        "calldataFloorIncludingBase": 134490,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 100000,
+        "preVerificationGasMinusCalldataCharge": 54604
+      },
+      "axis1": "green",
+      "axis2": "green",
+      "axis3": null,
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    },
+    "B.pqGuardian": {
+      "policyMode": 3,
+      "operation": 4,
+      "anvilCallTracer": {
+        "validate": {
+          "gasUsed": 2720053,
+          "gasForwarded": 3500000,
+          "selector": "0x19822f7c",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2679395
+            }
+          ]
+        },
+        "execute": {
+          "gasUsed": 2752047,
+          "gasForwarded": 4500000,
+          "selector": "0x8dd7712f",
+          "calls": [
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 8145
+            },
+            {
+              "type": "STATICCALL",
+              "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+              "gasUsed": 2674109
+            }
+          ]
+        }
+      },
+      "forgeStandaloneFrames": {
+        "1.5.1": {
+          "validate": 2704553,
+          "execute": 2716747
+        },
+        "1.10.1": {
+          "validate": 2720053,
+          "execute": 2762547
+        }
+      },
+      "verificationGasLimitRecommended": 3364064,
+      "receiptGasUsed": 5641479,
+      "ethEstimateGas": 7537612,
+      "outerGasLimit": 7637612,
+      "signedLimits": {
+        "verification": 3500000,
+        "execution": 4500000,
+        "preVerification": 160000
+      },
+      "calldata": {
+        "authorization": {
+          "bytes": 2420,
+          "zeroBytes": 37,
+          "nonzeroBytes": 2383,
+          "tokens": 9569,
+          "calldataGas": 38276,
+          "ecdsaBytes": 0,
+          "mldsaBytes": 2420
+        },
+        "managementMaterialAndPoP": {
+          "bytes": 3732,
+          "zeroBytes": 41,
+          "nonzeroBytes": 3691,
+          "tokens": 14805,
+          "calldataGas": 59220,
+          "materialBytes": 1312,
+          "popBytes": 2420
+        },
+        "remainingCalldataAndAbi": {
+          "bytes": 1404,
+          "zeroBytes": 1207,
+          "nonzeroBytes": 197,
+          "tokens": 1995,
+          "calldataGas": 7980
+        },
+        "total": {
+          "bytes": 7556,
+          "zeroBytes": 1285,
+          "nonzeroBytes": 6271,
+          "tokens": 26369,
+          "calldataGas": 105476
+        },
+        "calldataFloorIncludingBase": 284690,
+        "floorBoundReceipt": false,
+        "preVerificationGasSigned": 160000,
+        "preVerificationGasMinusCalldataCharge": 54524
+      },
+      "axis1": "green",
+      "axis2": null,
+      "axis3": "green",
+      "judgement": "green",
+      "aboveDefaultSelectionGas": 0
+    }
+  },
+  "summary": {
+    "axis1": "green",
+    "axis2": "green",
+    "axis3": "green",
+    "maxValidationGas": 2730737,
+    "maxRecommendedVerificationGas": 3376885,
+    "maxOuterGas": 7650639,
+    "minimumMeasuredBuilderRatio": 0.45601361989974976,
+    "defaultBuilderRatio": 0.5,
+    "builderConfigurationChanged": false,
+    "recommendation": "Retain 0.5 for Phase 7 and verify against the real Bundler tracer.",
+    "overall": "green"
+  },
+  "rotationVersusPhase5": {
+    "actualEstimate": [
+      5900000,
+      6200000
+    ],
+    "outerEstimate": [
+      7500000,
+      8500000
+    ],
+    "measurements": {
+      "A.hybridMLDSARotate": {
+        "actual": 5865088,
+        "outer": 7650639,
+        "actualInsidePhase5Estimate": false,
+        "outerInsidePhase5Estimate": true,
+        "actualDeltaFromEstimateLow": -34912,
+        "outerDeltaFromEstimateLow": 150639
+      },
+      "A.pqMLDSARotate": {
+        "actual": 5849279,
+        "outer": 7637451,
+        "actualInsidePhase5Estimate": false,
+        "outerInsidePhase5Estimate": true,
+        "actualDeltaFromEstimateLow": -50721,
+        "outerDeltaFromEstimateLow": 137451
+      },
+      "B.hybridMLDSARotate": {
+        "actual": 5650951,
+        "outer": 7647473,
+        "actualInsidePhase5Estimate": false,
+        "outerInsidePhase5Estimate": true,
+        "actualDeltaFromEstimateLow": -249049,
+        "outerDeltaFromEstimateLow": 147473
+      },
+      "B.pqMLDSARotate": {
+        "actual": 5643502,
+        "outer": 7638703,
+        "actualInsidePhase5Estimate": false,
+        "outerInsidePhase5Estimate": true,
+        "actualDeltaFromEstimateLow": -256498,
+        "outerDeltaFromEstimateLow": 138703
+      }
+    }
+  }
+}

@@ -101,8 +101,8 @@ contract QuantumSafeAccountTest is Test {
         vm.deal(predicted, 1 ether);
         PackedUserOperation memory op =
             Ops.make(predicted, 0, address(target), 0, abi.encodeCall(ExecutionTarget.add, (9)));
-        // Counterfactual verification also pays for the larger Phase 4 account runtime's code deposit.
-        uint256 creationVerificationGas = 3_000_000;
+        // Covers the 13,968 B Phase 6 code deposit and two-hop EIP-150 63/64 overhead, below Rundler's 5,000,000 cap.
+        uint256 creationVerificationGas = 4_000_000;
         op.accountGasLimits = bytes32((creationVerificationGas << 128) | 250_000);
         op.initCode =
             bytes.concat(bytes20(address(factory)), abi.encodeCall(AccountFactory.createAccount, (owner, salt)));
