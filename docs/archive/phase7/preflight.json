@@ -1,0 +1,832 @@
+{
+  "schemaVersion": 1,
+  "phase": 7,
+  "task": "T0",
+  "round": 3,
+  "branch": "feat/phase7-integration",
+  "baselineSha": "0bb13b340e3027f5e2bc897271efd22d1278f62f",
+  "planSha256": "f19d54be7dbdfad20ee65752277bec00d0cb7d031b0b0787d993737f9b145de1",
+  "sourceHashes": [
+    {
+      "path": "n2-sources/erc-7562.md",
+      "sha256": "3130c22bc49c8a920d821e82e6db674d31ba58c4513883d0c992218d523b2b1b"
+    },
+    {
+      "path": "n2-sources/rundler.tar.gz",
+      "sha256": "c4f7e092e06786d14e1f03ab103df2ab1a54982cefa4a24b45f8a1fc0be13e74"
+    },
+    {
+      "path": "n2-sources/alto.tar.gz",
+      "sha256": "ece00b3f3047560a0da5dfd97809cf3bc9512c60c243940a3d11d85bab7eab44"
+    }
+  ],
+  "baseline": {
+    "status": "pass",
+    "sha": "0bb13b340e3027f5e2bc897271efd22d1278f62f",
+    "main": "0bb13b340e3027f5e2bc897271efd22d1278f62f",
+    "phase6Accepted": "0bb13b340e3027f5e2bc897271efd22d1278f62f",
+    "forge": [
+      {
+        "version": "1.5.1-v1.5.1",
+        "commit": "b0a9dd9ceda36f63e2326ce530c10e6916f4b8a2",
+        "command": ".\\lib\\phase4-tools\\forge.exe test",
+        "output": "Ran 16 test suites in 39.95s (144.97s CPU time): 125 tests passed, 0 failed, 0 skipped (125 total tests)",
+        "log": "contracts/cache/phase7-t0-r3-forge-1.5.1.log",
+        "logSha256": "59c547d8a8f402db05b080d904d56039b08fe32371c09fda73cd729599eb77e0",
+        "workingDirectory": "contracts",
+        "exitCode": 0,
+        "suites": 16,
+        "passed": 125,
+        "failed": 0,
+        "skipped": 0,
+        "total": 125
+      },
+      {
+        "version": "1.10.1",
+        "commit": "7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378",
+        "command": ".\\cache\\phase4-close-loop-foundry-1.10.1\\forge.exe test",
+        "environment": {
+          "FOUNDRY_OUT": "cache/phase6-cont-out-1.10.1",
+          "FOUNDRY_CACHE_PATH": "cache/phase6-cont-forge-1.10.1"
+        },
+        "output": "Ran 16 test suites in 32.02s (187.56s CPU time): 125 tests passed, 0 failed, 0 skipped (125 total tests)",
+        "log": "contracts/cache/phase7-t0-r3-forge-1.10.1.log",
+        "logSha256": "28e70be255d8445be3d9637b064c4261ac362c34183a0404bb6a6f0cb2e05378",
+        "workingDirectory": "contracts",
+        "exitCode": 0,
+        "suites": 16,
+        "passed": 125,
+        "failed": 0,
+        "skipped": 0,
+        "total": 125
+      }
+    ],
+    "cargo": {
+      "command": "cargo test --locked",
+      "exitCode": 0,
+      "passed": 12,
+      "failed": 0,
+      "ignored": 1,
+      "total": 13,
+      "ignoredTest": "vectors::phase4_export_public_vectors",
+      "log": "target/phase7-t0-r3-cargo.log",
+      "logSha256": "9ce1df23d535310421e5090b418089a5e68275bf824a6debb2a5518c367857df"
+    },
+    "npm": {
+      "command": "npm test",
+      "exitCode": 0,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0,
+      "total": 4,
+      "log": "target/phase7-t0-r3-npm-test.log",
+      "logSha256": "b7d91a1dd4af624958ec4b12e7e4ddcb9c308564b54f3b07ccdfd9c775dde37a"
+    },
+    "npmSecurity": {
+      "command": "npm run test:security",
+      "exitCode": 0,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "todo": 0,
+      "total": 1,
+      "log": "target/phase7-t0-r3-npm-security.log",
+      "logSha256": "3aef18a089dea547f82ba26d52eed109bfb26dbceb047124c42d4bf9fe9bb719"
+    },
+    "runtimeBytecode": {
+      "status": "pass",
+      "reference": "docs/archive/phase6/disassembly-check.json",
+      "hashInput": "Decoded deployedBytecode.object bytes",
+      "byForgeVersion": {
+        "1.5.1": {
+          "QuantumSafeAccount": {
+            "artifact": "contracts/out/QuantumSafeAccount.sol/QuantumSafeAccount.json",
+            "bytes": 13968,
+            "sha256": "716ff08e1a39acd9a4d37d5c5b0193105ece7af9f03ec2b7527bfb9db5bbedb9",
+            "phase6Sha256": "716ff08e1a39acd9a4d37d5c5b0193105ece7af9f03ec2b7527bfb9db5bbedb9",
+            "matchesPhase6": true
+          },
+          "AccountFactory": {
+            "artifact": "contracts/out/AccountFactory.sol/AccountFactory.json",
+            "bytes": 15594,
+            "sha256": "80fd7a6a1adae00dc26eb37346643eb6f4978428c79b7dc0759d7ba706d6dd48",
+            "phase6Sha256": "80fd7a6a1adae00dc26eb37346643eb6f4978428c79b7dc0759d7ba706d6dd48",
+            "matchesPhase6": true
+          },
+          "MLDSAValidator": {
+            "artifact": "contracts/out/MLDSAValidator.sol/MLDSAValidator.json",
+            "bytes": 14244,
+            "sha256": "4d17c5cbea7961b29199209c5196b4d1735f8cb26ea17393aebfc6bee0204fff",
+            "phase6Sha256": "4d17c5cbea7961b29199209c5196b4d1735f8cb26ea17393aebfc6bee0204fff",
+            "matchesPhase6": true
+          }
+        },
+        "1.10.1": {
+          "QuantumSafeAccount": {
+            "artifact": "contracts/cache/phase6-cont-out-1.10.1/QuantumSafeAccount.sol/QuantumSafeAccount.json",
+            "bytes": 13968,
+            "sha256": "716ff08e1a39acd9a4d37d5c5b0193105ece7af9f03ec2b7527bfb9db5bbedb9",
+            "phase6Sha256": "716ff08e1a39acd9a4d37d5c5b0193105ece7af9f03ec2b7527bfb9db5bbedb9",
+            "matchesPhase6": true
+          },
+          "AccountFactory": {
+            "artifact": "contracts/cache/phase6-cont-out-1.10.1/AccountFactory.sol/AccountFactory.json",
+            "bytes": 15594,
+            "sha256": "80fd7a6a1adae00dc26eb37346643eb6f4978428c79b7dc0759d7ba706d6dd48",
+            "phase6Sha256": "80fd7a6a1adae00dc26eb37346643eb6f4978428c79b7dc0759d7ba706d6dd48",
+            "matchesPhase6": true
+          },
+          "MLDSAValidator": {
+            "artifact": "contracts/cache/phase6-cont-out-1.10.1/MLDSAValidator.sol/MLDSAValidator.json",
+            "bytes": 14244,
+            "sha256": "4d17c5cbea7961b29199209c5196b4d1735f8cb26ea17393aebfc6bee0204fff",
+            "phase6Sha256": "4d17c5cbea7961b29199209c5196b4d1735f8cb26ea17393aebfc6bee0204fff",
+            "matchesPhase6": true
+          }
+        }
+      }
+    }
+  },
+  "linkerFix": {
+    "status": "pass",
+    "product": "Visual Studio Build Tools 2022",
+    "productId": "Microsoft.VisualStudio.Product.BuildTools",
+    "installationVersion": "17.14.37906.3",
+    "productDisplayVersion": "17.14.45",
+    "installationPath": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools",
+    "installerVersion": "4.12.34.54489",
+    "installerReceipt": "vs-buildtools-install-receipt.json",
+    "installerReceiptSha256": "24b74ab9f6780b12fa4adb809d31014fde299de7ec6600fa51b79aa6df94a8ad",
+    "installerReceiptPathsChecked": 390,
+    "installerReceiptPathsMissing": 0,
+    "bootstrapper": {
+      "source": "https://aka.ms/vs/17/release/vs_buildtools.exe",
+      "fileVersion": "17.14.37906.3",
+      "productVersion": "Visual Studio 2022",
+      "sizeBytes": 4474072,
+      "signatureStatus": "Valid",
+      "signatureSubject": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US"
+    },
+    "installCommand": "vs_buildtools.exe --quiet --wait --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended",
+    "workload": {
+      "id": "Microsoft.VisualStudio.Workload.VCTools",
+      "includeRecommendedRequested": true,
+      "vsconfigVersion": "1.0",
+      "vsconfigExportExit": 0,
+      "components": [
+        "Microsoft.Component.MSBuild",
+        "Microsoft.VisualStudio.Component.CoreBuildTools",
+        "Microsoft.VisualStudio.Component.Roslyn.Compiler",
+        "Microsoft.VisualStudio.Component.TestTools.BuildTools",
+        "Microsoft.VisualStudio.Component.TextTemplating",
+        "Microsoft.VisualStudio.Component.VC.ASAN",
+        "Microsoft.VisualStudio.Component.VC.CMake.Project",
+        "Microsoft.VisualStudio.Component.VC.CoreBuildTools",
+        "Microsoft.VisualStudio.Component.VC.CoreIde",
+        "Microsoft.VisualStudio.Component.VC.Redist.14.Latest",
+        "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+        "Microsoft.VisualStudio.Component.Vcpkg",
+        "Microsoft.VisualStudio.Component.Windows10SDK",
+        "Microsoft.VisualStudio.Component.Windows11SDK.26100",
+        "Microsoft.VisualStudio.ComponentGroup.NativeDesktop.Core",
+        "Microsoft.VisualStudio.Workload.MSBuildTools",
+        "Microsoft.VisualStudio.Workload.VCTools"
+      ],
+      "note": "state.json properties.includeRecommended reports \"0\", but the recommended components (CMake, ASAN, TestTools, TextTemplating, Vcpkg) are present in the installed set per the .vsconfig export and state.json selectedPackages."
+    },
+    "msvcToolset": "14.44.35207",
+    "linkExe": {
+      "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\link.exe",
+      "fileVersion": "14.44.35230.0",
+      "command": "\"C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\bin\\Hostx64\\x64\\link.exe\" /VERSION",
+      "exitCode": 1146,
+      "versionBanner": "Microsoft (R) Incremental Linker Version 14.44.35230.0",
+      "output": "Microsoft (R) Incremental Linker Version 14.44.35230.0\nCopyright (C) Microsoft Corporation.  All rights reserved.\n\nLINK : fatal error LNK1146: 没有用选项“/VERSION”指定的参数",
+      "note": "The version banner and file metadata agree. LINK treats /VERSION as an option requiring a version argument. The Cargo run verified actual linking."
+    },
+    "libs": {
+      "vcruntime.lib": {
+        "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\lib\\x64\\vcruntime.lib",
+        "size": 285940,
+        "present": true
+      },
+      "libcmt.lib": {
+        "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\lib\\x64\\libcmt.lib",
+        "size": 6534094,
+        "present": true
+      },
+      "msvcrt.lib": {
+        "path": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.44.35207\\lib\\x64\\msvcrt.lib",
+        "size": 8031888,
+        "present": true
+      }
+    },
+    "vswhere": {
+      "command": "\"C:\\Program Files (x86)\\Microsoft Visual Studio\\Installer\\vswhere.exe\" -products Microsoft.VisualStudio.Product.BuildTools -requires Microsoft.VisualStudio.Workload.VCTools -format json",
+      "exitCode": 0,
+      "instanceId": "28fe4871",
+      "isComplete": true
+    },
+    "rustToolchain": "1.98.0-x86_64-pc-windows-msvc",
+    "developerEnvironment": "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Auxiliary\\Build\\vcvars64.bat",
+    "workingDirectory": "D:\\Codex\\quantumsafe-phase4",
+    "workingCommand": "cargo test --locked",
+    "setupCommand": "call \"C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Auxiliary\\Build\\vcvars64.bat\" && where.exe link && cargo test --locked",
+    "environment": {
+      "TEMP": "D:\\Codex\\quantumsafe-phase4\\target",
+      "TMP": "D:\\Codex\\quantumsafe-phase4\\target",
+      "RUSTFLAGS": "-C target-feature=+crt-static"
+    },
+    "cargoExitCode": 0,
+    "log": "target/phase7-t0-r3-cargo.log",
+    "logSha256": "9ce1df23d535310421e5090b418089a5e68275bf824a6debb2a5518c367857df"
+  },
+  "probe1": {
+    "executable": "contracts/lib/phase4-tools/anvil.exe",
+    "args": [
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "64527",
+      "--hardfork",
+      "prague",
+      "--gas-limit",
+      "60000000",
+      "--chain-id",
+      "31337",
+      "--accounts",
+      "0"
+    ],
+    "chainId": "0x7a69",
+    "gasLimit": 60000000,
+    "verdict": "supported",
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "method": "debug_traceCall",
+      "params": [
+        {
+          "to": "0x0000000000000000000000000000000000010000",
+          "data": "0x"
+        },
+        "latest",
+        {
+          "tracer": "({step: function(log, db) {}, fault: function(log, db) {}, result: function(ctx, db) {return {phase7: true};}})",
+          "stateOverrides": {
+            "0x0000000000000000000000000000000000010000": {
+              "code": "0x60006000f3"
+            }
+          }
+        }
+      ]
+    },
+    "httpStatus": 200,
+    "verbatim": "{\"jsonrpc\":\"2.0\",\"id\":4,\"result\":{\"phase7\":true}}",
+    "response": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "result": {
+        "phase7": true
+      }
+    },
+    "anvilVersion": "1.5.1-v1.5.1",
+    "anvilCommit": "b0a9dd9ceda36f63e2326ce530c10e6916f4b8a2",
+    "hardfork": "prague",
+    "exactError": null,
+    "debugTraceCallCount": 1,
+    "alternateNodeProbe": "Anvil provided the JS tracer capability, so no alternate execution node was launched.",
+    "log": "target/phase7-t0-r3-anvil-probe.log",
+    "logSha256": "74a4ca20a1eee7d0e8751197bd884249b2070284ff9e6e2a5d16e579ed407199"
+  },
+  "laneDecision": {
+    "decision": "merged",
+    "laneA": "Anvil 1.5.1 Prague + locked Rundler with the real ERC-7562 JS tracer, pending Bundler availability.",
+    "laneB": "The same Anvil version and Prague configuration for local Bundler integration and the CLI demo.",
+    "reason": "Anvil ran the custom Geth-style JavaScript tracer on a call using stateOverrides. The probe checks tracer execution, and T2 is responsible for real Bundler admission and revalidation evidence."
+  },
+  "probe2": {
+    "status": "probes_complete",
+    "rundler": {
+      "version": "0.11.0",
+      "commit": "ea3deb99b47cc87b6cbf41f9450fd6c4c1ba8ebd",
+      "status": "blocked_on_this_host",
+      "sourceArchive": {
+        "path": "n2-sources/rundler.tar.gz",
+        "sha256": "c4f7e092e06786d14e1f03ab103df2ab1a54982cefa4a24b45f8a1fc0be13e74"
+      },
+      "sourceTree": "https://api.github.com/repos/alchemyplatform/rundler/git/trees/ea3deb99b47cc87b6cbf41f9450fd6c4c1ba8ebd?recursive=1",
+      "lockedExecutable": null,
+      "lockedImage": null,
+      "submodules": [
+        {
+          "path": "crates/contracts/contracts/common/lib/forge-std",
+          "url": "https://github.com/foundry-rs/forge-std",
+          "commit": "77041d2ce690e692d6e03cc812b57d1ddaa4d505",
+          "localPinnedCheckoutAvailable": false
+        },
+        {
+          "path": "crates/contracts/contracts/v0_9/lib/account-abstraction",
+          "url": "https://github.com/eth-infinitism/account-abstraction",
+          "commit": "b36a1ed52ae00da6f8a4c8d50181e2877e4fa410",
+          "localPinnedCheckoutAvailable": false
+        },
+        {
+          "path": "crates/contracts/contracts/v0_8/lib/account-abstraction",
+          "url": "https://github.com/eth-infinitism/account-abstraction",
+          "commit": "4cbc06072cdc19fd60f285c5997f4f7f57a588de",
+          "localPinnedCheckoutAvailable": false
+        },
+        {
+          "path": "crates/contracts/contracts/v0_7/lib/account-abstraction",
+          "url": "https://github.com/eth-infinitism/account-abstraction",
+          "commit": "7af70c8993a6f42973f520ae0752386a5032abe7",
+          "localPinnedCheckoutAvailable": false
+        },
+        {
+          "path": "crates/contracts/contracts/v0_6/lib/account-abstraction",
+          "url": "https://github.com/eth-infinitism/account-abstraction",
+          "commit": "fa61290d37d079e928d92d53a122efcc63822214",
+          "localPinnedCheckoutAvailable": false
+        },
+        {
+          "path": "crates/contracts/contracts/v0_7/lib/openzeppelin-contracts",
+          "url": "https://github.com/OpenZeppelin/openzeppelin-contracts",
+          "commit": "69c8def5f222ff96f2b5beff05dfba996368aa79",
+          "localPinnedCheckoutAvailable": false
+        },
+        {
+          "path": "crates/contracts/contracts/v0_6/lib/openzeppelin-contracts",
+          "url": "https://github.com/OpenZeppelin/openzeppelin-contracts",
+          "commit": "dc44c9f1a4c3b10af99492eed84f83ed244203f6",
+          "localPinnedCheckoutAvailable": false
+        },
+        {
+          "path": "test/spec-tests/v0_6/bundler-spec-tests",
+          "url": "git@github.com:alchemyplatform/bundler-spec-tests.git",
+          "commit": "85798ced74044f271b68d95009a3e75569b8aff5",
+          "localPinnedCheckoutAvailable": false
+        },
+        {
+          "path": "test/spec-tests/v0_7/bundler-spec-tests",
+          "url": "git@github.com:alchemyplatform/bundler-spec-tests.git",
+          "commit": "fa94903312d6e9fa5cb6b23409dba01ab19438de",
+          "localPinnedCheckoutAvailable": false
+        },
+        {
+          "path": "test/spec-tests/v0_8/bundler-spec-tests",
+          "url": "git@github.com:alchemyplatform/bundler-spec-tests.git",
+          "commit": "7acb8bafec75be86a4be7e0336daf942a09c4660",
+          "localPinnedCheckoutAvailable": false
+        },
+        {
+          "path": "crates/bindings/fastlz/fastlz",
+          "url": "https://github.com/ariya/FastLZ",
+          "commit": "344eb4025f9ae866ebf7a2ec48850f7113a97a42",
+          "localPinnedCheckoutAvailable": false
+        }
+      ],
+      "priorCache": {
+        "path": "target/phase5-sources/rundler-ea3deb99b47cc87b6cbf41f9450fd6c4c1ba8ebd",
+        "populatedGitlinks": 0
+      },
+      "fetch": "Use an upstream clone at the locked SHA with recursive submodules. The Bundler conformance-test repository is publicly reachable over HTTPS, which can be used for its three SSH-declared URLs. Fetch exact gitlink commits.",
+      "mostReliablePath": "Use a working Linux Docker engine or WSL2 Linux distribution and the pinned Rundler source with recursive submodules. Build using the checked-in Dockerfile or the matching Linux toolchain with cargo build --locked --release --bin rundler. Record the binary SHA-256 or image digest and confirm --version before T1/T2.",
+      "missingPieces": [
+        "No executable or OCI image with verified provenance for ea3deb99 was found. The v0.11.0 release tag resolves to 2a3db23724bc995e3d7fcf7ee270fa2b759612aa. Docker Hub exact full and short commit tags both returned HTTP 404.",
+        "Docker 28.3.2 is present but desktop-linux is unavailable. WSL 2.5.10.0 reports no installed distribution. The host currently lacks a usable Linux runtime for the preferred path.",
+        "Yarn Classic is absent from PATH and the minimal tracer build expects it to generate crates/sim/tracer/dist. Node v26.1.0 is installed. Upstream Linux Dockerfile uses Node 20.",
+        "The locked source archive and the matching earlier source cache lack all 11 gitlink contents. Use the upstream locked tree and recursive network fetch for pinned revisions. The Phase 6 dependency inventory lists the same v0.7 EntryPoint source revision, but it is a local source copy without Git metadata. The other local copies cannot fill the full gitlink set.",
+        "The preferred Linux builder requires Rust 1.92.0, Forge 1.5.1, solc 0.8.26 and 0.8.28, a C toolchain, pkg-config, libclang-dev and protoc. Windows has Rust 1.98.0, both Forge versions, MSVC, protoc 3.20.3 and an Anaconda libclang-13.dll. Linux prerequisites and native Windows Rundler build compatibility remain unverified."
+      ],
+      "alternateRelease": {
+        "url": "https://github.com/alchemyplatform/rundler/releases/tag/v0.11.0",
+        "version": "v0.11.0",
+        "tagCommit": "2a3db23724bc995e3d7fcf7ee270fa2b759612aa",
+        "acceptedForLock": false,
+        "assets": [
+          {
+            "name": "rundler-v0.11.0-aarch64-apple-darwin.tar.gz",
+            "digest": "sha256:22a333965ef08eab287442a86409021e638adaca529ea99cadc6739800be688d",
+            "url": "https://github.com/alchemyplatform/rundler/releases/download/v0.11.0/rundler-v0.11.0-aarch64-apple-darwin.tar.gz"
+          },
+          {
+            "name": "rundler-v0.11.0-aarch64-unknown-linux-gnu.tar.gz",
+            "digest": "sha256:3c00812dfc10770d3b7e9ca946e8678927664b65a130a4e47c796380471cfb43",
+            "url": "https://github.com/alchemyplatform/rundler/releases/download/v0.11.0/rundler-v0.11.0-aarch64-unknown-linux-gnu.tar.gz"
+          },
+          {
+            "name": "rundler-v0.11.0-x86_64-apple-darwin.tar.gz",
+            "digest": "sha256:8f428e07cc944a1c7eef9312c7282fd2ab212fa74299c082f9900ed57d05be3a",
+            "url": "https://github.com/alchemyplatform/rundler/releases/download/v0.11.0/rundler-v0.11.0-x86_64-apple-darwin.tar.gz"
+          },
+          {
+            "name": "rundler-v0.11.0-x86_64-unknown-linux-gnu.tar.gz",
+            "digest": "sha256:b9d9baf7ee145976aab5c392e3e6de16d6aae2e9126a0b20b10a0acab3d75240",
+            "url": "https://github.com/alchemyplatform/rundler/releases/download/v0.11.0/rundler-v0.11.0-x86_64-unknown-linux-gnu.tar.gz"
+          }
+        ],
+        "dockerHubImage": {
+          "ref": "docker.io/alchemyplatform/rundler:v0.11.0",
+          "source": "https://hub.docker.com/v2/repositories/alchemyplatform/rundler/tags/v0.11.0",
+          "name": "v0.11.0",
+          "digest": "sha256:ffdc5fca2d5566152af6fe96f88c50a4cf22ce88852bb626c591d3e8ea426178",
+          "architectures": [
+            {
+              "os": "linux",
+              "architecture": "amd64",
+              "digest": "sha256:3eb407939c5298f3cf824b471785655b22a4755a54dca0333230a331c1889a70"
+            },
+            {
+              "os": "linux",
+              "architecture": "arm64",
+              "digest": "sha256:576d2815668bc7a616436f363af646fdbeab07c0a81126765455a09fd6a4bd89"
+            }
+          ]
+        }
+      },
+      "lockedRegistryChecks": [
+        {
+          "url": "https://hub.docker.com/v2/repositories/alchemyplatform/rundler/tags/ea3deb99b47cc87b6cbf41f9450fd6c4c1ba8ebd",
+          "exitCode": 0,
+          "httpStatus": 404,
+          "data": {
+            "message": "httperror 404: tag 'ea3deb99b47cc87b6cbf41f9450fd6c4c1ba8ebd' not found"
+          }
+        },
+        {
+          "url": "https://hub.docker.com/v2/repositories/alchemyplatform/rundler/tags/ea3deb99",
+          "exitCode": 0,
+          "httpStatus": 404,
+          "data": {
+            "message": "httperror 404: tag 'ea3deb99' not found"
+          }
+        }
+      ],
+      "lockedActionsArtifactChecks": [
+        {
+          "run": 47166143843,
+          "url": "https://api.github.com/repos/alchemyplatform/rundler/actions/runs/47166143843/artifacts",
+          "exitCode": 0,
+          "httpStatus": 200,
+          "totalCount": 0,
+          "artifacts": []
+        },
+        {
+          "run": 47166143816,
+          "url": "https://api.github.com/repos/alchemyplatform/rundler/actions/runs/47166143816/artifacts",
+          "exitCode": 0,
+          "httpStatus": 200,
+          "totalCount": 0,
+          "artifacts": []
+        },
+        {
+          "run": 47166143826,
+          "url": "https://api.github.com/repos/alchemyplatform/rundler/actions/runs/47166143826/artifacts",
+          "exitCode": 0,
+          "httpStatus": 200,
+          "totalCount": 4,
+          "artifacts": [
+            {
+              "name": "rundler-log-file-v0.8",
+              "expired": false,
+              "digest": "sha256:8fbeaedfbadd11bd14be72dc05cfde6463ed5632bc85218dea31e71c55d0cdc7",
+              "url": "https://api.github.com/repos/alchemyplatform/rundler/actions/artifacts/15759170015/zip"
+            },
+            {
+              "name": "rundler-log-file-v0.6",
+              "expired": false,
+              "digest": "sha256:72239993e2410b9c9a150f478cb2ab81d74d3ab6fbdbbad017862226b595e822",
+              "url": "https://api.github.com/repos/alchemyplatform/rundler/actions/artifacts/15757359171/zip"
+            },
+            {
+              "name": "alchemyplatform~rundler~76AZLB.dockerbuild",
+              "expired": false,
+              "digest": "sha256:885647f37eec4c7b85f555bd6c35bd2827bff4f8bdac23a464c4037717410c5e",
+              "url": "https://api.github.com/repos/alchemyplatform/rundler/actions/artifacts/15757141097/zip"
+            },
+            {
+              "name": "rundler-log-file-v0.7",
+              "expired": false,
+              "digest": "sha256:dc9bd3c2252475cde993b47c481f7ef1592cb0415dab821a1995a5e70fa87aa3",
+              "url": "https://api.github.com/repos/alchemyplatform/rundler/actions/artifacts/15756562859/zip"
+            }
+          ]
+        }
+      ],
+      "candidateInventoryNote": "Locked CI publishes conformance logs and a Buildx build record. The three checked runs list no distributable binary or OCI image export."
+    },
+    "alto": {
+      "version": "0.0.21",
+      "commit": "2fef849bce646e8139846d5ff0cc0c5b4612db7f",
+      "status": "source_path_identified_build_prerequisites_missing",
+      "sourceArchive": {
+        "path": "n2-sources/alto.tar.gz",
+        "sha256": "ece00b3f3047560a0da5dfd97809cf3bc9512c60c243940a3d11d85bab7eab44"
+      },
+      "sourceTree": "https://api.github.com/repos/pimlicolabs/alto/git/trees/2fef849bce646e8139846d5ff0cc0c5b4612db7f?recursive=1",
+      "lockedExecutable": null,
+      "lockedImage": null,
+      "submodules": [
+        {
+          "path": "contracts/lib/forge-std",
+          "url": "https://github.com/foundry-rs/forge-std",
+          "commit": "ae570fec082bfe1c1f45b0acca4a2b4f84d345ce",
+          "localPinnedCheckoutAvailable": false
+        },
+        {
+          "path": "contracts/lib/account-abstraction-v6",
+          "url": "https://github.com/eth-infinitism/account-abstraction",
+          "commit": "abff2aca61a8f0934e533d0d352978055fddbd96",
+          "localPinnedCheckoutAvailable": false
+        },
+        {
+          "path": "contracts/lib/account-abstraction-v7",
+          "url": "https://github.com/eth-infinitism/account-abstraction",
+          "commit": "7af70c8993a6f42973f520ae0752386a5032abe7",
+          "localPinnedCheckoutAvailable": false
+        },
+        {
+          "path": "contracts/lib/solady",
+          "url": "https://github.com/vectorized/solady",
+          "commit": "1dd8967b93b379ca6cf384640e0715e55ef08e3d",
+          "localPinnedCheckoutAvailable": false
+        },
+        {
+          "path": "contracts/lib/account-abstraction-v8",
+          "url": "https://github.com/eth-infinitism/account-abstraction",
+          "commit": "4cbc06072cdc19fd60f285c5997f4f7f57a588de",
+          "localPinnedCheckoutAvailable": false
+        },
+        {
+          "path": "contracts/lib/openzeppelin-contracts-v5.0.2",
+          "url": "https://github.com/OpenZeppelin/openzeppelin-contracts",
+          "commit": "dbb6104ce834628e473d2173bbc9d47f81a9eec3",
+          "localPinnedCheckoutAvailable": false
+        },
+        {
+          "path": "contracts/lib/openzeppelin-contracts-v4.8.3",
+          "url": "https://github.com/OpenZeppelin/openzeppelin-contracts",
+          "commit": "0a25c1940ca220686588c4af3ec526f725fe2582",
+          "localPinnedCheckoutAvailable": false
+        },
+        {
+          "path": "contracts/lib/openzeppelin-contracts-v5.1.0",
+          "url": "https://github.com/OpenZeppelin/openzeppelin-contracts",
+          "commit": "69c8def5f222ff96f2b5beff05dfba996368aa79",
+          "localPinnedCheckoutAvailable": false
+        },
+        {
+          "path": "contracts/lib/singleton-paymaster",
+          "url": "https://github.com/pimlicolabs/singleton-paymaster",
+          "commit": "349f1043989306f63c37c3419ba4cca191b205b2",
+          "localPinnedCheckoutAvailable": false
+        },
+        {
+          "path": "contracts/lib/account-abstraction-v9",
+          "url": "https://github.com/eth-infinitism/account-abstraction",
+          "commit": "b36a1ed52ae00da6f8a4c8d50181e2877e4fa410",
+          "localPinnedCheckoutAvailable": false
+        }
+      ],
+      "priorCache": {
+        "path": "target/phase5-sources/alto-2fef849bce646e8139846d5ff0cc0c5b4612db7f",
+        "populatedGitlinks": 0
+      },
+      "fetch": "Fetch the ten pinned contracts/lib gitlinks from the upstream repositories with the locked Alto Git checkout as the revision source.",
+      "mostReliablePath": "Use the pinned Alto checkout with pnpm 8.15.4, Node v26.1.0 and Forge. Restore the pinned submodules, install dependencies according to the lockfile, generate src/contracts, then build and hash the CLI artifact. Any use as the main Bundler requires Muse/user approval.",
+      "pnpmPackage": {
+        "version": "8.15.4",
+        "source": "https://registry.npmjs.org/pnpm/8.15.4",
+        "tarball": "https://registry.npmjs.org/pnpm/-/pnpm-8.15.4.tgz",
+        "integrity": "sha512-C9Opvp6w6aaSZ23uwAowO6IYuiedmSQUdWFrOY267t0RFG+SwoQ0WPVXsdEn4J1MFx4QW9zWthACs5aFqAFrng=="
+      },
+      "alternateNpmRelease": {
+        "version": "0.0.21",
+        "source": "https://registry.npmjs.org/%40pimlico%2Falto/0.0.21",
+        "tarball": "https://registry.npmjs.org/@pimlico/alto/-/alto-0.0.21.tgz",
+        "sha256": "f41678738e98700dd92a90c32fbe7f4a7c31e6bd281a150b1f0fa98dcf383e6e",
+        "sha512Integrity": "sha512-gLLGv56odFtd9z8Jo3yDK2ykjLsxOUqsICS8lV90C0VMVx/jSbC4lykbl5tg0tw+0g1CaxfaRjfkfGFbzNf63A==",
+        "provenanceUrl": "https://registry.npmjs.org/-/npm/v1/attestations/@pimlico%2falto@0.0.21",
+        "reportedCommit": "228d2ee9a6833e07da7f82e2a9303c8e29d65b14",
+        "acceptedForLock": false
+      },
+      "missingPieces": [
+        "pnpm 8.15.4 and Corepack are absent from PATH. The npm registry responds for pnpm 8.15.4. Node v26.1.0 and both Forge versions are available.",
+        "The locked source archive and matching earlier cache lack contents for all ten contracts/lib gitlinks and the generated src/contracts directory. Restore pinned submodules from the locked upstream tree, then use pnpm run build:contracts with solc 0.8.17, 0.8.23 and 0.8.28 to generate artifacts before the TypeScript build.",
+        "The .gitmodules declaration for test/spec-tests/bundler-spec-tests has no corresponding gitlink in the locked Alto tree. It is separate from the ten contract dependencies.",
+        "The published @pimlico/alto@0.0.21 tarball was fetched into memory and its SHA-512 matches the registry metadata. The registry provenance payload identifies 228d2ee9a6833e07da7f82e2a9303c8e29d65b14. It does not establish provenance for 2fef849b."
+      ]
+    },
+    "decision2Fallback": {
+      "status": "OPEN",
+      "requires": "Muse/user approval",
+      "currentMainBundler": "Rundler",
+      "candidate": "Alto 0.0.21 (2fef849b) in safe mode"
+    },
+    "hardNodeBlocker": false
+  },
+  "hostTools": {
+    "rustc": {
+      "command": "rustc --version",
+      "path": "C:\\Users\\32343\\.cargo\\bin\\rustc.exe",
+      "available": true,
+      "exitCode": 0,
+      "output": "rustc 1.98.0 (88d9e12ae 2026-08-18)"
+    },
+    "cargo": {
+      "command": "cargo --version",
+      "path": "C:\\Users\\32343\\.cargo\\bin\\cargo.exe",
+      "available": true,
+      "exitCode": 0,
+      "output": "cargo 1.98.0 (797e8a9bc 2026-08-05)"
+    },
+    "yarn": {
+      "command": "yarn --version",
+      "available": false,
+      "exitCode": null,
+      "output": null
+    },
+    "forge": [
+      {
+        "version": "1.5.1-v1.5.1",
+        "commit": "b0a9dd9ceda36f63e2326ce530c10e6916f4b8a2",
+        "path": "contracts/lib/phase4-tools/forge.exe"
+      },
+      {
+        "version": "1.10.1",
+        "commit": "7c15a1dd0ca75f2b4d6d7961ac55aacbe5cf6378",
+        "path": "contracts/cache/phase4-close-loop-foundry-1.10.1/forge.exe"
+      }
+    ],
+    "protoc": {
+      "command": "protoc --version",
+      "path": "D:\\Anaconda3\\Library\\bin\\protoc.exe",
+      "available": true,
+      "exitCode": 0,
+      "output": "libprotoc 3.20.3"
+    },
+    "node": {
+      "command": "node --version",
+      "path": "C:\\Program Files\\node.exe",
+      "available": true,
+      "exitCode": 0,
+      "output": "v26.1.0"
+    },
+    "npm": {
+      "available": true,
+      "version": "11.13.0"
+    },
+    "pnpm": {
+      "command": "pnpm --version",
+      "available": false,
+      "exitCode": null,
+      "output": null
+    },
+    "corepack": {
+      "command": "corepack --version",
+      "available": false,
+      "exitCode": null,
+      "output": null
+    },
+    "docker": {
+      "command": "docker --version",
+      "path": "D:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe",
+      "available": true,
+      "exitCode": 0,
+      "output": "Docker version 28.3.2, build 578ccf6",
+      "daemonProbe": {
+        "command": "docker version",
+        "path": "D:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe",
+        "available": true,
+        "exitCode": 1,
+        "output": "Client:\r\n Version:           28.3.2\r\n API version:       1.51\r\n Go version:        go1.24.5\r\n Git commit:        578ccf6\r\n Built:             Wed Jul  9 16:12:31 2025\r\n OS/Arch:           windows/amd64\r\n Context:           desktop-linux\r\nerror during connect: Get \"http://%2F%2F.%2Fpipe%2FdockerDesktopLinuxEngine/v1.51/version\": open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified."
+      }
+    },
+    "geth": {
+      "command": "geth version",
+      "available": false,
+      "exitCode": null,
+      "output": null
+    },
+    "reth": {
+      "command": "reth --version",
+      "available": false,
+      "exitCode": null,
+      "output": null
+    },
+    "git": {
+      "command": "git --version",
+      "path": "C:\\Program Files\\Git\\cmd\\git.exe",
+      "available": true,
+      "exitCode": 0,
+      "output": "git version 2.54.0.windows.1"
+    },
+    "libclang": {
+      "windowsCandidate": "D:\\Anaconda3\\Library\\bin\\libclang-13.dll",
+      "buildCompatibility": "unverified"
+    },
+    "msvcCl": {
+      "fileVersion": "19.44.35230.0",
+      "source": "VS Build Tools MSVC 14.44.35207 x64"
+    },
+    "wsl": {
+      "version": "2.5.10.0",
+      "kernel": "6.6.87.2-1",
+      "defaultVersion": 2,
+      "distros": [],
+      "distributionQueryExitCode": -1,
+      "distributionQueryOutput": "适用于 Linux 的 Windows 子系统没有已安装的分发。"
+    }
+  },
+  "frontend": {
+    "f0": {
+      "answeredAt": "2026-12-06T03:49:00+08:00",
+      "answer": "The user had no specific frontend design yet and requested 2–3 directions before picking one."
+    },
+    "directionDrafts": {
+      "deliveredAt": "2026-12-06T03:54:00+08:00",
+      "status": "delivered and preserved per the coordinator's plan and brief",
+      "location": "phase7-frontend-directions/",
+      "files": [
+        "direction-1-step-flow.html",
+        "direction-2-sidebar-dashboard.html",
+        "direction-3-card-grid.html",
+        "comparison.md"
+      ],
+      "presentInThisCheckout": false
+    },
+    "userDirectionState": "SHELVED 2026-12-06 11:49",
+    "directionPick": "pending",
+    "T7": "deferred until the user returns to it",
+    "appsWeb": "empty (path absent in this checkout)"
+  },
+  "openQuestions": {
+    "Q1": "Shelved. Direction choice is pending.",
+    "Q2": "Answered by the probes. Anvil ran the custom JS tracer and can serve both lanes. Rundler lacks a verified locked executable and a ready Linux host path. Node and Forge are available for Alto; pnpm and locked build artifacts are missing.",
+    "Q3": "Alto is an optional cross-check or, with approval, a degraded fallback. Rundler is the hard gate.",
+    "Q4": "Phase 6 N5 is documentation-only, with no contract change.",
+    "Q5": "The T3 SDK task will decide the ECDSA signing and encoding dependency."
+  },
+  "gate1": {
+    "status": "open",
+    "baselineAndTracer": "verified",
+    "reason": "Gate 1 remains open for the locked Rundler executable. Docker Desktop's Linux daemon is unavailable, WSL2 has no installed Linux distribution, and the public release and exact-commit artifact checks produced no verified runnable artifact for ea3deb99."
+  },
+  "blockers": [
+    "Gate 1 remains open for the locked Rundler executable. Docker Desktop's Linux daemon is unavailable, WSL2 has no installed Linux distribution, and the public release and exact-commit artifact checks produced no verified runnable artifact for ea3deb99.",
+    "The locked Alto fallback is not executable on this checkout yet. pnpm 8.15.4, the ten populated source submodules and generated contract artifacts are outstanding. Decision 2 fallback evaluation is OPEN for Muse/user approval."
+  ],
+  "evidenceLogs": [
+    {
+      "path": "target/phase7-t0-r3-anvil-probe.log",
+      "sha256": "74a4ca20a1eee7d0e8751197bd884249b2070284ff9e6e2a5d16e579ed407199"
+    },
+    {
+      "path": "target/phase7-t0-r3-artifact-probe.log",
+      "sha256": "23d95ef31f85e03a63ee9703bfd6bd4559be33ffb5b1d7b7464cc74612706b34"
+    },
+    {
+      "path": "target/phase7-t0-r3-cache-probe.log",
+      "sha256": "6dc7c53543ba3cdcf9f14be57594f09a36b2c7f16a0d40375b89e1e20eb97606"
+    },
+    {
+      "path": "target/phase7-t0-r3-cargo.log",
+      "sha256": "9ce1df23d535310421e5090b418089a5e68275bf824a6debb2a5518c367857df"
+    },
+    {
+      "path": "target/phase7-t0-r3-host-tools.log",
+      "sha256": "655022a6d018c17296ce38523ad71aad57961ac0a39383562064a2a3481d3617"
+    },
+    {
+      "path": "target/phase7-t0-r3-npm-security.log",
+      "sha256": "3aef18a089dea547f82ba26d52eed109bfb26dbceb047124c42d4bf9fe9bb719"
+    },
+    {
+      "path": "target/phase7-t0-r3-npm-test.log",
+      "sha256": "b7d91a1dd4af624958ec4b12e7e4ddcb9c308564b54f3b07ccdfd9c775dde37a"
+    },
+    {
+      "path": "target/phase7-t0-r3-release-probe.log",
+      "sha256": "8d7cd1de98dfb39d0756b1ee7cfe0b91c368d56be076393285ec0330c3acf4ad"
+    },
+    {
+      "path": "target/phase7-t0-r3-rundler-actions-probe.log",
+      "sha256": "2d7c1562697df9ea024af54a96b7d2cb9dc4bf1d738653447a92ac2006cc0878"
+    },
+    {
+      "path": "target/phase7-t0-r3-source-probe.log",
+      "sha256": "d4572ec723d16fc4d99b0c921a967acba37515de26f225176704ba3763352784"
+    },
+    {
+      "path": "contracts/cache/phase7-t0-r3-forge-1.10.1.log",
+      "sha256": "28e70be255d8445be3d9637b064c4261ac362c34183a0404bb6a6f0cb2e05378"
+    },
+    {
+      "path": "contracts/cache/phase7-t0-r3-forge-1.5.1.log",
+      "sha256": "59c547d8a8f402db05b080d904d56039b08fe32371c09fda73cd729599eb77e0"
+    }
+  ]
+}
