@@ -1,0 +1,11 @@
+{
+  "rpc-url": "http://127.0.0.1:8545",
+  "entrypoints": "0x0000000071727De22E5E9d8BAf0edAc6f37da032",
+  "safe-mode": true,
+  "supports-eip7623": true,
+  "simulation-verification-gas-limit": "10000000",
+  "simulation-call-gas-limit": "10000000",
+  "max-gas-per-user-op": "16000000",
+  "max-gas-per-bundle": "16000000",
+  "deploy-simulations-contract": true
+}
