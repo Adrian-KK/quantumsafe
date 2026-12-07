@@ -1,0 +1,477 @@
+{
+  "status": "complete",
+  "task": "Phase 7 T4 — minimal CLI demo and private-key isolation security verification",
+  "verificationLevel": "L0",
+  "branch": "feat/phase7-integration",
+  "baseCommit": "5bbeb3d6f2e1c9c7dd807dc8a8c384fdcf0ccbeb",
+  "t4Commit": "bf9c70571f96a9aca8ea6fe237e556bbae8b33fb",
+  "receiptCommitStrategy": "The receipt-only follow-up records the immutable implementation commit.",
+  "pushed": false,
+  "quotaReport": {
+    "remaining": null,
+    "usage": null,
+    "assessment": "Account quota and usage were unavailable in the session."
+  },
+  "implementationFiles": [
+    ".gitignore",
+    "apps/cli/README.md",
+    "apps/cli/actions.ts",
+    "apps/cli/chain.ts",
+    "apps/cli/index.ts",
+    "apps/cli/local.ts",
+    "apps/cli/security.live.test.ts",
+    "apps/cli/tsconfig.json",
+    "package.json"
+  ],
+  "cli": {
+    "defaultProfile": "default",
+    "defaultDemoStorageMode": "B",
+    "commands": [
+      {
+        "command": "account create",
+        "exitCode": 0,
+        "evidence": "Predicted a Mode A address from a test ECDSA source piped on stdin, deployed at the same address, and deployed Mode B for the full demo."
+      },
+      {
+        "command": "account import",
+        "exitCode": 0,
+        "evidence": "Imported the live Mode A account with a matching ML-DSA handle and ECDSA stdin source; the negative import of the wrong handle exited 1 before saving a profile."
+      },
+      {
+        "command": "status",
+        "exitCode": 0,
+        "evidence": "Read deployed Mode A in human output and reported live Mode B state with PQ guardians ready in the JSON demo."
+      },
+      {
+        "command": "send",
+        "exitCode": 0,
+        "evidence": "Mined standalone Legacy and demo Legacy, Hybrid and Post-Quantum EXECUTE operations; compared pre/post nonces."
+      },
+      {
+        "command": "register",
+        "exitCode": 0,
+        "evidence": "Mined the registration with candidate proof of possession and both A/T preparations; observed key version 1."
+      },
+      {
+        "command": "migrate",
+        "exitCode": 0,
+        "evidence": "Mined Mode A Legacy to Hybrid and both Mode B policy transitions."
+      },
+      {
+        "command": "rotate",
+        "exitCode": 0,
+        "evidence": "Mined a standalone ECDSA rotation with increasing epoch and a PQ rotation in the demo with resulting key version 2."
+      },
+      {
+        "command": "guardian",
+        "exitCode": 0,
+        "evidence": "Mined a standalone ECDSA guardian and all three Hybrid-authorized ML-DSA guardian configurations. The PQ snapshot reported ready."
+      },
+      {
+        "command": "demo",
+        "exitCode": 0,
+        "evidence": "Mode B completed all three sends, public A/T preparations, candidate registration, both migrations, three guardian configurations, PQ rotation and the five negative observations."
+      }
+    ],
+    "help": [
+      {
+        "command": "--help",
+        "exitCode": 0
+      },
+      {
+        "command": "account --help",
+        "exitCode": 0
+      },
+      {
+        "command": "account create --help",
+        "exitCode": 0
+      },
+      {
+        "command": "account import --help",
+        "exitCode": 0
+      },
+      {
+        "command": "status --help",
+        "exitCode": 0
+      },
+      {
+        "command": "send --help",
+        "exitCode": 0
+      },
+      {
+        "command": "register --help",
+        "exitCode": 0
+      },
+      {
+        "command": "migrate --help",
+        "exitCode": 0
+      },
+      {
+        "command": "rotate --help",
+        "exitCode": 0
+      },
+      {
+        "command": "guardian --help",
+        "exitCode": 0
+      },
+      {
+        "command": "demo --help",
+        "exitCode": 0
+      }
+    ],
+    "npmEntrypoints": [
+      {
+        "command": "npm --silent run cli -- --help",
+        "exitCode": 0
+      },
+      {
+        "command": "npm --silent run demo:e2e -- --help",
+        "exitCode": 0
+      }
+    ]
+  },
+  "verification": {
+    "zeroWarnings": true,
+    "shell": "Windows cmd.exe",
+    "toolchain": {
+      "node": "v26.14.0",
+      "npm": "11.21.3"
+    },
+    "cleanInstall": "npm ci recreated node_modules from the workspace-local offline npm cache with registry audit and update notifications disabled.",
+    "commands": [
+      {
+        "command": "npm ci",
+        "exitCode": 0,
+        "warningCount": 0,
+        "summary": [
+          "added 7 packages in 2s",
+          "3 packages are looking for funding",
+          "  run `npm fund` for details"
+        ]
+      },
+      {
+        "command": "npm run typecheck",
+        "exitCode": 0,
+        "warningCount": 0,
+        "summary": [
+          "> typecheck",
+          "> tsc --noEmit && tsc -p apps/cli"
+        ]
+      },
+      {
+        "command": "npm run lint",
+        "exitCode": 0,
+        "warningCount": 0,
+        "summary": [
+          "> lint",
+          "> oxlint packages/sdk apps/cli",
+          "Found 0 warnings and 0 errors.",
+          "Finished in 18ms on 33 files with 89 rules using 20 threads."
+        ]
+      },
+      {
+        "command": "npm test",
+        "exitCode": 0,
+        "warningCount": 0,
+        "summary": [
+          "> test",
+          "> node --test \"packages/sdk/*/*.test.ts\"",
+          "ℹ tests 83",
+          "ℹ suites 0",
+          "ℹ pass 83",
+          "ℹ fail 0",
+          "ℹ cancelled 0",
+          "ℹ skipped 0",
+          "ℹ todo 0",
+          "ℹ duration_ms 7899.9107"
+        ],
+        "testCounts": {
+          "tests": 83,
+          "suites": 0,
+          "pass": 83,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      },
+      {
+        "command": "npm run test:security",
+        "exitCode": 0,
+        "warningCount": 0,
+        "summary": [
+          "> test:security",
+          "> node --test packages/sdk/signer/security.test.ts packages/sdk/wallet/security.test.ts",
+          "ℹ tests 5",
+          "ℹ suites 0",
+          "ℹ pass 5",
+          "ℹ fail 0",
+          "ℹ cancelled 0",
+          "ℹ skipped 0",
+          "ℹ todo 0",
+          "ℹ duration_ms 7880.0448"
+        ],
+        "testCounts": {
+          "tests": 5,
+          "suites": 0,
+          "pass": 5,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        }
+      },
+      {
+        "command": "npm run test:security:cli",
+        "exitCode": 0,
+        "warningCount": 0,
+        "testCounts": {
+          "tests": 1,
+          "suites": 0,
+          "pass": 1,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0
+        },
+        "summary": [
+          "✔ live CLI captures complete Anvil and Rundler request/response bodies with zero private-key leaks (679673.9648ms)",
+          "ℹ duration_ms 679922.4385"
+        ]
+      }
+    ],
+    "gitignore": {
+      "exitCode": 0,
+      "rule": "/.quantumsafe-local/",
+      "verified": [
+        "A generated audit.json while the live test was running",
+        ".quantumsafe-local/profiles/example.json",
+        ".quantumsafe-local/keystore/example.key"
+      ]
+    },
+    "boundary": {
+      "trackedStatusBeforeReceipt": [
+        " M delivery-receipt-close-loop.json"
+      ],
+      "preexistingReceiptBlob": "04e23fffde87a8eda51b97fd1759f36042b52c13",
+      "sdkChanges": false,
+      "contractsChanges": false,
+      "rustSignerChanges": false,
+      "sdkBugsObserved": []
+    }
+  },
+  "packetCapture": {
+    "result": "pass",
+    "command": "npm run test:security:cli",
+    "placement": "Independent npm script preserves the Phase 3 test:security boundary and allows the live-stack requirement to be enforced separately.",
+    "localStack": {
+      "anvil": {
+        "version": "1.5.1",
+        "commit": "b0a9dd9ceda36f63e2326ce530c10e6916f4b8a2",
+        "fork": "Prague",
+        "chainId": 31337,
+        "gasLimit": 60000000,
+        "rpc": "http://127.0.0.1:8545",
+        "entryPointFixture": "contracts/cache/phase2-entrypoint.json",
+        "starter": "bundler/rundler/start_local.py"
+      },
+      "rundler": {
+        "version": "0.11.0",
+        "commit": "ea3deb99b47cc87b6cbf41f9450fd6c4c1ba8ebd",
+        "binarySha256": "c9cfd5f3aa7b8adaa0ff3392c6702d5e1c4f492c6c3efb6bb33c52f9d28af255",
+        "profile": "env.adr009.example",
+        "rpc": "http://127.0.0.1:3000",
+        "builderRatio": 0.5
+      },
+      "canonicalRundler": {
+        "profile": "env.canonical-500k.example",
+        "rpc": "http://127.0.0.1:3001",
+        "maxVerificationGas": 500000,
+        "sameAnvil": true
+      },
+      "signer": {
+        "binary": "target/debug/quantumsafe-mldsa.exe",
+        "bind": "127.0.0.1",
+        "instance": "Fresh authenticated disposable signer and test wallet sources."
+      }
+    },
+    "verified": [
+      "--help",
+      "account --help",
+      "account create --help",
+      "account import --help",
+      "status --help",
+      "send --help",
+      "register --help",
+      "migrate --help",
+      "rotate --help",
+      "guardian --help",
+      "demo --help",
+      "non-loopback signer rejected before network",
+      "raw-key flag rejected before network",
+      "malformed amount rejected before network",
+      "path traversal rejected before network",
+      "account create A counterfactual",
+      "account create A deploy",
+      "send LEGACY",
+      "register A plus A/T preparation",
+      "account import A with verified handle",
+      "status human output",
+      "rotate ECDSA",
+      "guardian ECDSA",
+      "migrate to HYBRID",
+      "demo B full journey",
+      "account import rejects wrong handle"
+    ],
+    "captures": {
+      "Anvil": {
+        "requestBodies": 1898,
+        "responseBodies": 1898,
+        "methods": {
+          "eth_chainId": 128,
+          "web3_clientVersion": 11,
+          "eth_getCode": 35,
+          "anvil_setBalance": 12,
+          "anvil_impersonateAccount": 12,
+          "eth_sendTransaction": 12,
+          "eth_getTransactionReceipt": 12,
+          "anvil_stopImpersonatingAccount": 12,
+          "eth_call": 1430,
+          "eth_getBlockByNumber": 117,
+          "eth_getBalance": 117
+        }
+      },
+      "Rundler": {
+        "requestBodies": 479,
+        "responseBodies": 479,
+        "methods": {
+          "eth_supportedEntryPoints": 6,
+          "eth_sendUserOperation": 31,
+          "eth_getUserOperationReceipt": 442
+        }
+      },
+      "canonical Rundler": {
+        "requestBodies": 2,
+        "responseBodies": 2,
+        "methods": {
+          "eth_supportedEntryPoints": 1,
+          "eth_sendUserOperation": 1
+        }
+      }
+    },
+    "outputStreams": 52,
+    "profileCount": 3,
+    "ecdsaCanaries": 6,
+    "expandedMldsaCanaries": 6,
+    "mldsaFragmentBytes": 16,
+    "keyMatches": 0,
+    "controls": [
+      {
+        "control": "bad-signature",
+        "code": "-32507",
+        "unchanged": true
+      },
+      {
+        "control": "old-epoch",
+        "code": "AA23",
+        "unchanged": true
+      },
+      {
+        "control": "pq-downgrade",
+        "code": "AA23",
+        "unchanged": true
+      },
+      {
+        "control": "verification-500k",
+        "code": "AA23",
+        "unchanged": true,
+        "enforcement": "userop-gas-limit"
+      }
+    ],
+    "canonicalControl": {
+      "control": "verification-500k",
+      "rejected": true,
+      "unchanged": true,
+      "code": "-32000",
+      "reason": "precheck failed: verificationGasLimit is 4000000 but must be at most 500000",
+      "rpcCode": -32000,
+      "rpcMethod": "eth_sendUserOperation",
+      "verificationCap": 500000,
+      "enforcement": "canonical-bundler"
+    },
+    "receipts": {
+      "legacy": {
+        "userOpHash": "0x421dbc6f6eb5a2f1d1593bbae0c399dce4c812da0ed19f76fe1ed7a305f0dbc1",
+        "txHash": "0xa6201832366d1dc2e57ab624efa3fb4b2b402b809104df636be208cca42186e2",
+        "blockNumber": "144",
+        "success": true,
+        "actualGasUsed": "201450",
+        "mode": "LEGACY",
+        "nonceBefore": "0",
+        "nonceAfter": "1"
+      },
+      "hybrid": {
+        "userOpHash": "0xcd515122c01d5464649ac61063d687fdc50dcc6eaf0c36187cc63e3846d29485",
+        "txHash": "0x968ab8dac80bf8b715c37c871b8a4b06cd4e3b43a3bad9772c439cf213a29578",
+        "blockNumber": "157",
+        "success": true,
+        "actualGasUsed": "3056194",
+        "mode": "HYBRID",
+        "nonceBefore": "13",
+        "nonceAfter": "14"
+      },
+      "pq": {
+        "userOpHash": "0xa77a80df501c562199d04571ceb2387631b202e20d8219162c57db8aa47e19ae",
+        "txHash": "0xa099eae89de632cb797b09fe9f2e441401e9f084d0dcdbab02a3a4e1df2037f0",
+        "blockNumber": "162",
+        "success": true,
+        "actualGasUsed": "3044913",
+        "mode": "POST_QUANTUM",
+        "nonceBefore": "18",
+        "nonceAfter": "19"
+      }
+    },
+    "requestBodies": 2379,
+    "responseBodies": 2379,
+    "profileFields": [
+      "account",
+      "storageMode",
+      "chainId",
+      "entryPoint",
+      "factory",
+      "validator",
+      "mldsaKeyHandle",
+      "mldsaPkHash",
+      "ecdsaAddress"
+    ],
+    "asserts": [
+      "Captured complete Anvil and Bundler HTTP request and response bodies with a loopback forwarding proxy per upstream.",
+      "Scanned captured bodies, stdout, stderr and profile JSON for the raw and hex encodings of disposable ECDSA private keys and 16-byte windows from private components of the expanded ML-DSA canaries.",
+      "Derived canaries only in the isolated audit process by decrypting disposable signer records and verified that the scan catches injected raw and hex canaries.",
+      "Every profile matched the exact nine public fields.",
+      "Malformed amounts, profile traversal, an unsupported private-key flag and a non-loopback signer address were rejected before RPC/Bundler traffic.",
+      "Bad signature, old epoch, PQ downgrade, under-budget PQ verification and canonical admission-cap cases left wallet state unchanged."
+    ],
+    "focusedCanonicalRecheck": {
+      "exitCode": 0,
+      "code": "-32000",
+      "reason": "precheck failed: verificationGasLimit is 4000000 but must be at most 500000"
+    }
+  },
+  "dependencyDecision": {
+    "newNpmDependencies": [],
+    "existingRuntimeDependencies": [
+      "Node 26 built-ins",
+      "@noble/curves 2.0.1",
+      "@noble/hashes 2.0.1"
+    ],
+    "packageLockChanged": false,
+    "dependenciesDocChanged": false
+  },
+  "resolvedDuringVerification": [
+    "Reduced A/T preparation call gas to 6.5M after Rundler rejected the original higher total gas budget.",
+    "Added bounded retries for read-only connection failures, used fresh proxy upstream connections and prepared standby public A/T data under Legacy authorization. Guardian configuration and rotation still ran under Hybrid and PQ authorization respectively.",
+    "Recognized the canonical Rundler verificationGasLimit response and verified both the UserOperation budget control and the canonical admission control."
+  ],
+  "blockers": []
+}
