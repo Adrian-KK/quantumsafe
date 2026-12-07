@@ -12,6 +12,7 @@ node_modules/
 .env.*
 *.pem
 *.key
+/.quantumsafe-local/
 # OS
 .DS_Store
 # Local phase delivery receipt

@@ -7,11 +7,14 @@
     "npm": "^11.13.0"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "lint": "oxlint packages/sdk",
+    "typecheck": "tsc --noEmit && tsc -p apps/cli",
+    "lint": "oxlint packages/sdk apps/cli",
     "test": "node --test \"packages/sdk/*/*.test.ts\"",
     "demo": "node packages/sdk/signer/demo.ts",
-    "test:security": "node --test packages/sdk/signer/security.test.ts packages/sdk/wallet/security.test.ts"
+    "test:security": "node --test packages/sdk/signer/security.test.ts packages/sdk/wallet/security.test.ts",
+    "cli": "node apps/cli/index.ts",
+    "demo:e2e": "node apps/cli/index.ts demo",
+    "test:security:cli": "node --test apps/cli/security.live.test.ts"
   },
   "dependencies": {
     "@noble/curves": "2.0.1",
