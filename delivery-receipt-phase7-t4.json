@@ -473,5 +473,371 @@
     "Added bounded retries for read-only connection failures, used fresh proxy upstream connections and prepared standby public A/T data under Legacy authorization. Guardian configuration and rotation still ran under Hybrid and PQ authorization respectively.",
     "Recognized the canonical Rundler verificationGasLimit response and verified both the UserOperation budget control and the canonical admission control."
   ],
-  "blockers": []
+  "blockers": [],
+  "l1": {
+    "status": "failed (agy login expired, needs re-login and re-run)",
+    "reviewer": "agy (gemini-4-neon-high)",
+    "reviewFile": "review-l1-t4.md (not produced)",
+    "logFile": "agy-l1-t4.log",
+    "failure": "VM agy authentication expired (AGY_EXIT=1, 2026-12-08 01:48 CST): authentication required. Run agy to log in, then retry. Same cause as the Codegeist round. Re-dispatching without re-login will keep failing.",
+    "recheckNeeded": true
+  },
+  "l2": {
+    "status": "complete (PASS-WITH-2, 2026-12-08)",
+    "reviewer": "Claude (Opus, PC launcher, headless-stdout)",
+    "reviewFile": "review-l2-t4.md",
+    "reviewFileSha256": "f1b92435aefc0b5dedf05bfc4c712df5aff33e7908b434d60f63ff632298aaab",
+    "verdict": "PASS-WITH-2 (no blocking findings, 2 should-fix, 5 nits)",
+    "findings": "S1: ECDSA keys from stdin/file/env saved to disk as plain hex when generate:true (local.ts:171-177, actions.ts:61/100/182); assertion (c) only covers profile JSON so it still passes, but zero-private-keys-on-disk is false for ECDSA. S2: no file permission protection for the keystore on Windows (mode bits skipped at local.ts:118). N1: only bodies captured, not headers/URLs. N2: 6 ECDSA canaries are really 4 distinct keys. N3: .gitignore rule only matches at repo root. N4: JS string copies of keys cannot be wiped (acceptable for throwaway dev-chain keys). N5: narrow rejected-input test coverage (one remote signer form).",
+    "verified": "Keys never leave the process (in-memory ECDSA signing, ML-DSA handles only, no /backup call); keys never printed (4 output calls, reportError generic messages, safeReason hides 64+ hex runs); profiles hold only 9 public fields; packet-capture test sound (per-upstream proxy, all bodies recorded, counts match, positive control proves scanner catches planted keys); bad input rejected first (loopback-only regex); no changes to contracts/crypto/signer; receipt numbers match code (2379=1898+479+2, 52 streams, method counts, nonces). Correction: test generates random secp256k1 keys, does not use Anvil default test keys (stricter).",
+    "museVerification": "Muse independently spot-checked S1 in the clone: withEcdsa (local.ts:146-184) saves the key as plain hex whenever options.generate is true, regardless of key source; actions.ts:61 (create) passes {...source, generate: true}, so a stdin/file/env key is saved to .quantumsafe-local/keystore. S1 confirmed. L1 review still pending (agy login expired).",
+    "l1RecheckNeeded": true
+  },
+  "fix1": {
+    "status": "complete",
+    "baseCommit": "329a19351b453245165f96b9468b6ed370813268",
+    "fixCommit": "a7431d2a5cf0f3a9d8a795248190b5c442a28d62",
+    "receiptCommit": {
+      "kind": "receipt-only follow-up",
+      "range": "a7431d2a5cf0f3a9d8a795248190b5c442a28d62..refs/heads/feat/phase7-integration",
+      "file": "delivery-receipt-phase7-t4.json",
+      "resolution": "The first commit in this range that updates this file is the receipt commit. The follow-up cannot embed its own Git object ID."
+    },
+    "reviewEvidence": "The standalone review-l2-t4.md was absent from the checkout. Both findings were available in the preserved l2 section and independently confirmed on the base code by failing regressions.",
+    "s1": {
+      "option": "a",
+      "behavior": "Only CLI-generated ECDSA keys are saved. The generated flag is set only when the random key branch is selected. stdin, file, environment and existing keystore reads use their keys without saving a copy.",
+      "regression": [
+        "external ECDSA via stdin is used without persisting a copy",
+        "external ECDSA via file is used without persisting a copy",
+        "external ECDSA via env is used without persisting a copy",
+        "external ECDSA via replacement file is used without persisting a copy",
+        "external ECDSA via replacement env is used without persisting a copy"
+      ],
+      "failBefore": {
+        "command": "node --test apps/cli/local.test.ts",
+        "checkout": "329a19351b453245165f96b9468b6ed370813268",
+        "exitCode": 1,
+        "failed": 5,
+        "assertion": "external key must not create CLI storage"
+      },
+      "passAfter": {
+        "command": "node --test apps/cli/local.test.ts",
+        "checkout": "a7431d2a5cf0f3a9d8a795248190b5c442a28d62",
+        "exitCode": 0,
+        "passed": 5
+      },
+      "generatedKeyControl": "A CLI-generated key persisted and was reopened by address on both versions.",
+      "live": "The harness retained the two external keys in memory, supplied the original owner on stdin for each signature and supplied the guardian through a disposable input file. It required the keystore to contain exactly the generated rotation and demo keys, confirmed both derived addresses, and scanned all four ECDSA canaries."
+    },
+    "s2": {
+      "option": "a",
+      "behavior": "Windows icacls restricts the root, keystore directory and address-named key files to the current owner SID. The CLI verifies each DACL, removes inherited and unrelated explicit grants, and fails closed if protection cannot be enforced. Newly generated key contents are written after restriction.",
+      "regression": "Windows restricts the keystore, including legacy keys, to its owner",
+      "failBefore": {
+        "exitCode": 1,
+        "failed": 1,
+        "assertion": "unexpected ACL after seeding explicit Everyone read permissions"
+      },
+      "passAfter": {
+        "exitCode": 0,
+        "passed": 1,
+        "evidence": "Windows NTFS owner and DACL verified on root, keystore, a seeded legacy key and the generated key. All had one current-user FullControl ACE, the root had inheritance disabled and the legacy contents were preserved."
+      }
+    },
+    "verification": {
+      "shell": "Windows cmd.exe",
+      "toolchain": {
+        "node": "v26.14.0",
+        "npm": "11.21.3"
+      },
+      "cleanInstall": "npm ci used the existing workspace-local offline cache with registry audit and update notifications disabled.",
+      "zeroWarnings": true,
+      "regressionBaseline": {
+        "tests": 7,
+        "suites": 0,
+        "pass": 1,
+        "fail": 6,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "regressionAfter": {
+        "tests": 7,
+        "suites": 0,
+        "pass": 7,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "commands": [
+        {
+          "command": "npm ci",
+          "exitCode": 0,
+          "warningCount": 0,
+          "summary": [
+            "added 7 packages in 31s"
+          ]
+        },
+        {
+          "command": "npm run typecheck",
+          "exitCode": 0,
+          "warningCount": 0,
+          "summary": [
+            "> typecheck",
+            "> tsc --noEmit && tsc -p apps/cli"
+          ]
+        },
+        {
+          "command": "npm run lint",
+          "exitCode": 0,
+          "warningCount": 0,
+          "summary": [
+            "> lint",
+            "> oxlint packages/sdk apps/cli",
+            "Found 0 warnings and 0 errors.",
+            "Finished in 15ms on 34 files with 89 rules using 20 threads."
+          ]
+        },
+        {
+          "command": "npm test",
+          "exitCode": 0,
+          "warningCount": 0,
+          "summary": [
+            "> test",
+            "> node --test \"packages/sdk/*/*.test.ts\"",
+            "ℹ tests 83",
+            "ℹ suites 0",
+            "ℹ pass 83",
+            "ℹ fail 0",
+            "ℹ cancelled 0",
+            "ℹ skipped 0",
+            "ℹ todo 0",
+            "ℹ duration_ms 8941.4525"
+          ],
+          "testCounts": {
+            "tests": 83,
+            "suites": 0,
+            "pass": 83,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "command": "npm run test:security",
+          "exitCode": 0,
+          "warningCount": 0,
+          "summary": [
+            "> test:security",
+            "> node --test packages/sdk/signer/security.test.ts packages/sdk/wallet/security.test.ts",
+            "ℹ tests 5",
+            "ℹ suites 0",
+            "ℹ pass 5",
+            "ℹ fail 0",
+            "ℹ cancelled 0",
+            "ℹ skipped 0",
+            "ℹ todo 0",
+            "ℹ duration_ms 7856.9661"
+          ],
+          "testCounts": {
+            "tests": 5,
+            "suites": 0,
+            "pass": 5,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "command": "npm run test:security:cli",
+          "exitCode": 0,
+          "warningCount": 0,
+          "summary": [
+            "> test:security:cli",
+            "> node --test apps/cli/local.test.ts apps/cli/security.live.test.ts",
+            "✔ external ECDSA via stdin is used without persisting a copy (272.6712ms)",
+            "✔ external ECDSA via file is used without persisting a copy (226.1045ms)",
+            "✔ external ECDSA via env is used without persisting a copy (233.8389ms)",
+            "✔ external ECDSA via replacement file is used without persisting a copy (224.2535ms)",
+            "✔ external ECDSA via replacement env is used without persisting a copy (231.0141ms)",
+            "✔ CLI-generated ECDSA is persisted and can be loaded by address (3143.592ms)",
+            "✔ Windows restricts the keystore, including legacy keys, to its owner (4450.6133ms)",
+            "✔ live CLI captures complete Anvil and Rundler request/response bodies with zero private-key leaks (706291.6063ms)",
+            "ℹ tests 8",
+            "ℹ suites 0",
+            "ℹ pass 8",
+            "ℹ fail 0",
+            "ℹ cancelled 0",
+            "ℹ skipped 0",
+            "ℹ todo 0",
+            "ℹ duration_ms 706563.3577"
+          ],
+          "testCounts": {
+            "tests": 8,
+            "suites": 0,
+            "pass": 8,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      ]
+    },
+    "packetCapture": {
+      "result": "pass",
+      "stack": {
+        "anvil": "1.5.1 b0a9dd9c, Prague, chain 31337, gas limit 60000000, port 8545",
+        "rundler": "0.11.0 ea3deb99, env.adr009.example, port 3000, SHA-256 c9cfd5f3aa7b8adaa0ff3392c6702d5e1c4f492c6c3efb6bb33c52f9d28af255",
+        "canonical": "Same binary and Anvil chain, env.canonical-500k.example, port 3001, MAX_VERIFICATION_GAS=500000",
+        "launcher": "bundler/rundler/start_local.py in WSL with a disposable test wallet"
+      },
+      "verified": [
+        "--help",
+        "account --help",
+        "account create --help",
+        "account import --help",
+        "status --help",
+        "send --help",
+        "register --help",
+        "migrate --help",
+        "rotate --help",
+        "guardian --help",
+        "demo --help",
+        "non-loopback signer rejected before network",
+        "raw-key flag rejected before network",
+        "malformed amount rejected before network",
+        "path traversal rejected before network",
+        "account create A counterfactual",
+        "account create A deploy",
+        "send LEGACY",
+        "register A plus A/T preparation",
+        "account import A with verified handle",
+        "status human output",
+        "rotate ECDSA",
+        "guardian ECDSA",
+        "migrate to HYBRID",
+        "demo B full journey",
+        "account import rejects wrong handle"
+      ],
+      "captures": {
+        "Anvil": {
+          "requestBodies": 1898,
+          "responseBodies": 1898,
+          "methods": {
+            "eth_chainId": 128,
+            "web3_clientVersion": 11,
+            "eth_getCode": 35,
+            "anvil_setBalance": 12,
+            "anvil_impersonateAccount": 12,
+            "eth_sendTransaction": 12,
+            "eth_getTransactionReceipt": 12,
+            "anvil_stopImpersonatingAccount": 12,
+            "eth_call": 1430,
+            "eth_getBlockByNumber": 117,
+            "eth_getBalance": 117
+          }
+        },
+        "Rundler": {
+          "requestBodies": 486,
+          "responseBodies": 486,
+          "methods": {
+            "eth_supportedEntryPoints": 6,
+            "eth_sendUserOperation": 31,
+            "eth_getUserOperationReceipt": 449
+          }
+        },
+        "canonical Rundler": {
+          "requestBodies": 2,
+          "responseBodies": 2,
+          "methods": {
+            "eth_supportedEntryPoints": 1,
+            "eth_sendUserOperation": 1
+          }
+        }
+      },
+      "outputStreams": 52,
+      "profileCount": 3,
+      "ecdsaCanaries": 4,
+      "externalEcdsaCanaries": 2,
+      "generatedEcdsaCanaries": 2,
+      "expandedMldsaCanaries": 6,
+      "mldsaFragmentBytes": 16,
+      "keyMatches": 0,
+      "controls": [
+        {
+          "control": "bad-signature",
+          "code": "-32507",
+          "unchanged": true
+        },
+        {
+          "control": "old-epoch",
+          "code": "AA23",
+          "unchanged": true
+        },
+        {
+          "control": "pq-downgrade",
+          "code": "AA23",
+          "unchanged": true
+        },
+        {
+          "control": "verification-500k",
+          "code": "AA23",
+          "unchanged": true,
+          "enforcement": "userop-gas-limit"
+        }
+      ],
+      "canonicalControl": {
+        "control": "verification-500k",
+        "rejected": true,
+        "unchanged": true,
+        "code": "-32000",
+        "reason": "precheck failed: verificationGasLimit is 4000000 but must be at most 500000",
+        "rpcCode": -32000,
+        "rpcMethod": "eth_sendUserOperation",
+        "verificationCap": 500000,
+        "enforcement": "canonical-bundler"
+      },
+      "receipts": {
+        "legacy": {
+          "userOpHash": "0x0ae2776ed24b611107510e1715c2b71a282e2255ad10904e0a9da75234e65d4e",
+          "txHash": "0x8c2c0d8cd62d1ce9e6adc2c8061ae4e4c05186fa7f539ac482c2464de48afa0d",
+          "blockNumber": "20",
+          "success": true,
+          "actualGasUsed": "201482",
+          "mode": "LEGACY",
+          "nonceBefore": "0",
+          "nonceAfter": "1"
+        },
+        "hybrid": {
+          "userOpHash": "0x7a985218e6cb1c5853c29cbe1ca572f7e3d9c29fe7a38bbd9548f0d2006a9405",
+          "txHash": "0xe55adb779bb0e3899469baac1b77ec34688c6879e3fbb9ceb8c284d19d10d304",
+          "blockNumber": "33",
+          "success": true,
+          "actualGasUsed": "3055765",
+          "mode": "HYBRID",
+          "nonceBefore": "13",
+          "nonceAfter": "14"
+        },
+        "pq": {
+          "userOpHash": "0x0c17e3215dedc81286238822e61d05fdf42e00abbc857a82b6ff66dbed38d93f",
+          "txHash": "0xc1c9918457192992374b5ac9e65612b49305526344cec823e996638145b03d69",
+          "blockNumber": "38",
+          "success": true,
+          "actualGasUsed": "3049159",
+          "mode": "POST_QUANTUM",
+          "nonceBefore": "18",
+          "nonceAfter": "19"
+        }
+      },
+      "requestBodies": 2386,
+      "responseBodies": 2386
+    },
+    "l1Recheck": "pending",
+    "l2Recheck": "pending"
+  }
 }
