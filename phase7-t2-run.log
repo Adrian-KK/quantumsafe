@@ -1,0 +1,115 @@
+[PASS] verify_compiled_tracer_js: path=/root/rundler/crates/sim/tracer/dist/validationTracerV0_7.js bytes=4742 sha256=e8dcd6be05397f64c34d805a003beba51dbb388b20b83a0f3385fba88516022e
+[PASS] verify_locked_rundler_binary: sha256=c9cfd5f3aa7b8adaa0ff3392c6702d5e1c4f492c6c3efb6bb33c52f9d28af255
+[WARN] locate_entrypoint_simulations: path=not-found (will use handleOps BeforeExecution cutoff)
+[PASS] health_check_env.default.example: GET http://127.0.0.1:3000/health ¡ú "ok" | eth_supportedEntryPoints ¡ú {"jsonrpc":"2.0","id":1,"result":["0x0000000071727De22E5E9d8BAf0edAc6f37da032"]}
+[PASS] locked_bytecode_MLDSAValidator: bytes=14244 (expected 14244), sha256=4d17c5cbea7961b2...
+[PASS] locked_bytecode_AccountFactory: bytes=15594 (expected 15594), sha256=80fd7a6a1adae00d...
+[PASS] locked_bytecode_QuantumSafeAccount: bytes=13968 (expected 13968), sha256=716ff08e1a39acd9...
+[PASS] deploy_core_contracts: MLDSAKeyFactory=0x5FbDB2315678afecb367f032d93F642f64180aa3, MLDSAValidator=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512, AccountFactoryA(StorageMode.A=0)=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0, AccountFactoryB(StorageMode.B=1)=0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9
+[PASS] predeploy_AT_data_contracts: Prepared A/T for 7 ML-DSA keys
+[PASS] deploy_deterministic_accounts: Mode A=0xDb829E588B973399Effc8B44473593D5D97B9E2D (factoryA=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0, StorageMode.A=0), Mode B=0x24C81e76b34CDEef52557912cCD62D7Da2d61389 (factoryB=0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9, StorageMode.B=1)
+[PASS] ModeA.legacyExecute: mode=1 op=0 nonce=0 txStatus=1 uoSuccess=True actualGas=223982 outerGasLimit=851938 proposalGas=reconciled_at_profile_end traceSec=0.31s/312ms submitSec=0.31s/313ms assertions=11/11
+[PASS] ModeA.register: mode=1 op=1 nonce=1 txStatus=1 uoSuccess=True actualGas=4042684 outerGasLimit=5449393 proposalGas=reconciled_at_profile_end traceSec=8.88s/8875ms submitSec=0.36s/360ms assertions=11/11
+[PASS] ModeA.legacyGuardian: mode=1 op=4 nonce=2 txStatus=1 uoSuccess=True actualGas=268462 outerGasLimit=854571 proposalGas=reconciled_at_profile_end traceSec=0.39s/391ms submitSec=0.36s/359ms assertions=11/11
+[PASS] ModeA.legacyToHybrid: mode=1 op=2 nonce=3 txStatus=1 uoSuccess=True actualGas=3112220 outerGasLimit=5427432 proposalGas=reconciled_at_profile_end traceSec=8.89s/8890ms submitSec=0.34s/344ms assertions=11/11
+[PASS] ModeA.hybridExecute: mode=2 op=0 nonce=4 txStatus=1 uoSuccess=True actualGas=2876482 outerGasLimit=4043329 proposalGas=reconciled_at_profile_end traceSec=43.11s/43109ms submitSec=52.17s/52172ms assertions=11/11
+[PASS] ModeA.hybridECDSARotate: mode=2 op=3 nonce=5 txStatus=1 uoSuccess=True actualGas=2904328 outerGasLimit=4046693 proposalGas=reconciled_at_profile_end traceSec=47.41s/47407ms submitSec=46.66s/46656ms assertions=11/11
+[PASS] ModeA.hybridNewOwner: mode=2 op=0 nonce=6 txStatus=1 uoSuccess=True actualGas=2881851 outerGasLimit=4043531 proposalGas=reconciled_at_profile_end traceSec=45.23s/45234ms submitSec=45.19s/45188ms assertions=11/11
+[PASS] ModeA.hybridGuardian0: mode=2 op=4 nonce=7 txStatus=1 uoSuccess=True actualGas=5903361 outerGasLimit=8640734 proposalGas=reconciled_at_profile_end traceSec=54.81s/54812ms submitSec=46.23s/46235ms assertions=11/11
+[PASS] ModeA.hybridGuardian1: mode=2 op=4 nonce=8 txStatus=1 uoSuccess=True actualGas=5901816 outerGasLimit=8640772 proposalGas=reconciled_at_profile_end traceSec=54.72s/54719ms submitSec=46.31s/46313ms assertions=11/11
+[PASS] ModeA.hybridGuardian2: mode=2 op=4 nonce=9 txStatus=1 uoSuccess=True actualGas=5869685 outerGasLimit=8640558 proposalGas=reconciled_at_profile_end traceSec=54.97s/54968ms submitSec=46.94s/46937ms assertions=11/11
+[PASS] ModeA.hybridMLDSARotate: mode=2 op=3 nonce=10 txStatus=1 uoSuccess=True actualGas=6027874 outerGasLimit=8641528 proposalGas=reconciled_at_profile_end traceSec=55.27s/55266ms submitSec=45.95s/45953ms assertions=11/11
+[PASS] ModeA.hybridNewKey: mode=2 op=0 nonce=11 txStatus=1 uoSuccess=True actualGas=2879815 outerGasLimit=4043505 proposalGas=reconciled_at_profile_end traceSec=45.94s/45938ms submitSec=43.08s/43078ms assertions=11/11
+[PASS] ModeA.hybridToPQ: mode=2 op=2 nonce=12 txStatus=1 uoSuccess=True actualGas=2897328 outerGasLimit=4044791 proposalGas=reconciled_at_profile_end traceSec=41.95s/41953ms submitSec=41.56s/41563ms assertions=11/11
+[PASS] ModeA.pqExecute: mode=3 op=0 nonce=13 txStatus=1 uoSuccess=True actualGas=2873762 outerGasLimit=4042308 proposalGas=reconciled_at_profile_end traceSec=41.48s/41484ms submitSec=41.59s/41594ms assertions=11/11
+[PASS] ModeA.pqMLDSARotate: mode=3 op=3 nonce=14 txStatus=1 uoSuccess=True actualGas=6014065 outerGasLimit=8639751 proposalGas=reconciled_at_profile_end traceSec=49.86s/49860ms submitSec=41.58s/41578ms assertions=11/11
+[PASS] ModeA.pqNewKey: mode=3 op=0 nonce=15 txStatus=1 uoSuccess=True actualGas=2871718 outerGasLimit=4042119 proposalGas=reconciled_at_profile_end traceSec=41.58s/41578ms submitSec=41.84s/41844ms assertions=11/11
+[PASS] ModeA.pqGuardian: mode=3 op=4 nonce=16 txStatus=1 uoSuccess=True actualGas=5828995 outerGasLimit=8639285 proposalGas=reconciled_at_profile_end traceSec=50.41s/50406ms submitSec=41.81s/41813ms assertions=11/11
+[PASS] ModeB.legacyExecute: mode=1 op=0 nonce=0 txStatus=1 uoSuccess=True actualGas=201450 outerGasLimit=851938 proposalGas=reconciled_at_profile_end traceSec=0.31s/313ms submitSec=0.31s/312ms assertions=11/11
+[PASS] ModeB.register: mode=1 op=1 nonce=1 txStatus=1 uoSuccess=True actualGas=3225223 outerGasLimit=5449570 proposalGas=reconciled_at_profile_end traceSec=8.73s/8734ms submitSec=0.36s/359ms assertions=11/11
+[PASS] ModeB.legacyGuardian: mode=1 op=4 nonce=2 txStatus=1 uoSuccess=True actualGas=268494 outerGasLimit=854584 proposalGas=reconciled_at_profile_end traceSec=0.39s/391ms submitSec=0.36s/360ms assertions=11/11
+[PASS] ModeB.legacyToHybrid: mode=1 op=2 nonce=3 txStatus=1 uoSuccess=True actualGas=3110050 outerGasLimit=5427268 proposalGas=reconciled_at_profile_end traceSec=8.52s/8516ms submitSec=0.36s/360ms assertions=11/11
+[PASS] ModeB.hybridExecute: mode=2 op=0 nonce=4 txStatus=1 uoSuccess=True actualGas=2879052 outerGasLimit=4043417 proposalGas=reconciled_at_profile_end traceSec=41.62s/41625ms submitSec=41.41s/41406ms assertions=11/11
+[PASS] ModeB.hybridECDSARotate: mode=2 op=3 nonce=5 txStatus=1 uoSuccess=True actualGas=2904332 outerGasLimit=4046819 proposalGas=reconciled_at_profile_end traceSec=42.78s/42782ms submitSec=43.20s/43204ms assertions=11/11
+[PASS] ModeB.hybridNewOwner: mode=2 op=0 nonce=6 txStatus=1 uoSuccess=True actualGas=2878726 outerGasLimit=4043480 proposalGas=reconciled_at_profile_end traceSec=43.56s/43562ms submitSec=42.12s/42125ms assertions=11/11
+[PASS] ModeB.hybridGuardian0: mode=2 op=4 nonce=7 txStatus=1 uoSuccess=True actualGas=5899509 outerGasLimit=8640570 proposalGas=reconciled_at_profile_end traceSec=49.97s/49968ms submitSec=41.61s/41610ms assertions=11/11
+[PASS] ModeB.hybridGuardian1: mode=2 op=4 nonce=8 txStatus=1 uoSuccess=True actualGas=5900255 outerGasLimit=8640595 proposalGas=reconciled_at_profile_end traceSec=49.92s/49922ms submitSec=42.38s/42375ms assertions=11/11
+[PASS] ModeB.hybridGuardian2: mode=2 op=4 nonce=9 txStatus=1 uoSuccess=True actualGas=5869833 outerGasLimit=8640658 proposalGas=reconciled_at_profile_end traceSec=50.12s/50125ms submitSec=41.56s/41562ms assertions=11/11
+[PASS] ModeB.hybridMLDSARotate: mode=2 op=3 nonce=10 txStatus=1 uoSuccess=True actualGas=5835254 outerGasLimit=8641087 proposalGas=reconciled_at_profile_end traceSec=50.31s/50313ms submitSec=41.36s/41359ms assertions=11/11
+[PASS] ModeB.hybridNewKey: mode=2 op=0 nonce=11 txStatus=1 uoSuccess=True actualGas=2881639 outerGasLimit=4043694 proposalGas=reconciled_at_profile_end traceSec=41.72s/41719ms submitSec=41.84s/41844ms assertions=11/11
+[PASS] ModeB.hybridToPQ: mode=2 op=2 nonce=12 txStatus=1 uoSuccess=True actualGas=2899127 outerGasLimit=4044828 proposalGas=reconciled_at_profile_end traceSec=41.99s/41985ms submitSec=43.39s/43391ms assertions=11/11
+[PASS] ModeB.pqExecute: mode=3 op=0 nonce=13 txStatus=1 uoSuccess=True actualGas=2871870 outerGasLimit=4042157 proposalGas=reconciled_at_profile_end traceSec=44.84s/44843ms submitSec=43.33s/43328ms assertions=11/11
+[PASS] ModeB.pqMLDSARotate: mode=3 op=3 nonce=14 txStatus=1 uoSuccess=True actualGas=5828691 outerGasLimit=8640066 proposalGas=reconciled_at_profile_end traceSec=52.23s/52234ms submitSec=43.33s/43328ms assertions=11/11
+[PASS] ModeB.pqNewKey: mode=3 op=0 nonce=15 txStatus=1 uoSuccess=True actualGas=2873962 outerGasLimit=4042245 proposalGas=reconciled_at_profile_end traceSec=42.06s/42063ms submitSec=42.34s/42344ms assertions=11/11
+[PASS] ModeB.pqGuardian: mode=3 op=4 nonce=16 txStatus=1 uoSuccess=True actualGas=5827628 outerGasLimit=8639172 proposalGas=reconciled_at_profile_end traceSec=51.03s/51031ms submitSec=42.42s/42422ms assertions=11/11
+[PASS] [OP-041] op041_control_a_pq_key_not_ready: rpcError={"code": -32500, "message": "validation reverted: [reason]: AA23 reverted", "data": {"reason": "AA23 reverted", "innerReason": null, "revertData": "0xbc31e535"}} emptyCodeProbed=[] zeroSideEffects=True
+[PASS] [OP-041] op041_control_b_isolated_extcodesize_rejected_by_real_tracer: emptyTarget=0x9aD441386Afdb63Bef5D97C8bFfd1a29ad40C954 traceCapturedZeroLen=True rpcError={"code": -32502, "message": "account tried to access code at 0x9aD441386Afdb63Bef5D97C8bFfd1a29ad40C954 during validation, but that address is not a contract"} zeroSideEffects=True
+[PASS] [ERC-4337/AA24] security_negative_AA24_wrong_signature: rpcError={"code": -32507, "message": "Invalid account signature"} zeroSideEffects=True
+[PASS] [ERC-4337/AA22] security_negative_AA22_expired_validUntil: rpcError={"code": -32500, "message": "validation simulation failed: User Operation expired or has an invalid time range. validUntil: 1970-01-01 00:00:01 UTC, validAfter: 1970-01-01 00:00:00 UTC"} zeroSideEffects=True
+[PASS] [ERC-4337/AA23] security_negative_AA23_old_policyEpoch: rpcError={"code": -32500, "message": "validation reverted: [reason]: AA23 reverted", "data": {"reason": "AA23 reverted", "innerReason": null, "revertData": "0x8bc3962b"}} zeroSideEffects=True
+[PASS] [ERC-4337/AA23] security_negative_AA23_pq_downgrade: account=0xDb829E588B973399Effc8B44473593D5D97B9E2D pqEpoch=12 rpcError={"code": -32500, "message": "validation reverted: [reason]: AA23 reverted", "data": {"reason": "AA23 reverted", "innerReason": null, "revertData": "0x8bc3962b"}} zeroSideEffects=True
+[PASS] shutdown_clean_env.default.example: leftoverListeningPorts=[]
+[PASS] rundler_startup_log_unsafe_false_env.default.example: logBytes=6301971 unsafeFalse=True unsafeModeMatches=['false'] enableUnsafeFallbackMatches=['false'] unsafeCliFlag=False
+[PASS] rundler_startup_log_chain_spec_env.default.example: id31337=True blockGas60M=True txGas16777216=True maxVerifGas(5000000)=True eip7623=True
+[PASS] rundler_proposal_gas_env.default.example: proposalLines=34 matchedOps=34/34 maxProposalGas=8209027 target=8388608 within0.5Target=34/34 marginGas=179581 (2.14%)
+[PASS] health_check_env.adr009.example: GET http://127.0.0.1:3000/health ¡ú "ok" | eth_supportedEntryPoints ¡ú {"jsonrpc":"2.0","id":1,"result":["0x0000000071727De22E5E9d8BAf0edAc6f37da032"]}
+[PASS] locked_bytecode_MLDSAValidator: bytes=14244 (expected 14244), sha256=4d17c5cbea7961b2...
+[PASS] locked_bytecode_AccountFactory: bytes=15594 (expected 15594), sha256=80fd7a6a1adae00d...
+[PASS] locked_bytecode_QuantumSafeAccount: bytes=13968 (expected 13968), sha256=716ff08e1a39acd9...
+[PASS] deploy_core_contracts: MLDSAKeyFactory=0x5FbDB2315678afecb367f032d93F642f64180aa3, MLDSAValidator=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512, AccountFactoryA(StorageMode.A=0)=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0, AccountFactoryB(StorageMode.B=1)=0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9
+[PASS] predeploy_AT_data_contracts: Prepared A/T for 7 ML-DSA keys
+[PASS] deploy_deterministic_accounts: Mode A=0xDb829E588B973399Effc8B44473593D5D97B9E2D (factoryA=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0, StorageMode.A=0), Mode B=0x24C81e76b34CDEef52557912cCD62D7Da2d61389 (factoryB=0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9, StorageMode.B=1)
+[PASS] ModeA.legacyExecute: mode=1 op=0 nonce=0 txStatus=1 uoSuccess=True actualGas=223982 outerGasLimit=851938 proposalGas=reconciled_at_profile_end traceSec=0.31s/313ms submitSec=0.33s/328ms assertions=11/11
+[PASS] ModeA.register: mode=1 op=1 nonce=1 txStatus=1 uoSuccess=True actualGas=4042684 outerGasLimit=5449393 proposalGas=reconciled_at_profile_end traceSec=9.25s/9250ms submitSec=0.39s/391ms assertions=11/11
+[PASS] ModeA.legacyGuardian: mode=1 op=4 nonce=2 txStatus=1 uoSuccess=True actualGas=268462 outerGasLimit=854571 proposalGas=reconciled_at_profile_end traceSec=0.39s/391ms submitSec=0.34s/344ms assertions=11/11
+[PASS] ModeA.legacyToHybrid: mode=1 op=2 nonce=3 txStatus=1 uoSuccess=True actualGas=3112220 outerGasLimit=5427432 proposalGas=reconciled_at_profile_end traceSec=8.62s/8625ms submitSec=0.34s/344ms assertions=11/11
+[PASS] ModeA.hybridExecute: mode=2 op=0 nonce=4 txStatus=1 uoSuccess=True actualGas=2876482 outerGasLimit=4043329 proposalGas=reconciled_at_profile_end traceSec=42.06s/42062ms submitSec=41.67s/41672ms assertions=11/11
+[PASS] ModeA.hybridECDSARotate: mode=2 op=3 nonce=5 txStatus=1 uoSuccess=True actualGas=2904328 outerGasLimit=4046693 proposalGas=reconciled_at_profile_end traceSec=43.44s/43437ms submitSec=42.53s/42531ms assertions=11/11
+[PASS] ModeA.hybridNewOwner: mode=2 op=0 nonce=6 txStatus=1 uoSuccess=True actualGas=2881851 outerGasLimit=4043531 proposalGas=reconciled_at_profile_end traceSec=44.06s/44062ms submitSec=42.84s/42843ms assertions=11/11
+[PASS] ModeA.hybridGuardian0: mode=2 op=4 nonce=7 txStatus=1 uoSuccess=True actualGas=5903361 outerGasLimit=8640734 proposalGas=reconciled_at_profile_end traceSec=51.00s/51000ms submitSec=42.98s/42984ms assertions=11/11
+[PASS] ModeA.hybridGuardian1: mode=2 op=4 nonce=8 txStatus=1 uoSuccess=True actualGas=5901816 outerGasLimit=8640772 proposalGas=reconciled_at_profile_end traceSec=52.11s/52110ms submitSec=42.94s/42938ms assertions=11/11
+[PASS] ModeA.hybridGuardian2: mode=2 op=4 nonce=9 txStatus=1 uoSuccess=True actualGas=5869685 outerGasLimit=8640558 proposalGas=reconciled_at_profile_end traceSec=51.98s/51984ms submitSec=44.14s/44141ms assertions=11/11
+[PASS] ModeA.hybridMLDSARotate: mode=2 op=3 nonce=10 txStatus=1 uoSuccess=True actualGas=6027874 outerGasLimit=8641528 proposalGas=reconciled_at_profile_end traceSec=51.34s/51343ms submitSec=42.33s/42329ms assertions=11/11
+[PASS] ModeA.hybridNewKey: mode=2 op=0 nonce=11 txStatus=1 uoSuccess=True actualGas=2879815 outerGasLimit=4043505 proposalGas=reconciled_at_profile_end traceSec=42.09s/42094ms submitSec=42.19s/42188ms assertions=11/11
+[PASS] ModeA.hybridToPQ: mode=2 op=2 nonce=12 txStatus=1 uoSuccess=True actualGas=2897328 outerGasLimit=4044791 proposalGas=reconciled_at_profile_end traceSec=41.77s/41766ms submitSec=42.62s/42625ms assertions=11/11
+[PASS] ModeA.pqExecute: mode=3 op=0 nonce=13 txStatus=1 uoSuccess=True actualGas=2873762 outerGasLimit=4042308 proposalGas=reconciled_at_profile_end traceSec=43.69s/43688ms submitSec=42.72s/42719ms assertions=11/11
+[PASS] ModeA.pqMLDSARotate: mode=3 op=3 nonce=14 txStatus=1 uoSuccess=True actualGas=6014065 outerGasLimit=8639751 proposalGas=reconciled_at_profile_end traceSec=51.22s/51219ms submitSec=41.69s/41687ms assertions=11/11
+[PASS] ModeA.pqNewKey: mode=3 op=0 nonce=15 txStatus=1 uoSuccess=True actualGas=2871718 outerGasLimit=4042119 proposalGas=reconciled_at_profile_end traceSec=41.47s/41469ms submitSec=42.69s/42687ms assertions=11/11
+[PASS] ModeA.pqGuardian: mode=3 op=4 nonce=16 txStatus=1 uoSuccess=True actualGas=5828995 outerGasLimit=8639285 proposalGas=reconciled_at_profile_end traceSec=51.67s/51672ms submitSec=42.45s/42454ms assertions=11/11
+[PASS] ModeB.legacyExecute: mode=1 op=0 nonce=0 txStatus=1 uoSuccess=True actualGas=201450 outerGasLimit=851938 proposalGas=reconciled_at_profile_end traceSec=0.31s/312ms submitSec=0.30s/297ms assertions=11/11
+[PASS] ModeB.register: mode=1 op=1 nonce=1 txStatus=1 uoSuccess=True actualGas=3225223 outerGasLimit=5449570 proposalGas=reconciled_at_profile_end traceSec=8.58s/8578ms submitSec=0.34s/344ms assertions=11/11
+[PASS] ModeB.legacyGuardian: mode=1 op=4 nonce=2 txStatus=1 uoSuccess=True actualGas=268494 outerGasLimit=854584 proposalGas=reconciled_at_profile_end traceSec=0.39s/391ms submitSec=0.34s/344ms assertions=11/11
+[PASS] ModeB.legacyToHybrid: mode=1 op=2 nonce=3 txStatus=1 uoSuccess=True actualGas=3110050 outerGasLimit=5427268 proposalGas=reconciled_at_profile_end traceSec=8.50s/8500ms submitSec=0.36s/359ms assertions=11/11
+[PASS] ModeB.hybridExecute: mode=2 op=0 nonce=4 txStatus=1 uoSuccess=True actualGas=2879052 outerGasLimit=4043417 proposalGas=reconciled_at_profile_end traceSec=42.16s/42156ms submitSec=42.72s/42719ms assertions=11/11
+[PASS] ModeB.hybridECDSARotate: mode=2 op=3 nonce=5 txStatus=1 uoSuccess=True actualGas=2904332 outerGasLimit=4046819 proposalGas=reconciled_at_profile_end traceSec=42.20s/42203ms submitSec=42.28s/42281ms assertions=11/11
+[PASS] ModeB.hybridNewOwner: mode=2 op=0 nonce=6 txStatus=1 uoSuccess=True actualGas=2878726 outerGasLimit=4043480 proposalGas=reconciled_at_profile_end traceSec=42.51s/42515ms submitSec=41.97s/41969ms assertions=11/11
+[PASS] ModeB.hybridGuardian0: mode=2 op=4 nonce=7 txStatus=1 uoSuccess=True actualGas=5899509 outerGasLimit=8640570 proposalGas=reconciled_at_profile_end traceSec=50.95s/50953ms submitSec=42.61s/42609ms assertions=11/11
+[PASS] ModeB.hybridGuardian1: mode=2 op=4 nonce=8 txStatus=1 uoSuccess=True actualGas=5900255 outerGasLimit=8640595 proposalGas=reconciled_at_profile_end traceSec=50.44s/50437ms submitSec=41.94s/41937ms assertions=11/11
+[PASS] ModeB.hybridGuardian2: mode=2 op=4 nonce=9 txStatus=1 uoSuccess=True actualGas=5869833 outerGasLimit=8640658 proposalGas=reconciled_at_profile_end traceSec=50.30s/50297ms submitSec=42.08s/42078ms assertions=11/11
+[PASS] ModeB.hybridMLDSARotate: mode=2 op=3 nonce=10 txStatus=1 uoSuccess=True actualGas=5835254 outerGasLimit=8641087 proposalGas=reconciled_at_profile_end traceSec=50.73s/50735ms submitSec=42.16s/42156ms assertions=11/11
+[PASS] ModeB.hybridNewKey: mode=2 op=0 nonce=11 txStatus=1 uoSuccess=True actualGas=2881639 outerGasLimit=4043694 proposalGas=reconciled_at_profile_end traceSec=41.81s/41813ms submitSec=42.11s/42110ms assertions=11/11
+[PASS] ModeB.hybridToPQ: mode=2 op=2 nonce=12 txStatus=1 uoSuccess=True actualGas=2899127 outerGasLimit=4044828 proposalGas=reconciled_at_profile_end traceSec=41.70s/41703ms submitSec=42.06s/42063ms assertions=11/11
+[PASS] ModeB.pqExecute: mode=3 op=0 nonce=13 txStatus=1 uoSuccess=True actualGas=2871870 outerGasLimit=4042157 proposalGas=reconciled_at_profile_end traceSec=41.94s/41937ms submitSec=42.19s/42188ms assertions=11/11
+[PASS] ModeB.pqMLDSARotate: mode=3 op=3 nonce=14 txStatus=1 uoSuccess=True actualGas=5828691 outerGasLimit=8640066 proposalGas=reconciled_at_profile_end traceSec=50.78s/50782ms submitSec=42.25s/42250ms assertions=11/11
+[PASS] ModeB.pqNewKey: mode=3 op=0 nonce=15 txStatus=1 uoSuccess=True actualGas=2873962 outerGasLimit=4042245 proposalGas=reconciled_at_profile_end traceSec=42.14s/42140ms submitSec=42.25s/42250ms assertions=11/11
+[PASS] ModeB.pqGuardian: mode=3 op=4 nonce=16 txStatus=1 uoSuccess=True actualGas=5827628 outerGasLimit=8639172 proposalGas=reconciled_at_profile_end traceSec=50.47s/50469ms submitSec=42.31s/42313ms assertions=11/11
+[PASS] shutdown_clean_env.adr009.example: leftoverListeningPorts=[]
+[PASS] rundler_startup_log_unsafe_false_env.adr009.example: logBytes=6161632 unsafeFalse=True unsafeModeMatches=['false'] enableUnsafeFallbackMatches=['false'] unsafeCliFlag=False
+[PASS] rundler_startup_log_chain_spec_env.adr009.example: id31337=True blockGas60M=True txGas16777216=True maxVerifGas(8000000)=True eip7623=True
+[PASS] rundler_proposal_gas_env.adr009.example: proposalLines=34 matchedOps=34/34 maxProposalGas=8209027 target=8388608 within0.5Target=34/34 marginGas=179581 (2.14%)
+[PASS] health_check_env.canonical-500k.example: GET http://127.0.0.1:3000/health ¡ú "ok" | eth_supportedEntryPoints ¡ú {"jsonrpc":"2.0","id":1,"result":["0x0000000071727De22E5E9d8BAf0edAc6f37da032"]}
+[PASS] locked_bytecode_MLDSAValidator: bytes=14244 (expected 14244), sha256=4d17c5cbea7961b2...
+[PASS] locked_bytecode_AccountFactory: bytes=15594 (expected 15594), sha256=80fd7a6a1adae00d...
+[PASS] locked_bytecode_QuantumSafeAccount: bytes=13968 (expected 13968), sha256=716ff08e1a39acd9...
+[PASS] deploy_core_contracts: MLDSAKeyFactory=0x5FbDB2315678afecb367f032d93F642f64180aa3, MLDSAValidator=0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512, AccountFactoryA(StorageMode.A=0)=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0, AccountFactoryB(StorageMode.B=1)=0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9
+[PASS] predeploy_AT_data_contracts: Prepared A/T for 7 ML-DSA keys
+[PASS] deploy_deterministic_accounts: Mode A=0xDb829E588B973399Effc8B44473593D5D97B9E2D (factoryA=0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0, StorageMode.A=0), Mode B=0x24C81e76b34CDEef52557912cCD62D7Da2d61389 (factoryB=0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9, StorageMode.B=1)
+[PASS] [LIM-060] canonical_500k_legacy_pass: userOpHash=0xd602d19a7399de21299f82e0f86538b26c8bc0f6b3d00b5925a996b058290e1c vGas=500000 txStatus=0x1 uoSuccess=True outerGasLimit=851938
+[PASS] [LIM-060] canonical_500k_hybrid_rejected: rpcError={"code": -32000, "message": "precheck failed: verificationGasLimit is 3500000 but must be at most 500000"} zeroSideEffects=True
+[PASS] [LIM-060] canonical_500k_pq_rejected: rpcError={"code": -32000, "message": "precheck failed: verificationGasLimit is 3500000 but must be at most 500000"} zeroSideEffects=True
+[PASS] shutdown_clean_env.canonical-500k.example: leftoverListeningPorts=[]
+[PASS] rundler_startup_log_unsafe_false_env.canonical-500k.example: logBytes=54145 unsafeFalse=True unsafeModeMatches=['false'] enableUnsafeFallbackMatches=['false'] unsafeCliFlag=False
+[PASS] rundler_startup_log_chain_spec_env.canonical-500k.example: id31337=True blockGas60M=True txGas16777216=True maxVerifGas(500000)=True eip7623=True
+[PASS] rundler_proposal_gas_env.canonical-500k.example: proposalLines=1 matchedOps=1/1 maxProposalGas=790370 target=8388608 within0.5Target=1/1 marginGas=7598238 (90.58%)
+
+Archived evidence -> D:\Codex\quantumsafe-phase4\docs\archive\phase7\n2-runtime-trace.json & D:\Codex\quantumsafe-phase4\docs\archive\phase7\n2-rundler-logs.txt.gz (checks=113, failures=0)

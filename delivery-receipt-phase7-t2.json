@@ -1,0 +1,299 @@
+{
+ "checkSummary": {
+  "totalChecks": 113,
+  "failures": 0,
+  "failedChecks": [],
+  "warnings": [
+   "locate_entrypoint_simulations: path=not-found (documented fallback: handleOps BeforeExecution cutoff)"
+  ]
+ },
+ "commit": "pending - commit locally on feat/phase7-integration (no push) now that L1 re-review passed",
+ "coordinator": "QuantumSafe Phase 7 T2 coordinator (Muse subagent)",
+ "evidence": {
+  "runLog": {
+   "pcPath": "D:\\Codex\\quantumsafe-phase4\\phase7-t2-run.log",
+   "vmPath": "phase7-launch/phase7-t2-run6.log",
+   "bytes": 22713,
+   "sha256": "53a833b8d01592b3ef4b615632a9164822f3ed80bc354582fded01b29c2a453e",
+   "records": "112 PASS + 1 WARN (115 lines)"
+  },
+  "doneFile": {
+   "pcPath": "D:\\Codex\\quantumsafe-phase4\\agy-phase7-t2.done",
+   "content": "DONE exit=0",
+   "sha256": "f52c44801f934e94655e7478bada464bafbde51f07fb4675eaf53f11797b46ad"
+  },
+  "traceJson": {
+   "pcPath": "D:\\Codex\\quantumsafe-phase4\\docs\\archive\\phase7\\n2-runtime-trace.json",
+   "vmPath": "phase7-launch/n2-runtime-trace-t2-run6.json",
+   "bytes": 1136731,
+   "sha256": "584b66bcdbf04205edd261b51c5d91d2777a8efdb554f76fcd4de91e302acca1"
+  },
+  "rundlerLogsGz": {
+   "pcPath": "D:\\Codex\\quantumsafe-phase4\\docs\\archive\\phase7\\n2-rundler-logs.txt.gz",
+   "vmPath": "phase7-launch/n2-rundler-logs-t2-run6.txt.gz",
+   "bytes": 483662,
+   "sha256": "cccd5836d406afb95a9b19cfc488ba38c09e556e037a198e124d8309abfe3979",
+   "uncompressedBytes": 12517877
+  },
+  "secretsCheck": "Anvil #0 private key (0xac0974...) occurs 0 times in both evidence files (coordinator-verified on the VM copies)"
+ },
+ "failureDiagnosis": {
+  "run5Bug": "parse_rundler_startup_log treated any occurrence of the substring 'enable_unsafe_fallback' as unsafe-flag-present and only recognised the literal forms 'unsafe: false' / 'unsafe=false'. The real Rundler startup dump uses 'unsafe_mode: false' and 'enable_unsafe_fallback: false', which matched neither pattern, so unsafeFalseVerified=False.",
+  "fixedInFix4": "ANSI strip first; anchored regexes ^\\s*unsafe_mode:\\s*(true|false) and ^\\s*enable_unsafe_fallback:\\s*(true|false); each field required exactly once per profile and both false; missing = FAIL; --unsafe = FAIL. 4 regression tests in --check-only (all PASS on the VM before sync).",
+  "run6Verification": "Coordinator-verified independently from the raw Run-6 Rundler logs (VM copies): unsafe_mode: false anchored x3, enable_unsafe_fallback: false anchored x3, any unsafe-true form 0 (unsafe_mode: true 0, enable_unsafe_fallback: true 0, unsafe: true 0, unsafe=true 0, --unsafe 0). All 3 profiles PASS the fixed check in-run with exactly-once ['false'] matches.",
+  "staleLineNotFollowed": "The Run-5 receipt failureDiagnosis.proposedFixRound4 line \"Raise TRACER_TIMEOUT 60s -> 120s\" was NOT followed. User-approved scheme A (2026-12-07 12:09): TRACER_TIMEOUT=90s, RPC/provider 120s, script HTTP ~150s.",
+  "verdict": "The Run-5 3 failures were a SCRIPT CHECK BUG, not a safety violation. Rundler ran safe in all 3 profiles in Run 5 and again in Run 6."
+ },
+ "gate2Verdict": "PASSED (evidence) - Run 6 exit 0, 113 checks, 0 failures, 68 journey steps all PASS (11/11 assertions), OP-041 + 4 security negatives + 500k control all PASS, 3 profiles live. Claude L1 re-review PASS-WITH-N (0 M / 1 S / 10 N, none blocking). Corrected Gate 2 answer: 0.5 DOES include a dual-ML-DSA-verification UserOp (single-op bundle, proposal-gas max 8,209,027 < 8,388,608, ~2.1% margin; depends on fixture signed callGasLimit 4,500,000; ops signed ~180k higher would fall outside the target). Recording only, no tuning. S-A + N-A..N-J recorded as carry-forward clean-ups (non-blocking). User acceptance still required.",
+ "generatedAtUtc": "2026-12-07T06:38:33Z",
+ "implementer": "agy (VM, gemini-4-neon-high, effort high) - script + N-1/N-2/N-3 fixes + fix rounds 1-4; Run 6 executed by the coordinator on the PC",
+ "measurements": {
+  "altoCrosscheck": "not-run (locked Alto 0.0.21 binary not built on host; pnpm/corepack absent; new installs forbidden)",
+  "assertionsPerStep": "11/11",
+  "canonical500kControl": {
+   "hybridExecute": "REJECTED (-32000 precheck failed: verificationGasLimit is 3500000 but must be at most 500000, zeroSideEffects=true)",
+   "legacyExecute": "PASS (included, userOpHash 0xd602d19a7399de21299f82e0f86538b26c8bc0f6b3d00b5925a996b058290e1c, txHash 0xa3a7c17506c80626a3bd3b208e4ef0258577c9d7d3243fab12e337a42367cfa8, vGas=500000, outerGasLimit=851938)",
+   "pqExecute": "REJECTED (-32000 precheck failed: verificationGasLimit is 3500000 but must be at most 500000, zeroSideEffects=true)",
+   "note": "The -32000 precheck rejection shows the 500k cap is enforced; it does not by itself show ML-DSA verification needs >500k. That need is shown by the Hybrid/PQ steps in the default and adr009 profiles (verificationGasLimit 3,500,000, all included)."
+  },
+  "cod010Consistent": "68/68",
+  "failedAssertions": 0,
+  "journeyStepsPerProfile": 34,
+  "journeyStepsTotal": 68,
+  "op041Controls": {
+   "controlA_PQKeyNotReady": "PASS (AA23 reverted, 0xbc31e535, zeroSideEffects=true)",
+   "controlB_isolatedExtcodesizeRejectedByRealTracer": "PASS (-32502, emptyTarget 0x9aD441386Afdb63Bef5D97C8bFfd1a29ad40C954, traceCapturedZeroLen=true)"
+  },
+  "profilesLive": [
+   "env.default.example (MAX_VERIFICATION_GAS 5000000)",
+   "env.adr009.example (MAX_VERIFICATION_GAS 8000000)",
+   "env.canonical-500k.example (MAX_VERIFICATION_GAS 500000)"
+  ],
+  "securityNegatives": {
+   "AA22_expiredValidUntil": "PASS (-32500 expired/invalid time range, zeroSideEffects=true)",
+   "AA23_oldPolicyEpoch": "PASS (-32500 AA23 reverted, zeroSideEffects=true)",
+   "AA23_pqDowngrade": "PASS (-32500 AA23 reverted, zeroSideEffects=true)",
+   "AA24_wrongSignature": "PASS (-32507 Invalid account signature, zeroSideEffects=true)"
+  },
+  "traceTimingSeconds": {
+   "maxSubmitSec": 52.17,
+   "maxSubmitStep": "env.default.example ModeA.hybridExecute (nonce 4)",
+   "maxTraceSec": 55.27,
+   "maxTraceStep": "env.default.example ModeA.hybridMLDSARotate (nonce 10)",
+   "note": "Both well under the new TRACER_TIMEOUT=90s (scheme A). Run-5 60.672s figure was the script own Anvil trace with a hard-coded 60s timeout, not Rundler TRACER_TIMEOUT.",
+   "tracerTimeoutSeconds": 90
+  },
+  "builderRatioProposalGas": {
+   "allMatchedWithinDefault05Target": true,
+   "answer": "At TARGET_BUNDLE_TRANSACTION_GAS_LIMIT_RATIO=0.5 (target=8,388,608), Rundler pre-buffer bundle proposal gas includes a double-ML-DSA-verification UserOp in a single-op bundle (~2.1% margin below target; depends on fixture signed callGasLimit=4,500,000). Recording only - no tuning.",
+   "marginBelowTargetGas": 179581,
+   "marginBelowTargetPct": 2.14,
+   "maxProposalGasLimit": 8209027,
+   "selectionTargetGas": 8388608,
+   "targetBuilderRatio": 0.5,
+   "totalExpectedIncludedOps": 69,
+   "totalMatchedOps": 69,
+   "totalProposalLines": 69
+  }
+ },
+ "notes": [
+  "T2 Codex rounds were blocked by OpenAI cybersecurity content filter; agy implemented. Do NOT assign Codex any part of T2.",
+  "Fix round 1: two-factory + constructor-arg + registerA/T fixes. Fix round 2: PROVIDER_CLIENT_TIMEOUT_SECONDS=120. Fix round 3: RPC_TIMEOUT_SECONDS=120.",
+  "Within-0.5-target failures are recorded measurements, not run failures; do NOT tune.",
+  "Diagnostic scratch files on PC (D:\\Codex\\diag-*) to be deleted at task end.",
+  "Fix round 4 (agy, VM): parser fix + proposal-gas recompute + timeout scheme A (TRACER_TIMEOUT=90s, user-approved 2026-12-07 12:09) + S2-S5 + N1-N6. Receipt agy-delivery-receipt-phase7-t2-fix4.json SHA c9a3aa76....",
+  "Run 6 (2026-12-07 12:26-14:25 CST, WMI pid 30064): exit 0, 113 checks, 0 failures. Run-5 3 FAILs fixed and independently verified from the raw logs by the coordinator.",
+  "Plan phase7-final-plan.md section 6 R3 + section 2 T1 updated by the coordinator for TRACER_TIMEOUT=90s (approved change); new plan SHA d8cee4c3913ebbc5542243b929af5ea6bc9159bed6f1ae22b2c5a41c19cf6e7e.",
+  "Wait-loop note: the first wait loop (pid 6440) was killed by a tool-service restart at ~05:31 UTC; Run 6 itself was unaffected (verified alive directly on the PC, log 13,992 B, python 20412); the loop was restarted with setsid+nohup and ran to TERMINAL at poll 25 (06:26:15 UTC).",
+  "Diagnostic scratch files on PC (D:\\Codex\\diag-*) to be deleted at task end.",
+  "L1 re-review Run 6 (Claude, headless-stdout, opus, 2026-12-07 14:37 CST): PASS-WITH-N, 0 M / 1 S / 10 N, none blocking; T2 supports Gate 2 passing. Review file SHA ef40206b....",
+  "Receipt correction per L1 N-D (post-review, coordinator): the 500k legacy 0xd602d19a... hash is the userOpHash; txHash is 0xa3a7c175.... The receipt synced to the PC for the review (SHA 55e10480...) carried the mislabel; this version fixes it and records the L1 re-review."
+ ],
+ "run": {
+  "runId": 6,
+  "exitCode": 0,
+  "launchedCst": "2026-12-07T12:26:35+08:00",
+  "finishedCst": "2026-12-07T14:25:28+08:00",
+  "doneObservedCst": "2026-12-07T14:26:15+08:00",
+  "profile": "all",
+  "wmiPid": 30064,
+  "rundlerBinarySha256": "c9cfd5f3aa7b8adaa0ff3392c6702d5e1c4f492c6c3efb6bb33c52f9d28af255",
+  "scriptSha256": "c57bc90b8f96265af26068d285a6c3ba190ea7ee052266693ed72fed4bf8cbb5",
+  "compiledTracerJsSha256": "e8dcd6be05397f64c34d805a003beba51dbb388b20b83a0f3385fba88516022e",
+  "compiledTracerJsBytes": 4742
+ },
+ "status": "completed",
+ "task": "phase7-t2-n2-runtime-tracer",
+ "l1Review": {
+  "verdict": "FAIL (run 5 as it stands)",
+  "reviewer": "Claude (headless-stdout, model opus)",
+  "reviewedAtCst": "2026-12-07T04:22:00+08:00",
+  "reviewFilePcPath": "D:\\Codex\\quantumsafe-phase4\\review-l1-t2\\review-claude.md",
+  "reviewFileSha256": "bf4650a012fdf441f275a28876254f57375b4e94824a9f2408f37b0fd8cb0e3a",
+  "M1_builderRatioWrongFigure": "CONFIRMED by coordinator at the locked Rundler source + raw logs: the script compares the SENT bundle tx gas limit (~8.64M, includes Rundler ~5% buffer) against the 0.5 target (8,388,608). Rundler applies the target to the pre-buffer bundle computation gas (bundle_proposer.rs:1122; once passed, further ops are skipped with SkipReason::TargetGasLimit at :1001-1007). Logged proposal gas limits (69 lines) max at 8,209,027 < 8,388,608. CORRECTED ANSWER: the 0.5 builder ratio DOES include a double-ML-DSA-verification UserOp (single-op bundle, ~2.1% margin, dependent on the fixture signed callGasLimit 4,500,000). The receipt earlier does-NOT-include statement is WITHDRAWN pending the fix-4 recompute. No tuning was done; recording only.",
+  "M2_parserBug": "CONFIRMED by Claude independently from the raw logs (unsafe_mode: false x3, enable_unsafe_fallback: false x3, zero unsafe-true forms). Fix per Q4: anchored regex, require both fields present exactly once per profile section and both false, treat absence as FAIL, regression tests (real excerpt PASS; flipped true FAIL; dump removed FAIL; --unsafe FAIL).",
+  "S1_timeoutRedesign": "CONFIRMED: the 60.672s figure is the script own Anvil trace (hard-coded timeout 60s at script :1380/:1397, independent of TRACER_TIMEOUT env). Rundler own path max submitMs is 52.844s (~12% headroom under 60s). Raising TRACER_TIMEOUT to 120s would collide with RPC/provider/HTTP timeouts (all 120s) and wait_userop_receipt 90s. L1 recommends TRACER_TIMEOUT=90s (RPC/provider 120s, script HTTP ~150s) OR 120s tracer with all others ~180s; make the script trace timeout follow the profile value; update start_local.py:45 (requires 60s exactly), EXPECTED_TRACER_TIMEOUT (:179), README. TRACER_TIMEOUT=60s is a locked setting (plan §6 R3) — changing it needs explicit parent approval.",
+  "S2_harnessReplayLabel": "rawTracerReturns are the script own Anvil debug_traceCall replays using Rundler SHA-checked tracer JS, not Rundler own simulation output — relabel as harness replay of the locked Rundler tracer.",
+  "S3_binaryShaOverrideGap": "SHA check hashes fixed WSL_RUNDLER_BIN (:2927-2930) but start_local.py honors RUNDLER_BIN override and the script passes it via WSLENV (:1160) — hash the resolved path or refuse when an override is set.",
+  "S4_cod010Label": "COD-010 compares code hashes at latest before submit vs the mined block (:1646/:1689), not Rundler first-simulation vs revalidation — rename to pre-submit vs inclusion-block harness proxy.",
+  "S5_untrackedFiles": "bundler/rundler/secp256k1_pure.py, scripts/, and both evidence files are untracked on the PC repo; committing only the 5 Modified files would break start_local.py. The commit must include them.",
+  "S6_readmeStale": "README says TRACER_TIMEOUT=60s remains the binding per-trace limit and ~43s; observed Rundler path 42-53s, script trace up to 60.7s.",
+  "conclusion": "Safety side needs no further work (tracer genuine, OP-041 controls genuine, negatives exact, safe mode, 500k correct). N1-N6 nits recorded in the review file."
+ },
+ "run5": {
+  "compiledTracerJsBytes": 4742,
+  "compiledTracerJsSha256": "e8dcd6be05397f64c34d805a003beba51dbb388b20b83a0f3385fba88516022e",
+  "exitCode": 1,
+  "finishedCst": "2026-12-07T04:09:12+08:00",
+  "launchedCst": "2026-12-07T02:05:01+08:00",
+  "profile": "all",
+  "runId": 5,
+  "rundlerBinarySha256": "c9cfd5f3aa7b8adaa0ff3392c6702d5e1c4f492c6c3efb6bb33c52f9d28af255",
+  "scriptSha256": "8f9f217a63470f482687cab5c60ed38028d890d48b7ff1bb13919e54883e1908",
+  "wmiPid": 51636
+ },
+ "checkSummaryRun5": {
+  "failedChecks": [
+   "rundler_startup_log_unsafe_false_env.default.example",
+   "rundler_startup_log_unsafe_false_env.adr009.example",
+   "rundler_startup_log_unsafe_false_env.canonical-500k.example"
+  ],
+  "failures": 3,
+  "totalChecks": 107,
+  "warnings": [
+   "locate_entrypoint_simulations: path=not-found (documented fallback: handleOps BeforeExecution cutoff)"
+  ]
+ },
+ "evidenceRun5": {
+  "runLog": {
+   "pcPath": "D:\\Codex\\quantumsafe-phase4\\phase7-t2-run.log",
+   "records": "103 PASS + 3 FAIL (109 lines)"
+  },
+  "rundlerLogsGz": {
+   "bytes": 502492,
+   "pcPath": "D:\\Codex\\quantumsafe-phase4\\docs\\archive\\phase7\\n2-rundler-logs.txt.gz",
+   "sha256": "220d04f33adda5a45d3482273c2d238194d020d92ca6d501df2b094b696b2177"
+  },
+  "secretsCheck": "Anvil #0 private key (0xac0974...) occurs 0 times in both evidence files",
+  "traceJson": {
+   "bytes": 1003119,
+   "pcPath": "D:\\Codex\\quantumsafe-phase4\\docs\\archive\\phase7\\n2-runtime-trace.json",
+   "sha256": "a70db77129daae6ae15fac3ba6a7d5ffa7ff6d7da317b1491f84da35820f19d2"
+  }
+ },
+ "failureDiagnosisRun5": {
+  "bug": "parse_rundler_startup_log treats any occurrence of the substring 'enable_unsafe_fallback' as unsafe-flag-present, and only recognises the literal forms 'unsafe: false' / 'unsafe=false'. The real Rundler startup dump uses 'unsafe_mode: false' and 'enable_unsafe_fallback: false', which match neither pattern, so unsafeFalseVerified=False.",
+  "proposedFixRound4": [
+   "Fix parse_rundler_startup_log to recognise 'unsafe_mode: false' and 'enable_unsafe_fallback: false' as safe, and to flag unsafe only when the VALUE is true/enabled (unsafe_mode: true, enable_unsafe_fallback: true, '--unsafe', 'unsafe: true', 'unsafe=true'). Add a regression unit test with a realistic startup-log sample.",
+   "Raise TRACER_TIMEOUT 60s -> 120s in all three env profiles (+ load_profile + README) to remove the 60.67s flakiness; provider client (120s) and RPC (120s) timeouts already exceed it.",
+   "Re-run live (run 6) with the fixed script for a clean exit 0; then Claude L1 review on the final evidence."
+  ],
+  "rawLogEvidence": {
+   "chainSpecSeenAllProfiles": {
+    "blockGasLimit60000000": true,
+    "chainId31337": true,
+    "maxVerificationGas": true,
+    "txGasLimit16777216": true
+   },
+   "enable_unsafe_fallback_false_count": 3,
+   "logArchiveSha256": "220d04f33adda5a45d3482273c2d238194d020d92ca6d501df2b094b696b2177",
+   "uncompressedBytes": 13077920,
+   "unsafe_mode_false_count": 3,
+   "unsafe_true_forms_count": 0
+  },
+  "verdict": "The 3 failures are a SCRIPT CHECK BUG in parse_rundler_startup_log, NOT a safety violation. Rundler ran safe in all 3 profiles."
+ },
+ "measurementsRun5": {
+  "altoCrosscheck": "not-run (locked Alto 0.0.21 binary not built on host; pnpm/corepack absent; new installs forbidden)",
+  "assertionsPerStep": "11/11",
+  "canonical500kControl": {
+   "hybridExecute": "REJECTED (-32000 precheck failed: verificationGasLimit is 3500000 but must be at most 500000, zeroSideEffects=true)",
+   "legacyExecute": "PASS (included, txHash 0xd8755f5f..., raw tracer output archived)",
+   "pqExecute": "REJECTED (-32000 precheck failed: verificationGasLimit is 3500000 but must be at most 500000, zeroSideEffects=true)"
+  },
+  "cod010Consistent": "68/68",
+  "failedAssertions": 0,
+  "journeyStepsPerProfile": 34,
+  "journeyStepsTotal": 68,
+  "op041Controls": {
+   "controlA_PQKeyNotReady": "PASS (AA23 reverted, 0xbc31e535, zeroSideEffects=true)",
+   "controlB_isolatedExtcodesizeRejectedByRealTracer": "PASS (-32502, address not a contract, zeroSideEffects=true)"
+  },
+  "profilesLive": [
+   "env.default.example (MAX_VERIFICATION_GAS 5000000)",
+   "env.adr009.example (MAX_VERIFICATION_GAS 8000000)",
+   "env.canonical-500k.example (MAX_VERIFICATION_GAS 500000)"
+  ],
+  "securityNegatives": {
+   "AA22_expiredValidUntil": "PASS (-32500 expired/invalid time range, zeroSideEffects=true)",
+   "AA23_oldPolicyEpoch": "PASS (-32500 AA23 reverted, zeroSideEffects=true)",
+   "AA23_pqDowngrade": "PASS (-32500 AA23 reverted, zeroSideEffects=true)",
+   "AA24_wrongSignature": "PASS (-32507 Invalid account signature, zeroSideEffects=true)"
+  },
+  "traceTimingSeconds": {
+   "maxObserved": 60.672,
+   "maxObservedStep": "env.default.example ModeA.pqGuardian (nonce 16)",
+   "note": "CORRECTED by L1 Q5 (coordinator-verified): the 60.672s figure is the script own Anvil debug_traceCall with a hard-coded 60s timeout (script :1380/:1397), NOT Rundler TRACER_TIMEOUT. Rundler own path max is 52.844s submitMs. Do NOT raise TRACER_TIMEOUT to 120s as first proposed — it would collide with the 120s RPC/provider/HTTP timeouts. See l1Review.S1_timeoutRedesign.",
+   "tracerTimeoutSeconds": 60
+  },
+  "within05BuilderTargetFalse": {
+   "count": 24,
+   "doubleVerificationOuterGasLimitRange": "8639172-8641528",
+   "note": "CORRECTED by L1 M1 (coordinator-verified at the locked Rundler source): the 24 outer-8.64M figures are the SENT tx gas limits including Rundler ~5% buffer; Rundler applies the 0.5 target to the pre-buffer bundle computation gas, whose logged proposal max is 8,209,027 < 8,388,608. All 68 steps FIT the target on the correct figure. The 0.5 ratio DOES include a double-ML-DSA-verification UserOp (single-op bundle, ~2.1% margin). Recorded gas, NOT tuned.",
+   "plainPqExecuteFits": true,
+   "plainPqExecuteOuterGasLimit": 4042308
+  }
+ },
+ "gate2VerdictRun5": "NOT PASSED — all measurements pass, but the run exited 1 on 3 script-check failures AND the Claude L1 review (2026-12-07 04:22 CST) returned FAIL with 2 M findings. L1 four Gate 2 steps: (1) parser fix with absence counted as FAIL + regression tests; (2) recompute the builder-ratio figure from Rundler proposal gas limit and restate the Gate 2 answer; (3) redesign the timeout change per L1 Q5 + parent sign-off for altering the locked TRACER_TIMEOUT=60s (plan §6 R3); (4) clean re-run (run 6) with exit 0 + L1 check of the new evidence.",
+ "planSha256": "d8cee4c3913ebbc5542243b929af5ea6bc9159bed6f1ae22b2c5a41c19cf6e7e",
+ "fixRound4": {
+  "executor": "agy (VM, gemini-4-neon-high, effort high)",
+  "receiptSha256": "c9a3aa76204fae6946fad674446792b40101c528783dc2454810950d122c996d",
+  "receiptPath": "phase7-t2-agy/agy-delivery-receipt-phase7-t2-fix4.json",
+  "filesChanged": [
+   "bundler/rundler/env.default.example",
+   "bundler/rundler/env.adr009.example",
+   "bundler/rundler/env.canonical-500k.example",
+   "bundler/rundler/start_local.py",
+   "bundler/README.md",
+   "scripts/phase7_n2_tracer.py"
+  ],
+  "fileSha256s": {
+   "bundler/rundler/env.default.example": "1c83743a3930c8eeb14b6dcd1017b20aa97e6072c810c6b634831fa8b076461b",
+   "bundler/rundler/env.adr009.example": "a8a3c0cf4dd3e1db0a19e97080914873fbd9b5d1c23bd7f3b5355a13100be17f",
+   "bundler/rundler/env.canonical-500k.example": "e7348384c1a729a760ec0290eb2fe83c2f715f6e441a186e1e00b2e5a2ebc6d0",
+   "bundler/rundler/start_local.py": "1d257530dce17df19c758aad339b5f4be71651075b3b35982e479ff87d804836",
+   "bundler/README.md": "558127c0bbf92f3c1392bc47108bb8de8d6a2f08e812eb158155228cead7129d",
+   "scripts/phase7_n2_tracer.py": "c57bc90b8f96265af26068d285a6c3ba190ea7ee052266693ed72fed4bf8cbb5"
+  },
+  "timeoutSchemeA": "TRACER_TIMEOUT=90s (all 3 env profiles + load_profile + EXPECTED_TRACER_TIMEOUT + README); RPC 120s; provider client 120s; script HTTP 150.0s; wait_userop_receipt 90.0s; script trace timeout follows the profile value (hard-coded \"60s\" removed). Approved by the user 2026-12-07 12:09; plan section 6 R3 updated by the coordinator (new plan SHA d8cee4c3...).",
+  "items": "M2 parser fix + 4 regression tests; M1 proposal-gas recompute (parse_bundle_proposal_gas, match_proposal_gas_to_ops, reconcile_profile_proposal_gas); S1 timeout scheme A; S2 harness-replay label on rawTracerReturns; S3 binary-override refusal (RUNDLER_BIN/ANVIL_BIN set -> refuse); S4 COD-010 renamed codehash_identical_pre_submit_vs_inclusion_block + proxy label; S5 commit checklist; N1 SETCODEFROM/SLOTNUM removed; N2 not-applicable labels; N3 rundlerEstimate note; N5 resolve_binaries() deduped; N6 zeroSideEffectsNote.",
+  "vmSelfTest": "--check-only exit 0: m2_n4_startup_log_parser_regression, m1_bundle_proposal_gas_parser_unit_test (69 lines, max 8,209,027), timeout_scheme_a_constants_and_loader (90s/120/120/150.0), s3_binary_override_refusal, n5_start_local_resolve_binaries, erc7562_assertion_engine_unit_test. py_compile exit 0. All 6 changed-file SHAs match this receipt; env diff vs fix-3 is exactly the TRACER_TIMEOUT line.",
+  "pcSync": "6 files scp'd to D:\\Codex\\quantumsafe-phase4; post-sync SHAs on the PC match this receipt exactly. PC HEAD 4dcf36f confirmed before sync."
+ },
+ "l1ReviewRun6": {
+  "status": "PASS-WITH-N",
+  "verdict": "PASS-WITH-N (run 6 as it stands) - 0 M / 1 S / 10 N; none block Gate 2",
+  "reviewer": "Claude (headless-stdout, model opus)",
+  "reviewedAtCst": "2026-12-07T14:37:06+08:00",
+  "reviewFilePcPath": "D:\\Codex\\quantumsafe-phase4\\review-l1-t2-run6\\review-claude.md",
+  "reviewFileVmPath": "phase7-launch/review-l1-t2-run6.md",
+  "reviewFileSha256": "ef40206bdbd735437667ebfda8b41f295962bd35af1f7043b96e8e17248a0fe7",
+  "reviewErrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "Q4_parserFix": "VERIFIED fixed: raw Run-6 logs show unsafe_mode: false x3 and enable_unsafe_fallback: false x3, zero unsafe-true forms; anchored regex + exactly-once + missing=FAIL genuinely implemented; 4 regression tests real.",
+  "Q5_proposalGas": "VERIFIED: 69 proposal lines (34+34+1), max 8,209,027, margin 179,581 (2.14%); all 69 ops proposalMatched=true, withinDefault05BuilderTarget=true. Corrected answer stands: 0.5 DOES include a dual-ML-DSA-verification UserOp (single-op bundle). Caveat: margin depends on fixture signed callGasLimit=4,500,000; ops signed ~180k higher would fall outside the 0.5 target. No tuning.",
+  "Q6_timeoutSchemeA": "VERIFIED: TRACER_TIMEOUT=90s in all 3 env files, start_local.py:43, EXPECTED_TRACER_TIMEOUT, and all 3 Rundler startup dumps; RPC/provider 120s; script HTTP 150s; no hard-coded 60s at trace call sites. Run-6 headroom: trace max 55.27s (34.7s under), submit max 52.17s. Reviewer would have chosen the same 90s.",
+  "Q8_gate2Readiness": "T2 supports Gate 2 passing. Before/at commit: (1) commit the untracked files with the 5 modified ones; (2) carry the ~2.1% / signed-callGasLimit caveat into the Gate 2 statement (done - see gate2Verdict and builderRatioProposalGas.answer).",
+  "S_A_waitReceiptHardcoded90s": "scripts/phase7_n2_tracer.py:1983-1984 calls wait_userop_receipt(timeout=90.0) - same 90s as the tracer; if the builder re-check approached 90s the script would give up first. Observed slack ~44s (heaviest op wait ~46s), NOT a Gate 2 blocker. Suggested fix: derive from the profile (TRACER_TIMEOUT + 60s) or use HTTP_TIMEOUT_SECONDS (150s). Carry-forward, non-blocking.",
+  "N_A_rawTraceSubset": "Only 10 of 17 steps per mode have raw tracer output archived (legacyGuardian, hybridECDSARotate, hybridNewOwner, hybridGuardian1, hybridGuardian2, hybridNewKey, pqNewKey lack it). Assertions were computed live from the trace, so nothing is unbacked; they just cannot be re-verified from the archive. Carry-forward.",
+  "N_B_op062Overclaim": "The OP-062 label claims more than the check does: it checks OP-061 (no value-carrying calls except to EntryPoint) + project PQ-no-ecrecover; OP-062 precompile allow-list is never checked. Relabel or add the check. Carry-forward.",
+  "N_C_op020Undersold": "Missing oog field is positive evidence of no out-of-gas (tracer only writes oog when true); labelling it not-applicable while counting 11/11 muddles the meaning. Carry-forward.",
+  "N_D_receiptHashMislabel": "FIXED in this receipt: the 500k legacy record hash 0xd602d19a... is the userOpHash; the txHash is 0xa3a7c17506c80626a3bd3b208e4ef0258577c9d7d3243fab12e337a42367cfa8 (coordinator-verified from the JSON). The 500k legacy JSON record also lacks txStatus/userOpSuccess/assertions fields (run log shows txStatus=0x1 uoSuccess=True).",
+  "N_E_proposalPairing": "Pairing by order + time window is sound and fails closed, but could be exact by pairing on op hash via the Selected bundle log line. Carry-forward.",
+  "N_F_readmeRun5Figures": "README timing figures are from Run 5 (\"~1.7x Rundler observed 52.8s max\", \"replay up to 60.7s\"); Run 6 figures are trace max 55.27s, submit max 52.17s (~1.63x headroom). Carry-forward.",
+  "N_G_s3WslEnvGap": "S3 override refusal only sees the Windows environment; a RUNDLER_BIN set inside WSL itself would reach start_local.py unnoticed (low risk: wsl -- python3 does not load the login shell profile). Suggested fix: start_local.py prints resolved binary path + sha256 into the Rundler log; script asserts both. Carry-forward.",
+  "N_H_missingTimeoutDefaults": "load_profile_tracer_timeout quietly falls back to \"90s\" if the setting is absent; should fail loudly (harmless today because start_local.py:48 rejects differing profiles). Carry-forward.",
+  "N_I_commitPending": "Commit had not been made at review time. Resolved by this task: commit follows the review (see commit field).",
+  "N_J_500kRejectionMeaning": "The 500k precheck rejection shows the cap is enforced, not that ML-DSA needs >500k; the need is shown by the Hybrid/PQ steps in the default/adr009 profiles. Receipt note added (see measurements.canonical500kControl.note)."
+ }
+}

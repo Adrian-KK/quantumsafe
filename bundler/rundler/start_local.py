@@ -14,11 +14,12 @@ import subprocess
 import time
 
 from health_check import ENTRY_POINT, HOST, check, rpc
+from secp256k1_pure import verify_key_address_pair
 
 
 HERE = Path(__file__).resolve().parent
-ANVIL = Path("/root/.foundry/bin/anvil")
-RUNDLER = Path("/root/rundler/target/release/rundler")
+DEFAULT_ANVIL = Path("/root/.foundry/bin/anvil")
+DEFAULT_RUNDLER = Path("/root/rundler/target/release/rundler")
 FIXTURE = HERE.parents[1] / "contracts/cache/phase2-entrypoint.json"
 ANVIL_PORT = 8545
 METRICS_PORT = 8080  # Locked Rundler CLI default.
@@ -39,7 +40,9 @@ def load_profile(name):
         "ENABLED_ENTRY_POINTS": "v0.7",
         "RPC_HOST": HOST,
         "RPC_PORT": "3000",
-        "TRACER_TIMEOUT": "60s",
+        "TRACER_TIMEOUT": "90s",
+        "PROVIDER_CLIENT_TIMEOUT_SECONDS": "120",
+        "RPC_TIMEOUT_SECONDS": "120",
     }
     if profile != expected:
         raise RuntimeError(f"{name} differs from the locked Phase 7 settings")
@@ -97,12 +100,23 @@ def mount_fixture(fixture, signer_address):
     print(f"Mounted locked EntryPoint v0.7 at {ENTRY_POINT} and funded the local signer", flush=True)
 
 
+def resolve_binaries():
+    anvil_bin = Path(os.environ.get("ANVIL_BIN") or DEFAULT_ANVIL)
+    rundler_bin = Path(os.environ.get("RUNDLER_BIN") or DEFAULT_RUNDLER)
+    return anvil_bin, rundler_bin
+
+
 def run(profile_name, check_only):
     profile = load_profile(profile_name)
+    anvil_bin, rundler_bin = resolve_binaries()
     signer_key = os.environ.get("SIGNER_PRIVATE_KEYS", "")
     signer_address = os.environ.get("DEV_SIGNER_ADDRESS", "")
     if not re.fullmatch(r"0x[0-9a-fA-F]{64}", signer_key) or not re.fullmatch(r"0x[0-9a-fA-F]{40}", signer_address):
         raise RuntimeError("Provide one local test key in SIGNER_PRIVATE_KEYS and its DEV_SIGNER_ADDRESS")
+    try:
+        verify_key_address_pair(signer_key, signer_address)
+    except ValueError as error:
+        raise RuntimeError(str(error)) from None
 
     fixture_bytes = FIXTURE.read_bytes()
     fixture_sha = "54a04ce7c74b25654603e1705b9d1e99928c8818f2eb89ba9ce2adc93c80ac3a"
@@ -110,7 +124,7 @@ def run(profile_name, check_only):
         raise RuntimeError(f"Unexpected SHA-256 for the locked EntryPoint fixture: {FIXTURE}")
     fixture = json.loads(fixture_bytes)
 
-    version = subprocess.check_output([ANVIL, "--version"], env={}, text=True)
+    version = subprocess.check_output([anvil_bin, "--version"], env={}, text=True)
     if "1.5.1-v1.5.1" not in version or "b0a9dd9ceda36f63e2326ce530c10e6916f4b8a2" not in version:
         raise RuntimeError("Expected locked Anvil v1.5.1 (b0a9dd9c)")
 
@@ -123,9 +137,13 @@ def run(profile_name, check_only):
             except OSError as error:
                 raise RuntimeError(f"Cannot bind {HOST}:{port}: {error}") from None
 
+    rundler_env = {**profile, "SIGNER_PRIVATE_KEYS": signer_key}
+    if os.environ.get("RUST_LOG"):
+        rundler_env["RUST_LOG"] = os.environ["RUST_LOG"]
+
     with ExitStack() as cleanup:
         anvil = subprocess.Popen(
-            [ANVIL, "--host", HOST, "--port", str(ANVIL_PORT), "--hardfork", "prague",
+            [anvil_bin, "--host", HOST, "--port", str(ANVIL_PORT), "--hardfork", "prague",
              "--gas-limit", "60000000", "--chain-id", "31337", "--accounts", "0"],
             env={}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
@@ -134,9 +152,9 @@ def run(profile_name, check_only):
         mount_fixture(fixture, signer_address)
 
         rundler = subprocess.Popen(
-            [RUNDLER, "node", "--chain_spec", str(HERE / "chain-spec.local.toml"),
+            [rundler_bin, "node", "--chain_spec", str(HERE / "chain-spec.local.toml"),
              "--node_http", f"http://{HOST}:{ANVIL_PORT}", "--metrics.host", HOST],
-            env={**profile, "SIGNER_PRIVATE_KEYS": signer_key},
+            env=rundler_env,
         )
         cleanup.callback(stop_process, rundler, "Rundler")
         wait_until_ready(rundler, "Rundler", lambda: check(rpc_port))
