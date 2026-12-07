@@ -1,6 +1,8 @@
+import { execFile } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
 import { mkdir, open, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { promisify } from "node:util";
 import { secp256k1 } from "@noble/curves/secp256k1.js";
 import { SignerError } from "../../packages/sdk/signer/index.ts";
 import { decodeHex } from "../../packages/sdk/signer/digest.ts";
@@ -66,6 +68,107 @@ const profiles = join(localRoot, "profiles");
 const keys = join(localRoot, "keystore");
 const profilePath = (name: string) => join(profiles, profileName(name) + ".json");
 const keyPath = (owner: RpcHex) => join(keys, address(owner) + ".key");
+
+const restrictWindowsKeystore = String.raw`
+$ErrorActionPreference = 'Stop'
+$user = [Security.Principal.WindowsIdentity]::GetCurrent().User
+$sid = '*' + $user.Value
+$icacls = Join-Path $env:SystemRoot 'System32/icacls.exe'
+
+function Test-OwnerOnly($acl, $flags) {
+  $rules = @($acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier]))
+  return ($acl.GetOwner([Security.Principal.SecurityIdentifier]) -eq $user -and $acl.AreAccessRulesProtected -and
+    $rules.Count -eq 1 -and $rules[0].IdentityReference -eq $user -and $rules[0].AccessControlType -eq 'Allow' -and
+    $rules[0].FileSystemRights -eq 'FullControl' -and $rules[0].InheritanceFlags.ToString() -eq $flags -and
+    $rules[0].PropagationFlags -eq 'None')
+}
+
+function Set-OwnerOnly($path, $directory) {
+  $item = Get-Item -LiteralPath $path -Force
+  if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $item.PSIsContainer -ne $directory) {
+    throw 'Unexpected keystore entry type'
+  }
+  $acl = Get-Acl -LiteralPath $path
+  $flags = if ($directory) { 'ContainerInherit, ObjectInherit' } else { 'None' }
+  if (Test-OwnerOnly $acl $flags) { return }
+  if ($acl.GetOwner([Security.Principal.SecurityIdentifier]) -ne $user) {
+    & $icacls $path /setowner $sid /L /Q
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot set keystore owner' }
+  }
+
+  $rules = @($acl.GetAccessRules($true, $false, [Security.Principal.SecurityIdentifier]))
+  $otherSids = @($rules | Where-Object { $_.IdentityReference -ne $user } |
+    ForEach-Object { '*' + $_.IdentityReference.Value } | Sort-Object -Unique)
+  if ($rules | Where-Object { $_.IdentityReference -eq $user -and $_.AccessControlType -eq 'Deny' }) {
+    & $icacls $path /remove:d $sid /L /Q
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot replace keystore deny rules' }
+  }
+  $rights = if ($directory) { '(OI)(CI)F' } else { 'F' }
+  $arguments = @($path, '/inheritance:r', '/grant:r', ($sid + ':' + $rights), '/L', '/Q')
+  if ($otherSids.Count) { $arguments += @('/remove') + $otherSids }
+  & $icacls @arguments
+  if ($LASTEXITCODE -ne 0) { throw 'Cannot restrict keystore permissions' }
+
+  if (!(Test-OwnerOnly (Get-Acl -LiteralPath $path) $flags)) {
+    throw 'Keystore ACL is not owner-only'
+  }
+}
+
+if ($env:QS_ACL_NEW_FILE) {
+  Set-OwnerOnly $env:QS_ACL_NEW_FILE $false
+} else {
+  [void][IO.Directory]::CreateDirectory($env:QS_ACL_ROOT)
+  Set-OwnerOnly $env:QS_ACL_ROOT $true
+  $keystore = Join-Path $env:QS_ACL_ROOT 'keystore'
+  [void][IO.Directory]::CreateDirectory($keystore)
+  Set-OwnerOnly $keystore $true
+  foreach ($file in Get-ChildItem -LiteralPath $keystore -Force) {
+    if ($file.Name -match '^0x[0-9a-f]{40}\.key$') { Set-OwnerOnly $file.FullName $false }
+  }
+}
+`;
+
+async function protectWindowsKeystore(newFile?: string) {
+  const systemRoot = process.env.SystemRoot;
+  const env = { ...process.env, QS_ACL_ROOT: localRoot, QS_ACL_NEW_FILE: newFile };
+  for (const name of Object.keys(env)) {
+    if (/^QS_(?:NEW_)?ECDSA_KEY$/iu.test(name)) delete (env as NodeJS.ProcessEnv)[name];
+  }
+  try {
+    if (!systemRoot) throw new Error();
+    await promisify(execFile)(join(systemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe"),
+      ["-NoProfile", "-NonInteractive", "-Command", restrictWindowsKeystore], {
+        windowsHide: true, timeout: 30_000, env,
+      });
+  } catch {
+    throw new CliError("KEYSTORE_PERMISSIONS", "Could not set owner-only Windows permissions on the local test keystore.");
+  }
+}
+
+async function saveGeneratedKey(owner: RpcHex, key: Uint8Array) {
+  if (process.platform === "win32") await protectWindowsKeystore();
+  else await mkdir(keys, { recursive: true, mode: 0o700 });
+
+  const path = keyPath(owner);
+  let file;
+  try {
+    file = await open(path, "wx", 0o600);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "EEXIST") return;
+    throw error;
+  }
+  try {
+    try {
+      if (process.platform === "win32") await protectWindowsKeystore(path);
+      await file.writeFile(Buffer.from(key).toString("hex") + "\n");
+    } finally {
+      await file.close();
+    }
+  } catch (error) {
+    await rm(path, { force: true });
+    throw error;
+  }
+}
 
 export function parseProfile(value: unknown): Profile {
   const p = value as Record<string, unknown> | null;
@@ -153,11 +256,20 @@ export async function withEcdsa<T>(
     throw new CliError("ECDSA_SOURCE", "Select one test ECDSA source.");
   }
   let key: Uint8Array;
+  let generated = false;
   try {
-    key = options.stdin ? await stdinKey() : options.file ? await keyFile(options.file) : value !== undefined
-      ? decodeSecret(value) : options.expected ? await keyFile(keyPath(options.expected))
-        : options.generate ? secp256k1.utils.randomSecretKey()
-          : (() => { throw new CliError("ECDSA_SOURCE", "Supply a local test ECDSA signing source."); })();
+    if (options.stdin) key = await stdinKey();
+    else if (options.file) key = await keyFile(options.file);
+    else if (value !== undefined) key = decodeSecret(value);
+    else if (options.expected) {
+      if (process.platform === "win32") await protectWindowsKeystore();
+      key = await keyFile(keyPath(options.expected));
+    } else if (options.generate) {
+      key = secp256k1.utils.randomSecretKey();
+      generated = true;
+    } else {
+      throw new CliError("ECDSA_SOURCE", "Supply a local test ECDSA signing source.");
+    }
   } catch (error) {
     if (error instanceof CliError) throw error;
     throw new CliError("ECDSA_SOURCE", "The local test ECDSA signing source could not be opened.");
@@ -168,14 +280,7 @@ export async function withEcdsa<T>(
     if (options.expected && signer.address !== options.expected) {
       throw new CliError("ECDSA_MISMATCH", "The test ECDSA key does not match the on-chain signer.");
     }
-    if (options.generate) {
-      await mkdir(keys, { recursive: true, mode: 0o700 });
-      try {
-        await writeFile(keyPath(signer.address), Buffer.from(key).toString("hex") + "\n", { flag: "wx", mode: 0o600 });
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
-      }
-    }
+    if (generated) await saveGeneratedKey(signer.address, key);
     return await action(signer);
   } finally {
     signer?.destroy();

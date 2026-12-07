@@ -14,7 +14,7 @@
     "test:security": "node --test packages/sdk/signer/security.test.ts packages/sdk/wallet/security.test.ts",
     "cli": "node apps/cli/index.ts",
     "demo:e2e": "node apps/cli/index.ts demo",
-    "test:security:cli": "node --test apps/cli/security.live.test.ts"
+    "test:security:cli": "node --test apps/cli/local.test.ts apps/cli/security.live.test.ts"
   },
   "dependencies": {
     "@noble/curves": "2.0.1",

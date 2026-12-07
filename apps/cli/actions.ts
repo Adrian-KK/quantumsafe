@@ -97,7 +97,7 @@ export class Actions {
       throw new CliError("MLDSA_MISMATCH", "The local ML-DSA handle does not match the on-chain key hash.");
     }
     if (snapshot.registry.mode !== Mode.PostQuantum) {
-      await withEcdsa({ ...source, expected: snapshot.registry.ecdsaSigner, generate: true }, async () => {});
+      await withEcdsa({ ...source, expected: snapshot.registry.ecdsaSigner }, async () => {});
     } else if (source.file || source.stdin || process.env.QS_ECDSA_KEY) {
       throw new CliError("ECDSA_NOT_ACTIVE", "Post-quantum accounts have no on-chain ECDSA signer to match.");
     }

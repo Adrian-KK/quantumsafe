@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { secp256k1 } from "@noble/curves/secp256k1.js";
 import { LoopbackRpcClient } from "../../packages/sdk/bundler/index.ts";
 import { startDaemon } from "../../packages/sdk/signer/test-daemon.ts";
+import { createLocalEcdsaSigner } from "../../packages/sdk/wallet/index.ts";
 
 const script = fileURLToPath(new URL("./index.ts", import.meta.url));
 const fields = ["account", "storageMode", "chainId", "entryPoint", "factory", "validator",
@@ -147,6 +148,7 @@ test("live CLI captures complete Anvil and Rundler request/response bodies with 
   assert.ok(/^security-[a-z0-9]+$/iu.test(workRelative) && !isAbsolute(workRelative));
   const password = Buffer.from(randomBytes(32).toString("hex"));
   const ecdsa = Array.from({ length: 2 }, () => Buffer.from(secp256k1.utils.randomSecretKey()));
+  const auditKeyInput = () => "0x" + ecdsa[0]!.toString("hex") + "\n";
   const expanded: Buffer[] = [];
   const stop: (() => Promise<void>)[] = [];
   t.after(async () => {
@@ -215,29 +217,36 @@ test("live CLI captures complete Anvil and Rundler request/response bodies with 
   assert.equal(rpc.requests.length + bundler.requests.length, preflightCount);
 
   const predicted = await run("account create A counterfactual", ["account", "create", "--mode", "A", "--profile", "audit",
-    "--ecdsa-stdin"], { input: ecdsa[0]!.toString("hex") + "\n" });
+    "--ecdsa-stdin"], { input: auditKeyInput() });
   assert.equal(predicted.deployed, false);
   const deployed = await run("account create A deploy", ["account", "create", "--mode", "A", "--profile", "audit", "--deploy"]);
   assert.equal(deployed.account, predicted.account);
   assert.equal(deployed.deployed, true);
-  const send = await run("send LEGACY", ["send", "--profile", "audit", "--to", recipient, "--value", "1"]);
+  const send = await run("send LEGACY", ["send", "--profile", "audit", "--to", recipient, "--value", "1", "--ecdsa-stdin"],
+    { input: auditKeyInput() });
   assert.equal(send.success, true);
-  const registered = await run("register A plus A/T preparation", ["register", "--profile", "audit"]);
+  const registered = await run("register A plus A/T preparation", ["register", "--profile", "audit", "--ecdsa-stdin"],
+    { input: auditKeyInput() });
   assert.equal(registered.after.keyVersion, "1");
   assert.equal(registered.preparation.length, 2);
   const imported = await run("account import A with verified handle", ["account", "import", "--profile", "imported", "--address",
     deployed.account, "--mldsa-handle", deployed.mldsaKeyHandle, "--ecdsa-stdin"], {
-    input: "0x" + ecdsa[0]!.toString("hex") + "\n",
+    input: auditKeyInput(),
   });
   assert.equal(imported.mldsaHandleVerified, true);
   assert.match(await run("status human output", ["status", "--profile", "imported"], { human: true }), /LEGACY/u);
-  const rotated = await run("rotate ECDSA", ["rotate", "--profile", "audit", "--algorithm", "ecdsa"]);
+  const rotated = await run("rotate ECDSA", ["rotate", "--profile", "audit", "--algorithm", "ecdsa", "--ecdsa-stdin"],
+    { input: auditKeyInput() });
   assert.ok(BigInt(rotated.after.policyEpoch) > BigInt(rotated.before.policyEpoch));
   const newKeyPath = join(work, "replacement.key");
   await writeFile(newKeyPath, ecdsa[1]!.toString("hex") + "\n", { mode: 0o600 });
-  const guardian = await run("guardian ECDSA", ["guardian", "--profile", "audit", "--index", "0", "--algorithm",
-    "ecdsa", "--new-ecdsa-file", newKeyPath]);
-  assert.equal(guardian.after.guardianSetVersion, "1");
+  try {
+    const guardian = await run("guardian ECDSA", ["guardian", "--profile", "audit", "--index", "0", "--algorithm",
+      "ecdsa", "--new-ecdsa-file", newKeyPath]);
+    assert.equal(guardian.after.guardianSetVersion, "1");
+  } finally {
+    await rm(newKeyPath, { force: true });
+  }
   const migrated = await run("migrate to HYBRID", ["migrate", "--profile", "audit"]);
   assert.equal(migrated.after.mode, "HYBRID");
 
@@ -269,16 +278,31 @@ test("live CLI captures complete Anvil and Rundler request/response bodies with 
   const profiles = join(local, "profiles");
   const profileFiles = await readdir(profiles);
   assert.deepEqual(profileFiles.sort(), ["audit.json", "imported.json", "journey.json"]);
+  const profileOwners = new Map<string, string>();
   for (const file of profileFiles) {
     const body = await readFile(join(profiles, file));
     profileBodies.push(body);
-    assert.deepEqual(Object.keys(JSON.parse(body.toString("utf8"))).sort(), fields);
+    const profile = JSON.parse(body.toString("utf8"));
+    assert.deepEqual(Object.keys(profile).sort(), fields);
+    profileOwners.set(file, profile.ecdsaAddress);
   }
   const keystore = join(local, "keystore");
-  for (const file of await readdir(keystore)) {
+  const keyFiles = (await readdir(keystore)).sort();
+  assert.deepEqual(keyFiles, [profileOwners.get("audit.json") + ".key", demo.created.ecdsaAddress + ".key"].sort());
+  assert.equal(profileOwners.get("imported.json"), predicted.ecdsaAddress);
+  for (const file of keyFiles) {
     const value = (await readFile(join(keystore, file), "ascii")).trim();
     assert.ok(/^[a-f0-9]{64}$/u.test(value));
-    ecdsa.push(Buffer.from(value, "hex"));
+    const secret = Buffer.from(value, "hex");
+    ecdsa.push(secret);
+    const signer = createLocalEcdsaSigner(secret);
+    try { assert.equal(file, signer.address + ".key"); } finally { signer.destroy(); }
+  }
+  const generatedKeyBodies = await Promise.all(keyFiles.map((file) => readFile(join(keystore, file))));
+  try {
+    assertIsolated([["CLI keystore", generatedKeyBodies]], ecdsa.slice(0, 2), []);
+  } finally {
+    for (const body of generatedKeyBodies) body.fill(0);
   }
   const records = (await readdir(daemon.root)).filter((file) => file.endsWith(".qsk"));
   assert.equal(records.length, 6);
@@ -302,6 +326,7 @@ test("live CLI captures complete Anvil and Rundler request/response bodies with 
     verified, captures: Object.fromEntries(captures.map(([name, lane]) =>
       [name, { requestBodies: lane.requests.length, responseBodies: lane.responses.length, methods: Object.fromEntries(lane.methods) }])),
     outputStreams: outputs.length, profileCount: profileBodies.length, ecdsaCanaries: ecdsa.length,
+    externalEcdsaCanaries: 2, generatedEcdsaCanaries: keyFiles.length,
     expandedMldsaCanaries: expanded.length, mldsaFragmentBytes: 16, keyMatches: 0,
     controls: demo.negative.map(({ control, code, unchanged, enforcement }: Record<string, unknown>) => ({ control, code, unchanged, enforcement })),
     ...(canonical && { canonicalControl: demo.canonicalCap }),
