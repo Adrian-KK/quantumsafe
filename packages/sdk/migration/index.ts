@@ -63,8 +63,8 @@ function matchingDigest(result: { digest: Uint8Array; signature: Uint8Array }, e
 }
 
 function hasReadyKey(snapshot: WalletSnapshot) {
-  const { ready, keyVersion, keyId, publicKeyHash } = snapshot.registry;
-  if (!ready || keyVersion === 0n || keyId === ZERO_WORD || publicKeyHash === ZERO_WORD) {
+  const { ready, keyVersion, keyId, publicKeyHash, paramSet } = snapshot.registry;
+  if (!ready || keyVersion === 0n || keyId === ZERO_WORD || publicKeyHash === ZERO_WORD || paramSet !== 0) {
     throw new Error("The account has no ready ML-DSA key");
   }
 }

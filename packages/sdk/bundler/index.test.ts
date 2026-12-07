@@ -77,6 +77,37 @@ test("Bundler client uses all five v0.7 RPC methods and expanded UserOperations"
   assert.equal(await client.getUserOperationReceipt(hash), null);
 });
 
+test("Bundler client accepts Rundler gas estimates with null paymaster limits", async (t) => {
+  const result = {
+    preVerificationGas: "0x1", verificationGasLimit: "0x2", callGasLimit: "0x3",
+    paymasterVerificationGasLimit: null, paymasterPostOpGasLimit: null,
+  };
+  const endpoint = await serve(t, (_, res) => {
+    res.end(JSON.stringify({ jsonrpc: "2.0", id: 1, result }));
+  });
+  const client = new BundlerClient(endpoint);
+  assert.deepEqual(await client.estimateUserOperationGas(op, point), {
+    preVerificationGas: 1n, verificationGasLimit: 2n, callGasLimit: 3n,
+  });
+});
+
+test("Bundler client accepts mined Rundler receipts with an empty reason", async (t) => {
+  const paymaster = "0x0000000000000000000000000000000000000000";
+  const receipt = { transactionHash: hash, status: "0x1" };
+  const result = {
+    userOpHash: hash, entryPoint: point, sender: op.sender, nonce: op.nonce, paymaster,
+    actualGasUsed: "0x11", actualGasCost: "0x12", success: true, reason: "", status: "mined", logs: [], receipt,
+  };
+  const endpoint = await serve(t, (_, res) => {
+    res.end(JSON.stringify({ jsonrpc: "2.0", id: 1, result }));
+  });
+  const client = new BundlerClient(endpoint);
+  assert.deepEqual(await client.getUserOperationReceipt(hash), {
+    userOpHash: hash, entryPoint: point, sender: op.sender, nonce: 1n, paymaster,
+    actualGasUsed: 17n, actualGasCost: 18n, success: true, logs: [], receipt,
+  });
+});
+
 test("loopback RPC rejects external endpoints and reports timeouts, HTTP, JSON and RPC errors", async (t) => {
   for (const endpoint of ["http://localhost:3000", "http://127.1:3000", "https://127.0.0.1:3000", "http://127.0.0.1@elsewhere.test"]) {
     assert.throws(() => new LoopbackRpcClient(endpoint), /127\.0\.0\.1/u);

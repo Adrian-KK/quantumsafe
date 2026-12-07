@@ -67,6 +67,10 @@ function requiredObject(value: unknown): Record<string, unknown> {
 export class BundlerClient {
   readonly #rpc: LoopbackRpcClient;
 
+  /**
+   * Set `timeoutMs` to 150_000 for Rundler with the JS tracer enabled.
+   * Dual ML-DSA validation reached 52.844 seconds in Phase 7 T2, beyond the 15-second default.
+   */
   constructor(endpoint: string, timeoutMs?: number) {
     this.#rpc = new LoopbackRpcClient(endpoint, timeoutMs);
   }
@@ -94,10 +98,10 @@ export class BundlerClient {
         preVerificationGas: quantity(gas.preVerificationGas),
         verificationGasLimit: quantity(gas.verificationGasLimit, 128),
         callGasLimit: quantity(gas.callGasLimit, 128),
-        ...(gas.paymasterVerificationGasLimit !== undefined && {
+        ...(gas.paymasterVerificationGasLimit != null && {
           paymasterVerificationGasLimit: quantity(gas.paymasterVerificationGasLimit, 128),
         }),
-        ...(gas.paymasterPostOpGasLimit !== undefined && {
+        ...(gas.paymasterPostOpGasLimit != null && {
           paymasterPostOpGasLimit: quantity(gas.paymasterPostOpGasLimit, 128),
         }),
       };
@@ -132,7 +136,7 @@ export class BundlerClient {
         actualGasCost: quantity(r.actualGasCost), actualGasUsed: quantity(r.actualGasUsed),
         success: r.success, logs: r.logs, receipt: requiredObject(r.receipt),
         ...(r.paymaster != null && r.paymaster !== "0x" && { paymaster: hex(bytes(r.paymaster, 20)) }),
-        ...(r.reason != null && { reason: hex(bytes(r.reason)) }),
+        ...(r.reason != null && r.reason !== "" && { reason: hex(bytes(r.reason)) }),
       };
     }));
   }

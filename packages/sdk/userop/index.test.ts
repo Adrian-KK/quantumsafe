@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { secp256k1 } from "@noble/curves/secp256k1.js";
 import type { RpcUserOperation } from "../types/index.ts";
 import { encodeManagementCall, encodeSignatureEnvelope, fromRpcUserOperation, toRpcUserOperation } from "./index.ts";
-import { EMPTY, hex, word, ZERO_WORD } from "./abi.ts";
+import { EMPTY, hex, rpcQuantity, word, ZERO_WORD } from "./abi.ts";
 
 const address = hex(Buffer.alloc(20, 1));
 const basic: RpcUserOperation = {
@@ -11,6 +11,12 @@ const basic: RpcUserOperation = {
   verificationGasLimit: "0x333", preVerificationGas: "0x444", maxFeePerGas: "0x555",
   maxPriorityFeePerGas: "0x666", signature: EMPTY,
 };
+
+test("rpcQuantity rejects negative values and formats nonnegative values", () => {
+  assert.throws(() => rpcQuantity(-1n), RangeError);
+  assert.equal(rpcQuantity(0n), "0x0");
+  assert.equal(rpcQuantity(16n), "0x10");
+});
 
 test("v0.7 minimal and expanded RPC operations round-trip", () => {
   const expanded: RpcUserOperation = {

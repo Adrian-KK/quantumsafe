@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dynamic, hex, selector, tuple, word } from "../userop/abi.ts";
+import { addressWord, dynamic, hex, selector, tuple, word } from "../userop/abi.ts";
 import { decodeBundlerError, decodeRevert } from "./errors.ts";
 
 // QuantumSafeAccount build ABI includes the inherited and inlined errors.
@@ -31,6 +31,34 @@ for (const signature of signatures) {
   });
 }
 
+test("decodes InvalidPrecomputedData(address) with canonical address padding", () => {
+  const code = "0x3bec5094";
+  const address = "0x1234567890abcdef1234567890abcdef12345678";
+  const encoded = addressWord(address).toString("hex");
+  const error = decodeBundlerError({ code: -32500, message: "validation failure", data: `${code}${encoded}` });
+  assert.deepEqual(error.revert, {
+    selector: code, signature: "InvalidPrecomputedData(address)", args: [address],
+    message: `The ML-DSA precomputed data is invalid (${address})`,
+  });
+  assert.ok(error.message.includes(address));
+
+  for (const malformed of [encoded.slice(2), `${encoded}00`, `01${encoded.slice(2)}`]) {
+    const revert = decodeRevert(`${code}${malformed}`);
+    assert.equal(revert?.signature, "InvalidPrecomputedData(address)");
+    assert.equal(revert.args, undefined);
+  }
+});
+
+test("decodes InvalidSignatureLength() and InvalidKeyFactory() from MLDSAValidator", () => {
+  assert.deepEqual(decodeRevert("0x4be6321b"), {
+    selector: "0x4be6321b", signature: "InvalidSignatureLength()",
+    message: "The ML-DSA signature has an invalid length",
+  });
+  assert.deepEqual(decodeRevert("0x67f839c8"), {
+    selector: "0x67f839c8", signature: "InvalidKeyFactory()", message: "The ML-DSA key factory is invalid",
+  });
+});
+
 const entryPoint = [
   ["AA21", /prefund/u], ["AA22", /validity window/u], ["AA23", /validation reverted/u],
   ["AA24", /signature verification/u], ["AA25", /nonce/u], ["AA26", /verificationGasLimit/u],
@@ -50,7 +78,7 @@ const rpc = [
   [-32602, /RPC parameters/u], [-32603, /Internal JSON-RPC/u], [-32500, /EntryPoint validation/u],
   [-32501, /Paymaster validation/u], [-32502, /ERC-7562/u], [-32503, /validity window/u],
   [-32504, /throttled or banned/u], [-32505, /unstake delay/u], [-32506, /aggregator/u],
-  [-32507, /signature check failed/u], [-32508, /Paymaster deposit/u],
+  [-32507, /signature check failed/u], [-32508, /Paymaster deposit/u], [-32521, /UserOperation execution reverted/u],
 ] as const;
 
 for (const [code, text] of rpc) {

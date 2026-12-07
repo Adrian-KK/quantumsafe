@@ -11,14 +11,17 @@ const accountErrors = {
   "InvalidEntryPoint()": "The EntryPoint address is invalid",
   "InvalidEnvelope()": "The signature envelope is invalid",
   "InvalidGuardianIndex()": "The guardian index is out of bounds",
+  "InvalidKeyFactory()": "The ML-DSA key factory is invalid",
   "InvalidMLDSAValidator()": "The ML-DSA validator address is invalid",
   "InvalidManagementPayload()": "The management payload is invalid",
   "InvalidOwner()": "The initial ECDSA owner is invalid",
+  "InvalidPrecomputedData(address)": "The ML-DSA precomputed data is invalid",
   "InvalidProofOfPossession()": "The new key's proof of possession failed",
   "InvalidPublicKeyHash()": "The public key does not match its hash",
   "InvalidPublicKeyLength()": "The public key has an invalid length",
   "InvalidReplacementKey()": "The replacement key is invalid or unchanged",
   "InvalidSelector()": "The management call has an invalid selector",
+  "InvalidSignatureLength()": "The ML-DSA signature has an invalid length",
   "MigrationTargetMismatch()": "The migration target does not match the registered key",
   "NoIndependentPoP()": "This operation has no independent proof of possession",
   "NonCanonicalABI()": "The call or signature uses noncanonical ABI encoding",
@@ -64,13 +67,14 @@ const rpcErrors: Readonly<Record<number, string>> = {
   [-32506]: "Unsupported signature aggregator",
   [-32507]: "UserOperation signature check failed",
   [-32508]: "Paymaster deposit is insufficient for pending UserOperations",
+  [-32521]: "UserOperation execution reverted",
 };
 
 export interface DecodedRevert {
   selector: RpcHex;
   message: string;
   signature?: string;
-  args?: readonly number[];
+  args?: readonly (number | RpcHex)[];
   reason?: string;
   opIndex?: bigint;
   inner?: DecodedRevert;
@@ -113,6 +117,10 @@ function decodeRevertAt(value: unknown, depth: number): DecodedRevert | undefine
         result.args = [Number(arg)];
         result.message += ` (${arg})`;
       }
+    } else if (known.signature.endsWith("(address)") && body.length === 32 && bigEndian(body.subarray(0, 12)) === 0n) {
+      const arg = hex(body.subarray(12));
+      result.args = [arg];
+      result.message += ` (${arg})`;
     }
     return result;
   }

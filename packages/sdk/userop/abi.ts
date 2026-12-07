@@ -32,6 +32,7 @@ export function quantity(value: unknown, bits = 256): bigint {
 }
 
 export function rpcQuantity(value: bigint): RpcHex {
+  if (value < 0n) throw new RangeError("RPC quantity cannot be negative");
   return `0x${value.toString(16)}`;
 }
 

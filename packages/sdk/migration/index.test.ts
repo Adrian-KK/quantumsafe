@@ -124,3 +124,14 @@ test("a mismatched active ML-DSA handle fails before authorization", async (t) =
     /handle does not match/u);
   assert.deepEqual(events, ["getKey"]);
 });
+
+test("migration rejects a ready key with an unsupported parameter set before signing", async (t) => {
+  const { events, signer, active, mock } = harness(t);
+  const state = snapshot(Mode.Hybrid, signer.address, hex(active.pkHash), 0n);
+  const workflow = new MigrationOrchestrator({
+    async readSnapshot() { return { ...state, registry: { ...state.registry, paramSet: 1 } }; },
+  }, mock, account, point);
+  await assert.rejects(workflow.migrateHybridToPQ({ gas, ecdsa: signer, mldsaKeyHandle: active.keyHandle }),
+    /no ready ML-DSA key/u);
+  assert.deepEqual(events, []);
+});
