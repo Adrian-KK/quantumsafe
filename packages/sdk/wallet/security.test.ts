@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { secp256k1 } from "@noble/curves/secp256k1.js";
 import { bigEndian, hex, word } from "../userop/abi.ts";
+import { assertCanonicalEcdsa } from "./index.ts";
 import { createLocalEcdsaSigner, normalizeEcdsaSignature, recoverEcdsaAddress } from "./ecdsa.ts";
 import { loadTestAccountProfile, profileDirectory, saveTestAccountProfile } from "./profiles.ts";
 
@@ -49,6 +50,36 @@ test("a high-s counterpart normalizes to the original low-s signature and flips 
     alternate[64] = 29;
     assert.throws(() => normalizeEcdsaSignature(alternate), /recovery byte/u);
     assert.throws(() => normalizeEcdsaSignature(Buffer.alloc(65)), /scalar/u);
+  } finally {
+    owner.destroy();
+  }
+});
+
+test("strict ECDSA rejects high-s and raw parity while normalization remains permissive", () => {
+  const secret = secp256k1.utils.randomSecretKey();
+  const owner = createLocalEcdsaSigner(secret);
+  secret.fill(0);
+  try {
+    const digest = randomBytes(32);
+    const canonical = owner.signDigest(digest);
+    assert.doesNotThrow(() => assertCanonicalEcdsa(canonical));
+
+    const high = Buffer.concat([canonical.subarray(0, 32),
+      word(secp256k1.Point.Fn.ORDER - bigEndian(canonical.subarray(32, 64))),
+      Uint8Array.of(canonical[64] === 27 ? 28 : 27)]);
+    assert.throws(() => assertCanonicalEcdsa(high), /low-s/u);
+    assert.deepEqual(normalizeEcdsaSignature(high), canonical);
+    assert.equal(recoverEcdsaAddress(digest, high), owner.address);
+
+    const rawParity = Buffer.from(canonical);
+    for (const parity of [0, 1]) {
+      rawParity[64] = parity;
+      assert.throws(() => assertCanonicalEcdsa(rawParity), /recovery byte/u);
+      assert.equal(normalizeEcdsaSignature(rawParity)[64], 27 + parity);
+    }
+    rawParity[64] = canonical[64]! - 27;
+    assert.deepEqual(normalizeEcdsaSignature(rawParity), canonical);
+    assert.equal(recoverEcdsaAddress(digest, rawParity), owner.address);
   } finally {
     owner.destroy();
   }

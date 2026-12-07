@@ -4,23 +4,36 @@ import type { RpcHex } from "../types/index.ts";
 import { bigEndian, hex, word } from "../userop/abi.ts";
 
 const order = secp256k1.Point.Fn.ORDER;
+const halfOrder = order / 2n;
 
 export interface EcdsaSigner {
   readonly address: RpcHex;
   signDigest(digest: Uint8Array): Uint8Array;
 }
 
-/** Normalize Ethereum r || s || v, flipping the recovery parity when s is reflected. */
-export function normalizeEcdsaSignature(signature: Uint8Array): Buffer {
+function readSignature(signature: Uint8Array, requireCanonicalV: boolean) {
   if (signature.length !== 65) throw new TypeError("Expected a 65-byte ECDSA signature");
-  const r = bigEndian(signature.subarray(0, 32));
-  const s = bigEndian(signature.subarray(32, 64));
   const v = signature[64]!;
   const parity = v === 27 || v === 28 ? v - 27 : v;
-  if (r === 0n || r >= order || s === 0n || s >= order || (parity !== 0 && parity !== 1)) {
-    throw new TypeError("Invalid ECDSA signature scalar or recovery byte");
+  if (requireCanonicalV ? v !== 27 && v !== 28 : parity !== 0 && parity !== 1) {
+    throw new TypeError("Invalid ECDSA recovery byte");
   }
-  const high = s > order / 2n;
+  const r = bigEndian(signature.subarray(0, 32));
+  const s = bigEndian(signature.subarray(32, 64));
+  if (r === 0n || r >= order || s === 0n || s >= order) throw new TypeError("Invalid ECDSA signature scalar");
+  return { s, parity };
+}
+
+/** Check the scalar bounds, low-s form, and Ethereum v required by the on-chain validator. */
+export function assertCanonicalEcdsa(signature: Uint8Array): void {
+  const { s } = readSignature(signature, true);
+  if (s > halfOrder) throw new TypeError("ECDSA signature must use low-s form");
+}
+
+/** Normalize Ethereum r || s || v, flipping the recovery parity when s is reflected. */
+export function normalizeEcdsaSignature(signature: Uint8Array): Buffer {
+  const { s, parity } = readSignature(signature, false);
+  const high = s > halfOrder;
   return Buffer.concat([
     signature.subarray(0, 32), word(high ? order - s : s), Uint8Array.of(27 + (high ? parity ^ 1 : parity)),
   ]);

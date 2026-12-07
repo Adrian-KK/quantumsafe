@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import type { Mode, Operation, PopRequest, RpcHex } from "../types/index.ts";
+import { snapshot, zeroAddress } from "../migration/fixtures.test-helper.ts";
+import { MigrationOrchestrator } from "../migration/index.ts";
+import type { ReplacementKey, SigningOptions } from "../migration/index.ts";
+import { ECDSA_SECP256K1, ML_DSA_44, Mode, Operation } from "../types/index.ts";
+import type { PopRequest, RpcHex } from "../types/index.ts";
+import type { GuardianState, WalletSnapshot } from "../wallet/state.ts";
 import { bigEndian, bytes, EMPTY, hex, word, ZERO_WORD } from "./abi.ts";
 import { encodeManagementCall, encodeSignatureEnvelope, getUserOpHash, packGasBudget, popDigest, signingDigest } from "./index.ts";
 import type { ManagementOperation } from "./index.ts";
@@ -12,6 +17,9 @@ interface Vector {
   mode: Mode;
   nonce: number;
   epoch: number;
+  keyVersionBefore: number;
+  guardianVersionBefore: number;
+  expected: string;
   callData: RpcHex;
   signature: RpcHex;
   userOpHash: RpcHex;
@@ -25,10 +33,12 @@ interface Vector {
 }
 
 const source = readFileSync(new URL("../../../contracts/test/fixtures/phase6-migration.json", import.meta.url));
+const sourceSha256 = readFileSync(new URL("./phase6-migration.sha256", import.meta.url), "utf8").trim();
 const fixture = JSON.parse(source.toString("utf8")) as {
   chainId: number;
   entryPoint: RpcHex;
   recipient: RpcHex;
+  keys: Record<string, { material: RpcHex; pkHash: RpcHex; algorithm: number }>;
   accounts: Record<string, { address: RpcHex; keyId: RpcHex; cases: Record<string, Vector> }>;
 };
 
@@ -98,9 +108,16 @@ function popFields(op: ManagementOperation, keyId: RpcHex) {
   }
 }
 
+function gasBudget(vector: Vector): SigningOptions["gas"] {
+  return {
+    verificationGasLimit: BigInt(vector.verificationGas), callGasLimit: BigInt(vector.callGas),
+    preVerificationGas: BigInt(vector.preVerificationGas), maxPriorityFeePerGas: 1_000_000_000n,
+    maxFeePerGas: 2_000_000_000n,
+  };
+}
+
 test("Phase 6 vectors match byte-for-byte across all 72 account cases", () => {
-  assert.equal(createHash("sha256").update(source).digest("hex"),
-    ["accff3edd3fff23dc0e977dc0c2fcc290", "b6f1e60d3d67baf257a4ca51f61cbce"].join(""));
+  assert.equal(createHash("sha256").update(source).digest("hex"), sourceSha256);
   const chainId = BigInt(fixture.chainId);
   const operations = new Set();
   let count = 0;
@@ -127,9 +144,7 @@ test("Phase 6 vectors match byte-for-byte across all 72 account cases", () => {
       compare(signature, vector.signature, `${id} signature`);
       const packed = {
         sender: account.address, nonce: BigInt(vector.nonce), initCode: EMPTY, callData, paymasterAndData: EMPTY, signature,
-        ...packGasBudget({ verificationGasLimit: BigInt(vector.verificationGas), callGasLimit: BigInt(vector.callGas),
-          preVerificationGas: BigInt(vector.preVerificationGas), maxPriorityFeePerGas: 1_000_000_000n,
-          maxFeePerGas: 2_000_000_000n }),
+        ...packGasBudget(gasBudget(vector)),
       };
       const hash = getUserOpHash(packed, fixture.entryPoint, chainId);
       compare(hash, vector.userOpHash, `${id} UserOp hash`);
@@ -160,4 +175,119 @@ test("Phase 6 vectors match byte-for-byte across all 72 account cases", () => {
   assert.equal(count, 72);
   assert.ok(popCount > 0);
   assert.deepEqual([...operations].sort(), [0, 1, 2, 3, 4]);
+});
+
+// Public key labels and guardian choices come from the Phase 6 fixture journey.
+// The calldata is used only to retrieve the precomputed replacement proof.
+const managementCases: Record<string, { owner?: string; replacement?: string; guardianIndex?: number }> = {
+  register: { owner: "owner1", replacement: "key1" },
+  legacyToHybrid: { owner: "owner1", replacement: "key1" },
+  hybridToPQ: { owner: "owner2" },
+  legacyECDSARotate: { owner: "owner1", replacement: "owner2" },
+  hybridECDSARotate: { owner: "owner1", replacement: "owner2" },
+  hybridMLDSARotate: { owner: "owner2", replacement: "key2" },
+  pqMLDSARotate: { replacement: "key3" },
+  legacyMLDSAGuardian: { owner: "owner1", replacement: "g2", guardianIndex: 2 },
+  legacyGuardian: { owner: "owner1", replacement: "guardian", guardianIndex: 2 },
+  hybridECDSAGuardian: { owner: "owner1", replacement: "guardianAlt", guardianIndex: 2 },
+  hybridGuardian0: { owner: "owner2", replacement: "g0", guardianIndex: 0 },
+  hybridGuardian1: { owner: "owner2", replacement: "g1", guardianIndex: 1 },
+  hybridGuardian2: { owner: "owner2", replacement: "g2", guardianIndex: 2 },
+  pqGuardian: { replacement: "g3", guardianIndex: 0 },
+};
+
+function fixtureHandle(label: string) {
+  return Buffer.from(label).toString("hex").padStart(32, "0");
+}
+
+function fixtureGuardian(label?: string): GuardianState {
+  const key = label === undefined ? undefined : fixture.keys[label]!;
+  return {
+    configured: key !== undefined, algorithm: key?.algorithm ?? 0, pkHash: key?.pkHash ?? ZERO_WORD,
+    ecdsaAddress: key?.algorithm === ECDSA_SECP256K1 ? key.material : zeroAddress,
+    aCodeHash: ZERO_WORD, tCodeHash: ZERO_WORD,
+  };
+}
+
+test("Phase 6 successful management vectors match through MigrationOrchestrator", async () => {
+  const keysByHandle = new Map(Object.entries(fixture.keys).map(([label, key]) => [fixtureHandle(label), key]));
+  for (const [label, account] of Object.entries(fixture.accounts)) {
+    const supported = Object.entries(account.cases)
+      .filter(([, vector]) => vector.expected === "success" && vector.operation !== Operation.Execute)
+      .map(([name]) => name);
+    assert.deepEqual(supported.sort(), Object.keys(managementCases).sort(), `${label} management coverage`);
+
+    for (const [name, { owner, replacement, guardianIndex }] of Object.entries(managementCases)) {
+      const id = `${label}/${name}`;
+      const vector = account.cases[name]!;
+      const active = vector.keyVersionBefore === 0 ? undefined : `key${vector.keyVersionBefore}`;
+      const ownerAddress = owner === undefined ? zeroAddress : fixture.keys[owner]!.material;
+      const activeHash = active === undefined ? ZERO_WORD : fixture.keys[active]!.pkHash;
+      const base = snapshot(vector.mode, ownerAddress, activeHash, BigInt(vector.nonce), active !== undefined);
+      const guardianVersion = vector.guardianVersionBefore;
+      const state: WalletSnapshot = {
+        ...base, account: hex(bytes(account.address, 20)), entryPoint: hex(bytes(fixture.entryPoint, 20)),
+        chainId: BigInt(fixture.chainId), derivedKeyId: account.keyId,
+        registry: { ...base.registry, keyId: active === undefined ? ZERO_WORD : account.keyId,
+          keyVersion: BigInt(vector.keyVersionBefore), policyEpoch: BigInt(vector.epoch) },
+        guardianSetVersion: BigInt(guardianVersion),
+        guardians: [fixtureGuardian(guardianVersion >= 2 ? "g0" : undefined),
+          fixtureGuardian(guardianVersion >= 3 ? "g1" : undefined),
+          fixtureGuardian(guardianVersion >= 4 ? "g2" : guardianVersion >= 1 ? "guardian" : undefined)],
+      };
+
+      const op = input(vector);
+      assert.ok("newKeyPoP" in op);
+      const envelope = bytes(vector.signature).subarray(32);
+      const signature = (kind: "PoP" | "authorization", digest: Uint8Array, proof: RpcHex) => {
+        compare(hex(digest), kind === "PoP" ? vector.popDigest : vector.signingDigest, `${id} ${kind} digest`);
+        return bytes(proof);
+      };
+      const signingKey = replacement === undefined ? undefined : fixture.keys[replacement]!;
+      const key: ReplacementKey | undefined = signingKey === undefined ? undefined :
+        signingKey.algorithm === ECDSA_SECP256K1
+          ? { algorithm: ECDSA_SECP256K1, signer: { address: signingKey.material,
+            signDigest: (digest) => signature("PoP", digest, op.newKeyPoP) } }
+          : { algorithm: ML_DSA_44, keyHandle: fixtureHandle(replacement!) };
+      const options: SigningOptions = {
+        gas: gasBudget(vector),
+        ...(owner !== undefined && { ecdsa: { address: ownerAddress,
+          signDigest: (digest: Uint8Array) => signature("authorization", digest, tail(envelope, 6)) } }),
+        ...(active !== undefined && { mldsaKeyHandle: fixtureHandle(active) }),
+      };
+      const orchestrator = new MigrationOrchestrator({ async readSnapshot() { return state; } }, {
+        async getKey(keyHandle) {
+          const metadata = keysByHandle.get(keyHandle);
+          assert.ok(metadata && metadata.algorithm === ML_DSA_44, `${id} ML-DSA fixture key`);
+          return { keyHandle, algorithm: ML_DSA_44, publicKey: bytes(metadata.material), pkHash: bytes(metadata.pkHash) };
+        },
+        async signPoP(handle, request) {
+          assert.equal(handle, fixtureHandle(replacement!), `${id} proof key`);
+          const digest = popDigest(request);
+          return { digest, signature: signature("PoP", digest, op.newKeyPoP),
+            confirmation: { ...request, operation: name } };
+        },
+        async signUserOp(handle, request) {
+          assert.equal(handle, options.mldsaKeyHandle, `${id} authorization key`);
+          const digest = signingDigest(request);
+          return { digest, signature: signature("authorization", digest, tail(envelope, 7)),
+            confirmation: { ...request, operation: name } };
+        },
+      }, state.account, state.entryPoint);
+
+      const signed = await (() => {
+        switch (op.operation) {
+          case Operation.Register: return orchestrator.registerCandidate(fixtureHandle(replacement!), options);
+          case Operation.Migrate: return vector.mode === Mode.Legacy
+            ? orchestrator.migrateLegacyToHybrid(fixtureHandle(replacement!), options)
+            : orchestrator.migrateHybridToPQ(options);
+          case Operation.Rotate: return orchestrator.rotateKey(key!, options);
+          case Operation.GuardianConfig: return orchestrator.configureGuardian(guardianIndex!, key!, options);
+        }
+      })();
+      compare(signed.userOperation.callData, vector.callData, `${id} orchestrated calldata`);
+      compare(signed.userOpHash, vector.userOpHash, `${id} orchestrated UserOp hash`);
+      compare(signed.userOperation.signature, vector.signature, `${id} orchestrated signature envelope`);
+    }
+  }
 });

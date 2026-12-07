@@ -1,6 +1,7 @@
 import { keccak } from "../signer/digest.ts";
 import { ECDSA_SECP256K1, ML_DSA_44, Mode, Operation, PUBLIC_KEY_BYTES, SIGNATURE_BYTES } from "../types/index.ts";
 import type { PackedUserOperation, RpcHex, RpcUserOperation } from "../types/index.ts";
+import { assertCanonicalEcdsa } from "../wallet/ecdsa.ts";
 import { addressWord, bigEndian, bytes, dynamic, EMPTY, hex, quantity, rpcQuantity, selector, tuple, uint, word, ZERO_WORD } from "./abi.ts";
 
 export type { PackedUserOperation, RpcUserOperation } from "../types/index.ts";
@@ -205,7 +206,7 @@ export function encodeSignatureEnvelope(envelope: SignatureEnvelope): RpcHex {
   }
   const ecdsa = bytes(envelope.ecdsaSignature, mode === Mode.PostQuantum ? 0 : 65);
   const mldsa = bytes(envelope.mldsaSignature, mode === Mode.Legacy ? 0 : SIGNATURE_BYTES);
-  if (ecdsa.length && ecdsa[64] !== 27 && ecdsa[64] !== 28) throw new TypeError("Invalid ECDSA recovery byte");
+  if (ecdsa.length) assertCanonicalEcdsa(ecdsa);
   const encoded = tuple(word(version), word(mode), key, word(policyEpoch, 64), word(validAfter, 48),
     word(validUntil, 48), dynamic(ecdsa), dynamic(mldsa));
   return hex(Buffer.concat([word(32), encoded]));

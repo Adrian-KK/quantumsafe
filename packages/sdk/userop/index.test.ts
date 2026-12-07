@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { secp256k1 } from "@noble/curves/secp256k1.js";
 import type { RpcUserOperation } from "../types/index.ts";
 import { encodeManagementCall, encodeSignatureEnvelope, fromRpcUserOperation, toRpcUserOperation } from "./index.ts";
 import { EMPTY, hex, word, ZERO_WORD } from "./abi.ts";
@@ -50,4 +51,15 @@ test("management and envelope encoders enforce Solidity field widths and recover
   };
   assert.throws(() => encodeSignatureEnvelope(envelope), /SignatureEnvelope/u);
   assert.throws(() => encodeSignatureEnvelope({ ...envelope, validUntil: 8 }), /recovery byte/u);
+});
+
+test("signature envelopes reject high-s ECDSA signatures", () => {
+  const halfOrder = secp256k1.Point.Fn.ORDER / 2n;
+  const envelope = {
+    version: 1 as const, mode: 1 as const, keyId: ZERO_WORD, policyEpoch: 1n,
+    validAfter: 0, validUntil: 0, mldsaSignature: EMPTY,
+  };
+  const signature = (s: bigint) => hex(Buffer.concat([word(1), word(s), Uint8Array.of(27)]));
+  assert.doesNotThrow(() => encodeSignatureEnvelope({ ...envelope, ecdsaSignature: signature(halfOrder) }));
+  assert.throws(() => encodeSignatureEnvelope({ ...envelope, ecdsaSignature: signature(halfOrder + 1n) }), /low-s/u);
 });

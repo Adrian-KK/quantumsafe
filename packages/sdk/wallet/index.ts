@@ -1,4 +1,4 @@
-export { createLocalEcdsaSigner, normalizeEcdsaSignature, recoverEcdsaAddress } from "./ecdsa.ts";
+export { assertCanonicalEcdsa, createLocalEcdsaSigner, normalizeEcdsaSignature, recoverEcdsaAddress } from "./ecdsa.ts";
 export type { EcdsaSigner } from "./ecdsa.ts";
 export { loadTestAccountProfile, saveTestAccountProfile } from "./profiles.ts";
 export type { TestAccountProfile } from "./profiles.ts";
