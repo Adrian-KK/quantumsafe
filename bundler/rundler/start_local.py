@@ -106,6 +106,14 @@ def resolve_binaries():
     return anvil_bin, rundler_bin
 
 
+def file_sha256(path):
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def run(profile_name, check_only):
     profile = load_profile(profile_name)
     anvil_bin, rundler_bin = resolve_binaries()
@@ -151,8 +159,13 @@ def run(profile_name, check_only):
         wait_until_ready(anvil, "Anvil", lambda: rpc(ANVIL_PORT, "eth_chainId"))
         mount_fixture(fixture, signer_address)
 
+        rundler_resolved = rundler_bin.resolve(strict=True)
+        rundler_sha256 = file_sha256(rundler_resolved)
+        print(f"Resolved RUNDLER_BIN: {rundler_resolved}", flush=True)
+        print(f"Resolved RUNDLER_BIN_SHA256: {rundler_sha256}", flush=True)
+
         rundler = subprocess.Popen(
-            [rundler_bin, "node", "--chain_spec", str(HERE / "chain-spec.local.toml"),
+            [rundler_resolved, "node", "--chain_spec", str(HERE / "chain-spec.local.toml"),
              "--node_http", f"http://{HOST}:{ANVIL_PORT}", "--metrics.host", HOST],
             env=rundler_env,
         )

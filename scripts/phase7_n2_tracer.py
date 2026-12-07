@@ -79,11 +79,13 @@ Step 0 Design Specification
 from __future__ import annotations
 
 import argparse
+import ast
 from contextlib import ExitStack
 from datetime import datetime, timezone
 import gzip
 import hashlib
 import importlib.util
+import inspect
 import json
 import os
 from pathlib import Path
@@ -93,6 +95,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import tomllib
@@ -180,6 +183,9 @@ EXPECTED_TRACER_TIMEOUT = "90s"
 EXPECTED_PROVIDER_CLIENT_TIMEOUT_SECONDS = "120"
 EXPECTED_RPC_TIMEOUT_SECONDS = "120"
 HTTP_TIMEOUT_SECONDS = 150.0
+RECEIPT_WAIT_HEADROOM_SECONDS = 60.0
+OP020_ABSENT_OOG_VERDICT = "pass (absent => no OOG per tracer semantics)"
+RAW_TRACER_ARCHIVE_POLICY = "all-steps (17/17 per mode, 34/34 per profile)"
 
 # Provenance / diagnostic labels (Fix round 4: S2, S4, N3, N6, M1)
 HARNESS_TRACER_REPLAY_SOURCE = (
@@ -216,6 +222,10 @@ ERC7562_BANNED_OPCODES_OP011 = frozenset({
 ERC7562_CREATION_OPCODES = frozenset({"CREATE", "CREATE2"})
 ERC7562_TRANSIENT_OPCODES = frozenset({"TLOAD", "TSTORE"})
 ERC7562_BALANCE_OPCODES = frozenset({"BALANCE", "SELFBALANCE"})
+# ERC-7562 OP-062 allowed stateless precompiles (refs/erc-7562.md:204-207 & refs/validationTracerV0_7.ts:342-349):
+# core precompiles 0x01..0x11 (1..17) plus RIP-7212 / EIP-7951 P256VERIFY at 0x100 (256).
+ERC7562_PRECOMPILE_RANGE_MAX = 0xFFFF
+ERC7562_ALLOWED_PRECOMPILES_OP062 = frozenset(range(1, 18)) | {0x100}
 
 # Storage slot domains (docs/adr/ADR-013.md:11)
 KEY_REGISTRY_DOMAIN = keccak256(b"QuantumSafe.KeyRegistry.v1")
@@ -665,14 +675,46 @@ def send_impersonated_tx(
     return rcpt
 
 
-def wait_userop_receipt(userop_hash: str, timeout: float = 60.0) -> dict[str, Any]:
+def parse_duration_seconds(duration_str: str) -> float:
+    """Parse a Rundler duration string such as '90s' or '1m30s' into positive seconds."""
+    s = duration_str.strip()
+    if not s:
+        raise ValueError("Empty duration string")
+    m = re.fullmatch(r"(?:(\d+)h)?(?:(\d+)m)?(?:(\d+(?:\.\d+)?)s)?", s)
+    if not m or not any(m.groups()):
+        raise ValueError(f"Unsupported duration format: {duration_str!r}")
+    hours = int(m.group(1) or 0)
+    minutes = int(m.group(2) or 0)
+    secs = float(m.group(3) or 0.0)
+    total = hours * 3600.0 + minutes * 60.0 + secs
+    if total <= 0:
+        raise ValueError(f"Duration must be > 0s, got {duration_str!r}")
+    return total
+
+
+def derive_userop_receipt_wait_seconds(tracer_timeout: str) -> float:
+    """Derive wait_userop_receipt total timeout from loaded profile TRACER_TIMEOUT: tracer + 60s (S-A).
+
+    Nesting rule: tracer (90s) < wait (150s) <= script per-request HTTP timeout (150s).
+    wait_userop_receipt is a polling loop issuing separate eth_getUserOperationReceipt HTTP
+    requests (0.25s sleep), so a 150s total wait does not collide with the 150s per-request timeout.
+    """
+    return parse_duration_seconds(tracer_timeout) + RECEIPT_WAIT_HEADROOM_SECONDS
+
+
+def wait_userop_receipt(userop_hash: str, tracer_timeout: str) -> dict[str, Any]:
+    """Poll eth_getUserOperationReceipt until included or profile-derived timeout expires (S-A)."""
+    timeout = derive_userop_receipt_wait_seconds(tracer_timeout)
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         rcpt = json_rpc(RUNDLER_PORT, "eth_getUserOperationReceipt", [userop_hash])
         if rcpt is not None:
             return rcpt
         time.sleep(0.25)
-    raise RuntimeError(f"Timed out waiting for UserOperation receipt {userop_hash}")
+    raise RuntimeError(
+        f"Timed out waiting for UserOperation receipt {userop_hash} after {timeout:.1f}s "
+        f"(derived from TRACER_TIMEOUT={tracer_timeout!r} + {RECEIPT_WAIT_HEADROOM_SECONDS:.0f}s)"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -853,38 +895,50 @@ def evaluate_tracer_output(
         assertions.append(entry)
 
     levels = tracer_output.get("callsFromEntryPoint") or []
-    # 1. OP-020: callsFromEntryPoint exists and oog is not true.
-    # Per N2: label absent 'oog' key and handleOps-cutoff levelCount>=1 as not-applicable rather than passed.
+    # 1. OP-020: callsFromEntryPoint exists and oog is not true (N-C).
+    # Locked validationTracerV0_7.js (refs/validationTracerV0_7.ts:269-274) only sets `oog: true`
+    # when out-of-gas occurs; an absent `oog` key is therefore positive evidence of no OOG.
     oog_keys_present = any("oog" in lvl for lvl in levels)
     any_oog = any(lvl.get("oog") is True for lvl in levels)
     is_handle_ops_cutoff = bool(trace_method and "handleOps" in trace_method)
-    oog_verdict = "not-applicable" if not oog_keys_present else ("fail" if any_oog else "pass")
-    level_count_verdict = "not-applicable" if is_handle_ops_cutoff else ("pass" if len(levels) >= 1 else "fail")
+    if any_oog:
+        oog_verdict = "fail"
+    elif not oog_keys_present:
+        oog_verdict = OP020_ABSENT_OOG_VERDICT
+    else:
+        oog_verdict = "pass"
+    level_count_verdict = (
+        "not-applicable (handleOps cutoff emits single validation frame)"
+        if is_handle_ops_cutoff
+        else ("pass" if len(levels) >= 1 else "fail")
+    )
+    op020_pass = len(levels) >= 1 and not any_oog
     op020_verdict = (
         "fail"
-        if not (len(levels) >= 1 and not any_oog)
-        else ("not-applicable" if (oog_verdict == "not-applicable" and level_count_verdict == "not-applicable") else "pass")
+        if not op020_pass
+        else (OP020_ABSENT_OOG_VERDICT if not oog_keys_present else "pass")
     )
     add(
         "callsFromEntryPoint_exists_and_no_oog",
         "OP-020",
-        len(levels) >= 1 and not any_oog,
+        op020_pass,
         {
             "levelCount": len(levels),
             "levelCountVerdict": level_count_verdict,
-            "anyOog": any_oog if oog_keys_present else "not-applicable",
+            "anyOog": any_oog,
             "oogKeyPresent": oog_keys_present,
             "oogVerdict": oog_verdict,
         },
         {
-            "levelCount": "not-applicable (handleOps cutoff)" if is_handle_ops_cutoff else ">=1",
-            "anyOog": False if oog_keys_present else "not-applicable (key absent when no OOG)",
+            "levelCount": ">=1",
+            "anyOog": False,
         },
         extra={
             "verdict": op020_verdict,
             "note": (
-                "validationTracerV0_7.js omits 'oog' when false (absent = not-applicable); "
-                "handleOps(BeforeExecution_cutoff) emits a single validation frame so levelCount>=1 is not-applicable."
+                "validationTracerV0_7.js only writes 'oog: true' when an out-of-gas condition triggers "
+                "(refs/validationTracerV0_7.ts:269-274), so absence of 'oog' is positive evidence of no OOG "
+                "(pass (absent => no OOG per tracer semantics))."
             ),
         },
     )
@@ -1059,9 +1113,15 @@ def evaluate_tracer_output(
         },
     )
 
-    # 10. OP-061 / OP-062: no unauthorized value calls; PQ never invokes ecrecover (0x01)
+    # 10. OP-061 / OP-062 + project PQ-no-ecrecover (N-B):
+    # - OP-061: no value-carrying calls except to EntryPoint
+    # - OP-062: any call targeting the EIP-1352 precompile address space (0x0000..0xFFFF) must
+    #           be in the ERC-7562 stateless precompile allow-list (0x01..0x11, 0x100 P256VERIFY)
+    # - Project rule: PQ mode (mode == 3) never invokes ecrecover (0x01)
     calls = tracer_output.get("calls") or []
     value_calls = []
+    allowed_precompile_calls = []
+    disallowed_precompile_calls = []
     ecrecover_calls = []
     for entry in calls:
         if "to" not in entry:
@@ -1075,19 +1135,36 @@ def evaluate_tracer_output(
             val_int = int(val_raw, 16) if val_raw.startswith("0x") else int(val_raw)
         if val_int > 0 and to_addr != ENTRY_POINT_V07.lower():
             value_calls.append({"to": to_addr, "value": val_int})
-        if to_addr in ("0x0000000000000000000000000000000000000001", "0x1"):
+        try:
+            to_int = int(to_addr, 16)
+        except ValueError:
+            to_int = -1
+        if 0 <= to_int <= ERC7562_PRECOMPILE_RANGE_MAX:
+            if to_int in ERC7562_ALLOWED_PRECOMPILES_OP062:
+                allowed_precompile_calls.append({"to": to_addr, "precompileInt": to_int})
+            else:
+                disallowed_precompile_calls.append({"to": to_addr, "precompileInt": to_int})
+        if to_int == 1:
             ecrecover_calls.append(entry)
+    op062_ok = len(disallowed_precompile_calls) == 0
     pq_no_ecrecover = (len(ecrecover_calls) == 0) if mode == 3 else True
     add(
-        "no_unauthorized_value_calls_and_pq_excludes_ecrecover",
-        "OP-061/OP-062",
-        len(value_calls) == 0 and pq_no_ecrecover,
+        "no_unauthorized_value_calls_allowed_precompiles_and_pq_excludes_ecrecover",
+        "OP-061/OP-062 + project PQ-no-ecrecover",
+        len(value_calls) == 0 and op062_ok and pq_no_ecrecover,
         {
             "unauthorizedValueCalls": value_calls,
+            "allowedPrecompileCalls": allowed_precompile_calls,
+            "disallowedPrecompileCalls": disallowed_precompile_calls,
             "ecrecoverCallCount": len(ecrecover_calls),
             "pqEcrecoverVerdict": ("pass" if pq_no_ecrecover else "fail") if mode == 3 else "not-applicable",
         },
-        {"unauthorizedValueCalls": [], "pqEcrecoverCallCount": 0 if mode == 3 else "not-applicable"},
+        {
+            "unauthorizedValueCalls": [],
+            "disallowedPrecompileCalls": [],
+            "allowedPrecompileInts": sorted(ERC7562_ALLOWED_PRECOMPILES_OP062),
+            "pqEcrecoverCallCount": 0 if mode == 3 else "not-applicable",
+        },
     )
 
     # 11. COD-010 harness proxy: pre-submit (latest) vs inclusion-block code-hash sets identical & non-empty (S4)
@@ -1222,9 +1299,13 @@ def assert_no_binary_overrides(env: dict[str, str] | os._Environ[str] | None = N
 
 
 def load_profile_tracer_timeout(repo: Path, profile: str) -> str:
-    """Read TRACER_TIMEOUT from the selected Rundler env profile, falling back to EXPECTED_TRACER_TIMEOUT."""
+    """Read TRACER_TIMEOUT from the selected Rundler env profile; fail loudly if absent (N-H)."""
+    searched: list[Path] = []
     for base in (repo, REPO_GUESS):
         pfile = base / "bundler" / "rundler" / profile
+        if pfile in searched:
+            continue
+        searched.append(pfile)
         if pfile.exists():
             kv = dict(
                 line.split("=", 1)
@@ -1232,9 +1313,17 @@ def load_profile_tracer_timeout(repo: Path, profile: str) -> str:
                 if "=" in line
             )
             val = kv.get("TRACER_TIMEOUT", "").strip()
-            if val:
-                return val
-    return EXPECTED_TRACER_TIMEOUT
+            if not val:
+                raise RuntimeError(
+                    f"TRACER_TIMEOUT is missing or empty in profile file {pfile} "
+                    f"(silent default forbidden per N-H)"
+                )
+            parse_duration_seconds(val)
+            return val
+    raise RuntimeError(
+        f"Profile file '{profile}' not found in {[str(p) for p in searched]} "
+        f"(cannot load TRACER_TIMEOUT; silent default forbidden per N-H)"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -1392,10 +1481,18 @@ def redact_text(text: str, secrets_list: list[str]) -> str:
 ANSI_ESCAPE_RE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 UNSAFE_MODE_RE = re.compile(r"^\s*unsafe_mode:\s*(true|false)\b", re.MULTILINE | re.IGNORECASE)
 ENABLE_UNSAFE_FALLBACK_RE = re.compile(r"^\s*enable_unsafe_fallback:\s*(true|false)\b", re.MULTILINE | re.IGNORECASE)
+RESOLVED_RUNDLER_BIN_RE = re.compile(r"^\s*Resolved RUNDLER_BIN:\s*(\S+)\s*$", re.MULTILINE)
+RESOLVED_RUNDLER_SHA_RE = re.compile(r"^\s*Resolved RUNDLER_BIN_SHA256:\s*([0-9a-fA-F]{64})\s*$", re.MULTILINE)
 BUNDLE_PROPOSAL_GAS_RE = re.compile(
     r"^\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))\s+"
-    r".*?Bundle proposal after gas limit had (\d+) ops and (\d+) gas limit\b",
-    re.MULTILINE,
+    r".*?Bundle proposal after gas limit had (\d+) ops and (\d+) gas limit\b"
+)
+SELECTED_BUNDLE_OPS_RE = re.compile(
+    r"^\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))\s+"
+    r".*?Selected bundle\b.*?Ops:\s*\[([^\]]*)\]"
+)
+SELECTED_BUNDLE_OP_PAIR_RE = re.compile(
+    r"\(\s*(0x[0-9a-fA-F]{40})\s*,\s*(0x[0-9a-fA-F]{64})\s*\)"
 )
 
 
@@ -1414,8 +1511,30 @@ def _parse_iso_utc(ts: str) -> datetime:
     return dt.astimezone(timezone.utc)
 
 
+def parse_resolved_rundler_binary_log(
+    log_text: str,
+    expected_path: str = WSL_RUNDLER_BIN,
+    expected_sha256: str = EXPECTED_RUNDLER_BIN_SHA256,
+) -> dict[str, Any]:
+    """Verify start_local.py logged the exact locked WSL Rundler binary path and SHA-256 (N-G)."""
+    clean = strip_ansi(log_text)
+    path_matches = RESOLVED_RUNDLER_BIN_RE.findall(clean)
+    sha_matches = [m.lower() for m in RESOLVED_RUNDLER_SHA_RE.findall(clean)]
+    path_ok = len(path_matches) == 1 and path_matches[0] == expected_path
+    sha_ok = len(sha_matches) == 1 and sha_matches[0] == expected_sha256.lower()
+    return {
+        "resolvedPathMatches": path_matches,
+        "resolvedSha256Matches": sha_matches,
+        "expectedPath": expected_path,
+        "expectedSha256": expected_sha256.lower(),
+        "resolvedPathVerified": path_ok,
+        "resolvedSha256Verified": sha_ok,
+        "resolvedBinaryVerified": path_ok and sha_ok,
+    }
+
+
 def parse_rundler_startup_log(log_text: str, expected_max_verif_gas: int) -> dict[str, Any]:
-    """Verify raw Rundler startup dump strictly reflects unsafe=false and locked chain-spec fields (M2, N4)."""
+    """Verify raw Rundler startup dump strictly reflects unsafe=false, locked chain-spec, and WSL binary (M2, N4, N-G)."""
     clean = strip_ansi(log_text)
     unsafe_mode_matches = [m.lower() for m in UNSAFE_MODE_RE.findall(clean)]
     enable_unsafe_fallback_matches = [m.lower() for m in ENABLE_UNSAFE_FALLBACK_RE.findall(clean)]
@@ -1442,6 +1561,7 @@ def parse_rundler_startup_log(log_text: str, expected_max_verif_gas: int) -> dic
         re.search(rf"^\s*max_verification_gas:\s*{int(expected_max_verif_gas)}\s*,?\s*$", clean, re.MULTILINE)
     )
     eip7623_seen = bool(re.search(r"^\s*eip7623_enabled:\s*true\s*,?\s*$", clean, re.MULTILINE))
+    resolved_binary = parse_resolved_rundler_binary_log(clean)
 
     return {
         "logByteLength": len(log_text.encode("utf-8")),
@@ -1457,73 +1577,192 @@ def parse_rundler_startup_log(log_text: str, expected_max_verif_gas: int) -> dic
         "expectedMaxVerificationGas": expected_max_verif_gas,
         "maxVerificationGasSeen": max_verif_gas_seen,
         "eip7623Seen": eip7623_seen,
+        "resolvedRundlerBinary": resolved_binary,
         "startupExcerpt": "\n".join(clean.splitlines()[:45]),
     }
 
 
-def parse_bundle_proposal_gas(log_text: str) -> list[tuple[str, int, int]]:
-    """Extract ordered (iso_timestamp, ops_count, proposal_gas_limit) tuples from Rundler logs (M1)."""
+def parse_bundle_proposal_gas(log_text: str) -> dict[str, Any]:
+    """Extract ordered bundle proposal records paired with the next Selected bundle op hash(es) (M1, N-E)."""
     clean = strip_ansi(log_text)
-    return [
-        (ts, int(ops), int(gas))
-        for ts, ops, gas in BUNDLE_PROPOSAL_GAS_RE.findall(clean)
-    ]
+    proposals: list[dict[str, Any]] = []
+    orphan_selected_bundles: list[dict[str, Any]] = []
+    pending: dict[str, Any] | None = None
+
+    for line in clean.splitlines():
+        m_prop = BUNDLE_PROPOSAL_GAS_RE.match(line)
+        if m_prop:
+            if pending is not None:
+                # Previous proposal had no following Selected bundle line before next proposal (orphan/extra).
+                proposals.append(pending)
+            pending = {
+                "timestampUtc": m_prop.group(1),
+                "opsCount": int(m_prop.group(2)),
+                "proposalGasLimit": int(m_prop.group(3)),
+                "opHashes": [],
+                "senders": [],
+                "selectedBundleTimestampUtc": None,
+                "selectedBundleMatched": False,
+            }
+            continue
+
+        m_sel = SELECTED_BUNDLE_OPS_RE.match(line)
+        if m_sel:
+            sel_ts = m_sel.group(1)
+            pairs = SELECTED_BUNDLE_OP_PAIR_RE.findall(m_sel.group(2))
+            senders = [s.lower() for s, _ in pairs]
+            hashes = [h.lower() for _, h in pairs]
+            if pending is not None:
+                pending["senders"] = senders
+                pending["opHashes"] = hashes
+                pending["selectedBundleTimestampUtc"] = sel_ts
+                pending["selectedBundleMatched"] = (
+                    len(hashes) == pending["opsCount"] and len(hashes) > 0
+                )
+                proposals.append(pending)
+                pending = None
+            else:
+                orphan_selected_bundles.append({
+                    "timestampUtc": sel_ts,
+                    "senders": senders,
+                    "opHashes": hashes,
+                })
+
+    if pending is not None:
+        proposals.append(pending)
+
+    return {
+        "proposals": proposals,
+        "orphanSelectedBundles": orphan_selected_bundles,
+    }
 
 
 def match_proposal_gas_to_ops(
     ops: list[tuple[str, dict[str, Any]]],
-    proposals: list[tuple[str, int, int]],
+    parsed_proposals: dict[str, Any],
 ) -> dict[str, Any]:
-    """Pair i-th included op (submit order) with i-th proposal line (log order), cross-checked by timestamp (M1)."""
+    """Pair included ops to Rundler bundle proposals strictly by op hash from Selected bundle (M1, N-E).
+
+    Fail-closed invariants:
+    - Each proposal must pair with the next `Selected bundle ... Ops: [(sender, hash)]` line.
+    - Every op must match by exact `userOpHash` to a unique proposal (0 => missing/mismatch, >1 => duplicate).
+    - Proposal order must match sequential submission order (shuffled => FAIL) and fall inside
+      `[submitStartedAtUtc, receiptObservedAtUtc]` when timestamps are present.
+    - Any extra/orphan proposal line or orphan Selected bundle line fails `allMatched` (and shifts/breaks order).
+    """
+    proposals: list[dict[str, Any]] = list(parsed_proposals.get("proposals") or [])
+    orphan_selected: list[dict[str, Any]] = list(parsed_proposals.get("orphanSelectedBundles") or [])
+
+    unpaired_proposal_indices: list[int] = []
+    by_hash: dict[str, list[tuple[int, dict[str, Any]]]] = {}
+    for prop_idx, prop in enumerate(proposals):
+        if not prop.get("selectedBundleMatched") or len(prop.get("opHashes") or []) != 1:
+            unpaired_proposal_indices.append(prop_idx)
+            continue
+        op_h = str(prop["opHashes"][0]).lower()
+        by_hash.setdefault(op_h, []).append((prop_idx, prop))
+
+    expected_hash_set = {
+        str(op_rec.get("userOpHash", "")).lower()
+        for _, op_rec in ops
+        if op_rec.get("userOpHash")
+    }
+    unknown_proposal_hashes = sorted(h for h in by_hash if h not in expected_hash_set)
+
     matched_count = 0
     unmatched_labels: list[str] = []
+    unmatched_reasons: dict[str, str] = {}
     matched_gases: list[int] = []
     within_target_count = 0
     over_target_count = 0
 
     for idx, (op_label, op_rec) in enumerate(ops):
+        op_hash = str(op_rec.get("userOpHash") or "").lower()
         start_s = op_rec.get("submitStartedAtUtc")
         end_s = op_rec.get("receiptObservedAtUtc")
         matched = False
-        if idx < len(proposals) and start_s and end_s:
-            ts_str, ops_cnt, prop_gas = proposals[idx]
-            try:
-                prop_dt = _parse_iso_utc(ts_str)
-                start_dt = _parse_iso_utc(start_s)
-                end_dt = _parse_iso_utc(end_s)
-                if start_dt <= prop_dt <= end_dt:
-                    matched = True
-                    op_rec["rundlerProposalGasLimit"] = prop_gas
-                    op_rec["rundlerProposalOps"] = ops_cnt
-                    op_rec["rundlerProposalTimestampUtc"] = ts_str
-                    op_rec["proposalMatched"] = True
-                    within = prop_gas <= SELECTION_TARGET_GAS
-                    op_rec["withinDefault05BuilderTarget"] = within
-                    matched_count += 1
-                    matched_gases.append(prop_gas)
-                    if within:
-                        within_target_count += 1
-                    else:
-                        over_target_count += 1
-            except ValueError:
-                matched = False
+        reason = ""
+
+        if not re.fullmatch(r"0x[0-9a-f]{64}", op_hash):
+            reason = f"missing_or_invalid_userOpHash({op_hash!r})"
+        else:
+            candidates = by_hash.get(op_hash, [])
+            if len(candidates) == 0:
+                reason = f"no_proposal_for_op_hash({op_hash})"
+            elif len(candidates) > 1:
+                reason = f"duplicate_proposal_for_op_hash({op_hash}, count={len(candidates)})"
+            else:
+                prop_idx, prop = candidates[0]
+                if prop_idx != idx:
+                    reason = f"order_mismatch_or_shuffled(propIdx={prop_idx}, expectedIdx={idx})"
+                else:
+                    time_ok = True
+                    if start_s and end_s:
+                        try:
+                            prop_dt = _parse_iso_utc(prop["timestampUtc"])
+                            start_dt = _parse_iso_utc(start_s)
+                            end_dt = _parse_iso_utc(end_s)
+                            if not (start_dt <= prop_dt <= end_dt):
+                                time_ok = False
+                                reason = (
+                                    f"proposal_timestamp_outside_op_window("
+                                    f"{prop['timestampUtc']} not in [{start_s}, {end_s}])"
+                                )
+                        except ValueError:
+                            time_ok = False
+                            reason = "invalid_timestamp_format"
+                    if time_ok:
+                        matched = True
+                        prop_gas = int(prop["proposalGasLimit"])
+                        op_rec["rundlerProposalGasLimit"] = prop_gas
+                        op_rec["rundlerProposalOps"] = int(prop["opsCount"])
+                        op_rec["rundlerProposalTimestampUtc"] = prop["timestampUtc"]
+                        op_rec["rundlerSelectedBundleTimestampUtc"] = prop["selectedBundleTimestampUtc"]
+                        op_rec["rundlerProposalMatchedOpHash"] = op_hash
+                        op_rec["proposalMatched"] = True
+                        within = prop_gas <= SELECTION_TARGET_GAS
+                        op_rec["withinDefault05BuilderTarget"] = within
+                        matched_count += 1
+                        matched_gases.append(prop_gas)
+                        if within:
+                            within_target_count += 1
+                        else:
+                            over_target_count += 1
 
         if not matched:
             op_rec["rundlerProposalGasLimit"] = None
             op_rec["proposalMatched"] = False
             op_rec["withinDefault05BuilderTarget"] = False
             unmatched_labels.append(op_label)
+            unmatched_reasons[op_label] = reason or "unmatched"
 
+    count_exact = len(proposals) == len(ops)
+    no_orphans_or_extras = (
+        count_exact
+        and len(unpaired_proposal_indices) == 0
+        and len(orphan_selected) == 0
+        and len(unknown_proposal_hashes) == 0
+    )
     max_prop = max(matched_gases) if matched_gases else None
     margin_gas = (SELECTION_TARGET_GAS - max_prop) if max_prop is not None else None
     margin_pct = round((margin_gas / SELECTION_TARGET_GAS) * 100.0, 2) if margin_gas is not None else None
-    all_matched = (matched_count == len(ops) and len(unmatched_labels) == 0)
+    all_matched = (
+        matched_count == len(ops)
+        and len(unmatched_labels) == 0
+        and no_orphans_or_extras
+    )
     return {
+        "pairingMethod": "exact_op_hash_via_selected_bundle",
         "proposalLineCount": len(proposals),
         "expectedIncludedOpCount": len(ops),
         "matchedOpCount": matched_count,
         "unmatchedOpCount": len(unmatched_labels),
         "unmatchedOpLabels": unmatched_labels,
+        "unmatchedOpReasons": unmatched_reasons,
+        "unpairedProposalCount": len(unpaired_proposal_indices),
+        "orphanSelectedBundleCount": len(orphan_selected),
+        "unknownProposalHashes": unknown_proposal_hashes,
+        "exactCountMatch": count_exact,
         "maxProposalGasLimit": max_prop,
         "selectionTargetGas": SELECTION_TARGET_GAS,
         "targetBuilderRatio": DEFAULT_BUILDER_RATIO,
@@ -1543,8 +1782,8 @@ def reconcile_profile_proposal_gas(
     raw_log_text: str,
     logger: CheckLogger,
 ) -> dict[str, Any]:
-    """Reconcile Rundler proposal gas limits onto every included op in a completed profile (M1)."""
-    proposals = parse_bundle_proposal_gas(raw_log_text)
+    """Reconcile Rundler proposal gas limits onto every included op in a completed profile by op hash (M1, N-E)."""
+    parsed_proposals = parse_bundle_proposal_gas(raw_log_text)
     ordered_ops: list[tuple[str, dict[str, Any]]] = []
     if profile == "env.canonical-500k.example":
         leg = (profile_result.get("canonical500kControl") or {}).get("legacyExecute")
@@ -1556,19 +1795,35 @@ def reconcile_profile_proposal_gas(
                 if isinstance(step, dict) and step.get("admitted", True):
                     ordered_ops.append((f"{mode_lbl}.{step.get('caseName', 'unknown')}", step))
 
-    summary = match_proposal_gas_to_ops(ordered_ops, proposals)
+    summary = match_proposal_gas_to_ops(ordered_ops, parsed_proposals)
     for op_label, op_rec in ordered_ops:
         if not op_rec.get("proposalMatched"):
+            reason = (summary.get("unmatchedOpReasons") or {}).get(op_label, "unmatched")
             logger.record(
                 f"proposal_gas_match_{profile}_{op_label}",
                 "FAIL",
-                f"No matching 'Bundle proposal after gas limit' line in [{op_rec.get('submitStartedAtUtc')}, "
-                f"{op_rec.get('receiptObservedAtUtc')}] (rundlerProposalGasLimit=null, proposalMatched=false)",
+                f"Exact op-hash proposal pairing failed ({reason}) for userOpHash={op_rec.get('userOpHash')} "
+                f"(rundlerProposalGasLimit=null, proposalMatched=false)",
             )
+    if (
+        not summary["exactCountMatch"]
+        or summary["unpairedProposalCount"] > 0
+        or summary["orphanSelectedBundleCount"] > 0
+        or len(summary["unknownProposalHashes"]) > 0
+    ):
+        logger.record(
+            f"proposal_gas_extra_or_orphan_{profile}",
+            "FAIL",
+            f"proposalLines={summary['proposalLineCount']} expectedOps={summary['expectedIncludedOpCount']} "
+            f"unpairedProposals={summary['unpairedProposalCount']} "
+            f"orphanSelectedBundles={summary['orphanSelectedBundleCount']} "
+            f"unknownHashes={summary['unknownProposalHashes']}",
+        )
     logger.record(
         f"rundler_proposal_gas_{profile}",
         "PASS" if summary["allMatched"] else "FAIL",
-        f"proposalLines={summary['proposalLineCount']} matchedOps={summary['matchedOpCount']}/{summary['expectedIncludedOpCount']} "
+        f"pairing=exact_op_hash proposalLines={summary['proposalLineCount']} "
+        f"matchedOps={summary['matchedOpCount']}/{summary['expectedIncludedOpCount']} "
         f"maxProposalGas={summary['maxProposalGasLimit']} target={SELECTION_TARGET_GAS} "
         f"within0.5Target={summary['withinTargetCount']}/{summary['matchedOpCount']} "
         f"marginGas={summary['marginBelowTargetGas']} ({summary['marginBelowTargetPct']}%)",
@@ -1657,7 +1912,10 @@ def run_js_debug_trace_call(
     tracer_timeout: str | None = None,
 ) -> tuple[dict[str, Any], str]:
     """Run Anvil debug_traceCall with the exact compiled Rundler validationTracerV0_7.js."""
-    effective_timeout = tracer_timeout or EXPECTED_TRACER_TIMEOUT
+    if not tracer_timeout or not tracer_timeout.strip():
+        raise ValueError("tracer_timeout must be explicitly supplied from the loaded profile (N-H)")
+    effective_timeout = tracer_timeout.strip()
+    parse_duration_seconds(effective_timeout)
     if ep_sim_bytecode:
         tx = {
             "from": "0x0000000000000000000000000000000000000000",
@@ -1898,9 +2156,12 @@ def run_positive_journey(
     result_container.update({
         "accountMode": label,
         "accountAddress": sender,
+        "rawTracerArchivePolicy": RAW_TRACER_ARCHIVE_POLICY,
         "steps": step_results,
         "rawTracerReturns": captured_raw_traces,
     })
+    if not tracer_timeout or not tracer_timeout.strip():
+        raise ValueError("run_positive_journey requires tracer_timeout from the loaded profile (S-A, N-H)")
 
     for case_name in journey_names:
         case = acc_data["cases"][case_name]
@@ -1980,8 +2241,8 @@ def run_positive_journey(
             raise RuntimeError(f"Positive UserOp Mode{label}.{case_name} rejected by Rundler: {send_reply['error']}")
 
         uo_hash = send_reply["result"]
-        # Observed Rundler revalidation is ~45-53s; 90s binds safely above revalidation (S1).
-        uo_receipt = wait_userop_receipt(uo_hash, timeout=90.0)
+        # S-A: derive receipt wait timeout from profile TRACER_TIMEOUT (TRACER_TIMEOUT + 60s = 150s at 90s profile).
+        uo_receipt = wait_userop_receipt(uo_hash, tracer_timeout=tracer_timeout)
         receipt_observed_at_utc = datetime.now(timezone.utc).isoformat()
         tx_hash = uo_receipt["receipt"]["transactionHash"]
         tx_status = int(uo_receipt["receipt"]["status"], 16)
@@ -2071,19 +2332,14 @@ def run_positive_journey(
         }
         step_results.append(record_entry)
 
-        # Archive full raw TracerOutput for every mode class (Legacy, Hybrid, PQ + key management ops)
-        if case_name in {
-            "legacyExecute", "register", "legacyToHybrid",
-            "hybridExecute", "hybridGuardian0", "hybridMLDSARotate", "hybridToPQ",
-            "pqExecute", "pqMLDSARotate", "pqGuardian",
-        }:
-            captured_raw_traces[f"{label}.{case_name}"] = {
-                "source": HARNESS_TRACER_REPLAY_SOURCE,
-                "traceEntryMethod": trace_method,
-                "userOpHash": uo_hash,
-                "txHash": tx_hash,
-                "rawTracerOutput": tracer_output,
-            }
+        # Archive full raw TracerOutput for ALL journey steps (17/17 per mode, 34/34 per profile per N-A)
+        captured_raw_traces[f"{label}.{case_name}"] = {
+            "source": HARNESS_TRACER_REPLAY_SOURCE,
+            "traceEntryMethod": trace_method,
+            "userOpHash": uo_hash,
+            "txHash": tx_hash,
+            "rawTracerOutput": tracer_output,
+        }
 
     return result_container
 
@@ -2489,6 +2745,8 @@ def run_canonical_500k_control(
     tracer_timeout: str | None = None,
 ) -> dict[str, Any]:
     """Under env.canonical-500k.example (MAX_VERIFICATION_GAS=500000): Legacy passes; Hybrid & PQ rejected."""
+    if not tracer_timeout or not tracer_timeout.strip():
+        raise ValueError("run_canonical_500k_control requires tracer_timeout from the loaded profile (S-A, N-H)")
     sender = deployment["accounts"]["A"]
     cases = fixture["accounts"]["A"]["cases"]
 
@@ -2520,7 +2778,7 @@ def run_canonical_500k_control(
             encode_handle_ops_call([fixture_case_to_userop(sender, cases["legacyExecute"])], HELPER_CALLER),
             gas=2_000_000,
         )
-    leg_rcpt = wait_userop_receipt(leg_send["result"])
+    leg_rcpt = wait_userop_receipt(leg_send["result"], tracer_timeout=tracer_timeout)
     leg_receipt_observed_utc = datetime.now(timezone.utc).isoformat()
     leg_tx_hash = leg_rcpt["receipt"]["transactionHash"]
     leg_tx_obj = json_rpc(ANVIL_PORT, "eth_getTransactionByHash", [leg_tx_hash])
@@ -2737,16 +2995,36 @@ def _locate_rundler_log_fixture_for_check(
     repo: Path,
     rundler_log_fixture: Path | None,
 ) -> Path | None:
-    """Locate gzipped Run-5 Rundler log fixture for --check-only unit tests (no hardcoded VM paths)."""
+    """Locate gzipped Rundler log fixture (preferring Run 6) for --check-only unit tests (no hardcoded VM paths)."""
     if rundler_log_fixture is not None:
         return rundler_log_fixture if rundler_log_fixture.exists() else None
     try:
-        for cand in sorted(REPO_GUESS.parent.glob("*/n2-rundler-logs-t2.txt.gz")):
-            if cand.exists():
-                return cand
+        for pattern in ("*/n2-rundler-logs-t2-run6.txt.gz", "*/n2-rundler-logs-t2.txt.gz"):
+            for cand in sorted(REPO_GUESS.parent.glob(pattern)):
+                if cand.exists():
+                    return cand
     except OSError:
         pass
     archive_cand = repo / "docs" / "archive" / "phase7" / "n2-rundler-logs.txt.gz"
+    if archive_cand.exists():
+        return archive_cand
+    return None
+
+
+def _locate_trace_json_fixture_for_check(
+    repo: Path,
+    log_fixture_path: Path | None,
+) -> Path | None:
+    """Locate matching trace JSON fixture (preferring Run 6) for --check-only op-hash pairing tests."""
+    if log_fixture_path is not None:
+        if "run6" in log_fixture_path.name:
+            cand = log_fixture_path.parent / "n2-runtime-trace-t2-run6.json"
+            if cand.exists():
+                return cand
+        cand2 = log_fixture_path.parent / "n2-runtime-trace-t2.json"
+        if cand2.exists():
+            return cand2
+    archive_cand = repo / "docs" / "archive" / "phase7" / "n2-runtime-trace.json"
     if archive_cand.exists():
         return archive_cand
     return None
@@ -2854,20 +3132,131 @@ def run_check_only(
         json.dumps(load_profile_results),
     )
 
-    # 2b. Timeout scheme A constants & profile timeout loader (S1)
+    # 2b. Timeout scheme A constants & profile timeout loader (S1, N-H)
+    nonexistent_raised = False
+    try:
+        load_profile_tracer_timeout(repo, "nonexistent.profile")
+    except RuntimeError:
+        nonexistent_raised = True
     timeout_scheme_ok = (
         EXPECTED_TRACER_TIMEOUT == "90s"
         and EXPECTED_PROVIDER_CLIENT_TIMEOUT_SECONDS == "120"
         and EXPECTED_RPC_TIMEOUT_SECONDS == "120"
         and HTTP_TIMEOUT_SECONDS == 150.0
         and all(load_profile_tracer_timeout(repo, p) == "90s" for p in PROFILES)
-        and load_profile_tracer_timeout(repo, "nonexistent.profile") == "90s"
+        and nonexistent_raised
     )
     logger.record(
         "timeout_scheme_a_constants_and_loader",
         "PASS" if timeout_scheme_ok else "FAIL",
         f"tracerTimeout={EXPECTED_TRACER_TIMEOUT} rpc={EXPECTED_RPC_TIMEOUT_SECONDS} "
-        f"provider={EXPECTED_PROVIDER_CLIENT_TIMEOUT_SECONDS} http={HTTP_TIMEOUT_SECONDS}",
+        f"provider={EXPECTED_PROVIDER_CLIENT_TIMEOUT_SECONDS} http={HTTP_TIMEOUT_SECONDS} "
+        f"nonexistentProfileRaised={nonexistent_raised}",
+    )
+
+    # 2b2. N-H missing TRACER_TIMEOUT must fail loudly (no silent default)
+    missing_key_raised = False
+    empty_val_raised = False
+    start_local_strict_ok = False
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        tmp_repo = Path(tmp_dir)
+        tmp_rundler = tmp_repo / "bundler" / "rundler"
+        tmp_rundler.mkdir(parents=True, exist_ok=True)
+        (tmp_rundler / "env.missing-timeout.example").write_text(
+            "MAX_VERIFICATION_GAS=5000000\nRPC_PORT=3000\n",
+            encoding="utf-8",
+        )
+        (tmp_rundler / "env.empty-timeout.example").write_text(
+            "MAX_VERIFICATION_GAS=5000000\nTRACER_TIMEOUT=\n",
+            encoding="utf-8",
+        )
+        try:
+            load_profile_tracer_timeout(tmp_repo, "env.missing-timeout.example")
+        except RuntimeError as err:
+            missing_key_raised = "TRACER_TIMEOUT" in str(err)
+        try:
+            load_profile_tracer_timeout(tmp_repo, "env.empty-timeout.example")
+        except RuntimeError as err:
+            empty_val_raised = "TRACER_TIMEOUT" in str(err)
+        if start_local_mod is not None:
+            orig_here = start_local_mod.HERE
+            try:
+                start_local_mod.HERE = tmp_rundler
+                (tmp_rundler / "env.default.example").write_text(
+                    "MAX_VERIFICATION_GAS=5000000\nRPC_PORT=3000\n",
+                    encoding="utf-8",
+                )
+                try:
+                    start_local_mod.load_profile("env.default.example")
+                except RuntimeError:
+                    start_local_strict_ok = True
+            finally:
+                start_local_mod.HERE = orig_here
+    nh_ok = missing_key_raised and empty_val_raised and nonexistent_raised and start_local_strict_ok
+    logger.record(
+        "n_h_missing_tracer_timeout_fails_loudly",
+        "PASS" if nh_ok else "FAIL",
+        f"missingKeyRaised={missing_key_raised} emptyValRaised={empty_val_raised} "
+        f"nonexistentRaised={nonexistent_raised} startLocalStrict={start_local_strict_ok}",
+    )
+
+    # 2b3. S-A profile-derived wait_userop_receipt timeout (AST + signature check) & N-A all-34-steps archival
+    wait_90 = derive_userop_receipt_wait_seconds("90s")
+    wait_75 = derive_userop_receipt_wait_seconds("75s")
+    nesting_ok = parse_duration_seconds("90s") < wait_90 <= HTTP_TIMEOUT_SECONDS
+    wait_sig = inspect.signature(wait_userop_receipt)
+    wait_params = list(wait_sig.parameters.keys())
+    has_profile_param = (
+        wait_params == ["userop_hash", "tracer_timeout"]
+        and wait_sig.parameters["tracer_timeout"].default is inspect.Parameter.empty
+    )
+    # Inspect AST of all call sites in run_positive_journey and run_canonical_500k_control
+    wait_calls_checked = 0
+    wait_calls_all_profile_derived = True
+    for fn_obj in (run_positive_journey, run_canonical_500k_control):
+        tree = ast.parse(inspect.getsource(fn_obj))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "wait_userop_receipt":
+                wait_calls_checked += 1
+                kw_names = {kw.arg for kw in node.keywords}
+                if "timeout" in kw_names or "tracer_timeout" not in kw_names:
+                    wait_calls_all_profile_derived = False
+                for kw in node.keywords:
+                    if kw.arg == "tracer_timeout" and isinstance(kw.value, ast.Constant):
+                        wait_calls_all_profile_derived = False
+    # Inspect AST of run_positive_journey: captured_raw_traces subscript assign must be directly in the journey loop body
+    pj_tree = ast.parse(inspect.getsource(run_positive_journey))
+    na_all_steps_archived = False
+    for node in ast.walk(pj_tree):
+        if isinstance(node, ast.For) and isinstance(node.target, ast.Name) and node.target.id == "case_name":
+            for stmt in node.body:
+                if (
+                    isinstance(stmt, ast.Assign)
+                    and len(stmt.targets) == 1
+                    and isinstance(stmt.targets[0], ast.Subscript)
+                    and isinstance(stmt.targets[0].value, ast.Name)
+                    and stmt.targets[0].value.id == "captured_raw_traces"
+                ):
+                    na_all_steps_archived = True
+    sa_ok = (
+        wait_90 == 150.0
+        and wait_75 == 135.0
+        and nesting_ok
+        and has_profile_param
+        and wait_calls_checked == 2
+        and wait_calls_all_profile_derived
+    )
+    logger.record(
+        "s_a_wait_userop_receipt_profile_derived",
+        "PASS" if sa_ok else "FAIL",
+        f"waitAt90s={wait_90} waitAt75s={wait_75} nesting90LtWaitLe150={nesting_ok} "
+        f"waitCallsChecked={wait_calls_checked} allProfileDerived={wait_calls_all_profile_derived} "
+        f"sigParams={wait_params}",
+    )
+    logger.record(
+        "n_a_all_34_steps_raw_trace_archival",
+        "PASS" if na_all_steps_archived else "FAIL",
+        f"policy={RAW_TRACER_ARCHIVE_POLICY!r} unconditionalInJourneyLoop={na_all_steps_archived}",
     )
 
     # 2c. S3 binary override refusal check (both live env cleanliness and synthetic refusal)
@@ -3059,7 +3448,8 @@ def run_check_only(
     res_bad = evaluate_tracer_output(bad_trace, syn_sender, 3, syn_val, syn_a, syn_t, syn_hashes, drifted_hashes)
     bad_all_caught = all(not r["pass"] for r in res_bad)
 
-    # Verify N1 (non-opcodes removed), N2 (not-applicable labels), and S4 (COD-010 rename + proxy label)
+    # Verify N1 (non-opcodes removed), N2 (pqSkippedS0 not-applicable), N-C (OP-020 absent => pass),
+    # N-B (OP-061/OP-062 precompile allow-list + project PQ-no-ecrecover), and S4 (COD-010 rename + proxy label)
     n1_ok = ("SETCODEFROM" not in ERC7562_BANNED_OPCODES_OP011) and ("SLOTNUM" not in ERC7562_BANNED_OPCODES_OP011)
     valid_legacy_trace = {
         "callsFromEntryPoint": [{
@@ -3075,7 +3465,10 @@ def run_check_only(
             "contractInfo": {},
             "extCodeAccessInfo": {},
         }],
-        "calls": [],
+        "calls": [
+            {"type": "STATICCALL", "from": syn_sender, "to": "0x0000000000000000000000000000000000000001", "value": 0},
+            {"type": "STATICCALL", "from": syn_sender, "to": "0x0000000000000000000000000000000000000100", "value": 0},
+        ],
     }
     res_leg = evaluate_tracer_output(
         valid_legacy_trace,
@@ -3087,15 +3480,54 @@ def run_check_only(
         trace_method="handleOps(BeforeExecution_cutoff)",
     )
     by_chk = {r["check"]: r for r in res_leg}
+    by_chk_bad = {r["check"]: r for r in res_bad}
     op020_leg = by_chk.get("callsFromEntryPoint_exists_and_no_oog", {})
+    op020_bad = by_chk_bad.get("callsFromEntryPoint_exists_and_no_oog", {})
     sto010_leg = by_chk.get("sender_storage_reads_in_expected_S_range", {})
     cod010_leg = by_chk.get("codehash_identical_pre_submit_vs_inclusion_block", {})
-    n2_ok = (
+    op062_leg = by_chk.get("no_unauthorized_value_calls_allowed_precompiles_and_pq_excludes_ecrecover", {})
+
+    # N-B: test disallowed precompile calls (0x12 and 0x00) in Legacy mode must FAIL OP-062
+    bad_precompile_trace = {
+        **valid_legacy_trace,
+        "calls": [
+            {"type": "STATICCALL", "from": syn_sender, "to": "0x0000000000000000000000000000000000000012", "value": 0},
+            {"type": "STATICCALL", "from": syn_sender, "to": "0x0000000000000000000000000000000000000000", "value": 0},
+        ],
+    }
+    res_bad_precomp = evaluate_tracer_output(
+        bad_precompile_trace,
+        syn_sender,
+        1,
+        syn_val,
+        code_hashes_before={syn_sender.lower(): "0x" + "11" * 32},
+        code_hashes_after={syn_sender.lower(): "0x" + "11" * 32},
+    )
+    op062_bad_precomp = {r["check"]: r for r in res_bad_precomp}.get(
+        "no_unauthorized_value_calls_allowed_precompiles_and_pq_excludes_ecrecover", {}
+    )
+    nb_op062_ok = (
+        op062_leg.get("pass") is True
+        and op062_leg.get("erc7562Rule") == "OP-061/OP-062 + project PQ-no-ecrecover"
+        and len(op062_leg.get("observed", {}).get("allowedPrecompileCalls", [])) == 2
+        and len(op062_leg.get("observed", {}).get("disallowedPrecompileCalls", [])) == 0
+        and op062_bad_precomp.get("pass") is False
+        and len(op062_bad_precomp.get("observed", {}).get("disallowedPrecompileCalls", [])) == 2
+    )
+    n2_pq_na_ok = (
         sto010_leg.get("observed", {}).get("pqSkippedS0") == "not-applicable"
         and sto010_leg.get("observed", {}).get("pqSkippedS0Verdict") == "not-applicable"
-        and op020_leg.get("observed", {}).get("oogVerdict") == "not-applicable"
-        and op020_leg.get("observed", {}).get("levelCountVerdict") == "not-applicable"
-        and op020_leg.get("verdict") == "not-applicable"
+    )
+    nc_op020_ok = (
+        op020_leg.get("pass") is True
+        and op020_leg.get("observed", {}).get("anyOog") is False
+        and op020_leg.get("observed", {}).get("oogKeyPresent") is False
+        and op020_leg.get("observed", {}).get("oogVerdict") == OP020_ABSENT_OOG_VERDICT
+        and op020_leg.get("verdict") == OP020_ABSENT_OOG_VERDICT
+        and op020_bad.get("pass") is False
+        and op020_bad.get("observed", {}).get("anyOog") is True
+        and op020_bad.get("observed", {}).get("oogVerdict") == "fail"
+        and op020_bad.get("verdict") == "fail"
     )
     s4_ok = (
         bool(cod010_leg)
@@ -3104,10 +3536,11 @@ def run_check_only(
     )
     logger.record(
         "erc7562_assertion_engine_unit_test",
-        "PASS" if (valid_all_pass and bad_all_caught and n1_ok and n2_ok and s4_ok) else "FAIL",
+        "PASS" if (valid_all_pass and bad_all_caught and n1_ok and n2_pq_na_ok and nc_op020_ok and nb_op062_ok and s4_ok) else "FAIL",
         f"validPQPassed={sum(1 for r in res_valid if r['pass'])}/{len(res_valid)}, "
         f"syntheticViolationsCaught={sum(1 for r in res_bad if not r['pass'])}/{len(res_bad)}, "
-        f"n1CleanBannedList={n1_ok}, n2NotApplicableLabels={n2_ok}, s4Cod010ProxyLabel={s4_ok}",
+        f"n1CleanBannedList={n1_ok}, n2PqSkippedS0NA={n2_pq_na_ok}, ncOp020AbsentPass={nc_op020_ok}, "
+        f"nbOp062AllowList={nb_op062_ok}, s4Cod010ProxyLabel={s4_ok}",
     )
 
     # 5a. M2 + N4 startup log parser regression tests (4 mandatory cases + ANSI + N4 structured chain-spec)
@@ -3217,65 +3650,269 @@ def run_check_only(
         f"n4Structured={n4_pos_ok and n4_neg_ok} fixtureProfilesVerified={profiles_checked}",
     )
 
-    # 5a2. M1 bundle proposal gas parser & matcher unit test
-    syn_prop_log = (
-        "  \x1b[2m2026-12-06T19:09:15.844029Z\x1b[0m \x1b[34mDEBUG\x1b[0m rundler_builder::bundle_proposer: "
-        "Bundle proposal after gas limit had 1 ops and 8209027 gas limit\n"
+    # 5a1. N-G WSL-side resolved RUNDLER_BIN path + SHA-256 startup log verification
+    ng_good_log = (
+        "Mounted locked EntryPoint v0.7 at 0x0000000071727De22E5E9d8BAf0edAc6f37da032 and funded the local signer\n"
+        f"Resolved RUNDLER_BIN: {WSL_RUNDLER_BIN}\n"
+        f"Resolved RUNDLER_BIN_SHA256: {EXPECTED_RUNDLER_BIN_SHA256}\n"
     )
-    syn_parsed = parse_bundle_proposal_gas(syn_prop_log)
-    syn_op_match: dict[str, Any] = {
-        "submitStartedAtUtc": "2026-12-06T19:09:10.000000+00:00",
-        "receiptObservedAtUtc": "2026-12-06T19:09:17.000000+00:00",
-        "outerTxGasLimit": 8_640_000,
+    ng_wrong_sha_log = (
+        f"Resolved RUNDLER_BIN: {WSL_RUNDLER_BIN}\n"
+        f"Resolved RUNDLER_BIN_SHA256: {'0' * 64}\n"
+    )
+    ng_wrong_path_log = (
+        "Resolved RUNDLER_BIN: /tmp/override-rundler\n"
+        f"Resolved RUNDLER_BIN_SHA256: {EXPECTED_RUNDLER_BIN_SHA256}\n"
+    )
+    ng_missing_both = "Mounted locked EntryPoint v0.7\n"
+    ng_missing_sha = f"Resolved RUNDLER_BIN: {WSL_RUNDLER_BIN}\n"
+    ng_missing_path = f"Resolved RUNDLER_BIN_SHA256: {EXPECTED_RUNDLER_BIN_SHA256}\n"
+    ng_dup_log = ng_good_log + f"Resolved RUNDLER_BIN: {WSL_RUNDLER_BIN}\n"
+    r_ng_good = parse_resolved_rundler_binary_log(ng_good_log)
+    r_ng_wrong_sha = parse_resolved_rundler_binary_log(ng_wrong_sha_log)
+    r_ng_wrong_path = parse_resolved_rundler_binary_log(ng_wrong_path_log)
+    r_ng_missing = parse_resolved_rundler_binary_log(ng_missing_both)
+    r_ng_missing_sha = parse_resolved_rundler_binary_log(ng_missing_sha)
+    r_ng_missing_path = parse_resolved_rundler_binary_log(ng_missing_path)
+    r_ng_dup = parse_resolved_rundler_binary_log(ng_dup_log)
+    start_local_sha_helper_ok = (
+        start_local_mod is not None
+        and hasattr(start_local_mod, "file_sha256")
+        and start_local_mod.file_sha256(start_local_path)
+        == hashlib.sha256(start_local_path.read_bytes()).hexdigest()
+    )
+    ng_ok = (
+        r_ng_good["resolvedBinaryVerified"] is True
+        and r_ng_wrong_sha["resolvedBinaryVerified"] is False
+        and r_ng_wrong_sha["resolvedSha256Verified"] is False
+        and r_ng_wrong_path["resolvedBinaryVerified"] is False
+        and r_ng_wrong_path["resolvedPathVerified"] is False
+        and r_ng_missing["resolvedBinaryVerified"] is False
+        and r_ng_missing_sha["resolvedBinaryVerified"] is False
+        and r_ng_missing_path["resolvedBinaryVerified"] is False
+        and r_ng_dup["resolvedBinaryVerified"] is False
+        and start_local_sha_helper_ok
+    )
+    logger.record(
+        "n_g_wsl_resolved_binary_log_check",
+        "PASS" if ng_ok else "FAIL",
+        f"goodPass={r_ng_good['resolvedBinaryVerified']} wrongShaFail={not r_ng_wrong_sha['resolvedBinaryVerified']} "
+        f"wrongPathFail={not r_ng_wrong_path['resolvedBinaryVerified']} missingFail={not r_ng_missing['resolvedBinaryVerified']} "
+        f"dupFail={not r_ng_dup['resolvedBinaryVerified']} startLocalFileSha256={start_local_sha_helper_ok}",
+    )
+
+    # 5a2. M1 + N-E bundle proposal gas exact op-hash pairing & fail-closed unit test
+    syn_hash_1 = "0x" + "11" * 32
+    syn_hash_2 = "0x" + "22" * 32
+    syn_hash_extra = "0x" + "ee" * 32
+    syn_sender_lc = syn_sender.lower()
+    syn_log_2ops = (
+        f"  \x1b[2m2026-12-07T05:26:46.458504Z\x1b[0m \x1b[34mDEBUG\x1b[0m rundler_builder::bundle_proposer: "
+        f"Bundle proposal after gas limit had 1 ops and 790370 gas limit\n"
+        f"  \x1b[2m2026-12-07T05:26:46.762951Z\x1b[0m \x1b[32mINFO\x1b[0m rundler_builder::bundle_sender: "
+        f"Selected bundle for {ENTRY_POINT_V07.lower()}: nonce: 0. Ops: [({syn_sender_lc}, {syn_hash_1})]. Num rejected: 0.\n"
+        f"  \x1b[2m2026-12-07T05:27:15.844029Z\x1b[0m \x1b[34mDEBUG\x1b[0m rundler_builder::bundle_proposer: "
+        f"Bundle proposal after gas limit had 1 ops and 8209027 gas limit\n"
+        f"  \x1b[2m2026-12-07T05:27:16.100000Z\x1b[0m \x1b[32mINFO\x1b[0m rundler_builder::bundle_sender: "
+        f"Selected bundle for {ENTRY_POINT_V07.lower()}: nonce: 1. Ops: [({syn_sender_lc}, {syn_hash_2})]. Num rejected: 0.\n"
+    )
+    syn_op_1: dict[str, Any] = {
+        "userOpHash": syn_hash_1,
+        "submitStartedAtUtc": "2026-12-07T05:26:45.000000+00:00",
+        "receiptObservedAtUtc": "2026-12-07T05:26:48.000000+00:00",
+        "outerTxGasLimit": 851_938,
     }
-    syn_sum_ok = match_proposal_gas_to_ops([("ModeA.pqGuardian", syn_op_match)], syn_parsed)
+    syn_op_2: dict[str, Any] = {
+        "userOpHash": syn_hash_2,
+        "submitStartedAtUtc": "2026-12-07T05:27:10.000000+00:00",
+        "receiptObservedAtUtc": "2026-12-07T05:27:18.000000+00:00",
+        "outerTxGasLimit": 8_641_528,
+    }
+    syn_parsed_ok = parse_bundle_proposal_gas(syn_log_2ops)
+    syn_sum_ok = match_proposal_gas_to_ops(
+        [("ModeA.legacyExecute", syn_op_1), ("ModeA.hybridMLDSARotate", syn_op_2)],
+        syn_parsed_ok,
+    )
     syn_match_pass = (
-        len(syn_parsed) == 1
-        and syn_op_match["proposalMatched"] is True
-        and syn_op_match["rundlerProposalGasLimit"] == 8_209_027
-        and syn_op_match["withinDefault05BuilderTarget"] is True
+        len(syn_parsed_ok["proposals"]) == 2
+        and syn_op_1["proposalMatched"] is True
+        and syn_op_1["rundlerProposalGasLimit"] == 790_370
+        and syn_op_1["withinDefault05BuilderTarget"] is True
+        and syn_op_2["proposalMatched"] is True
+        and syn_op_2["rundlerProposalGasLimit"] == 8_209_027
+        and syn_op_2["outerTxGasLimit"] == 8_641_528
+        and syn_op_2["withinDefault05BuilderTarget"] is True
         and syn_sum_ok["allMatched"] is True
+        and syn_sum_ok["pairingMethod"] == "exact_op_hash_via_selected_bundle"
     )
-    syn_op_miss: dict[str, Any] = {
-        "submitStartedAtUtc": "2026-12-06T19:09:20.000000+00:00",
-        "receiptObservedAtUtc": "2026-12-06T19:09:25.000000+00:00",
-    }
-    syn_sum_miss = match_proposal_gas_to_ops([("ModeA.missing", syn_op_miss)], syn_parsed)
-    syn_miss_pass = (
-        syn_op_miss["proposalMatched"] is False
-        and syn_op_miss["rundlerProposalGasLimit"] is None
-        and syn_op_miss["withinDefault05BuilderTarget"] is False
-        and syn_sum_miss["allMatched"] is False
+
+    # Shuffled proposal log (op2 block before op1 block) -> FAIL
+    syn_log_shuffled = (
+        f"  2026-12-07T05:27:15.844029Z DEBUG rundler_builder::bundle_proposer: "
+        f"Bundle proposal after gas limit had 1 ops and 8209027 gas limit\n"
+        f"  2026-12-07T05:27:16.100000Z INFO rundler_builder::bundle_sender: "
+        f"Selected bundle for {ENTRY_POINT_V07.lower()}: nonce: 1. Ops: [({syn_sender_lc}, {syn_hash_2})].\n"
+        f"  2026-12-07T05:26:46.458504Z DEBUG rundler_builder::bundle_proposer: "
+        f"Bundle proposal after gas limit had 1 ops and 790370 gas limit\n"
+        f"  2026-12-07T05:26:46.762951Z INFO rundler_builder::bundle_sender: "
+        f"Selected bundle for {ENTRY_POINT_V07.lower()}: nonce: 0. Ops: [({syn_sender_lc}, {syn_hash_1})].\n"
+    )
+    shuf_op1, shuf_op2 = dict(syn_op_1), dict(syn_op_2)
+    syn_sum_shuf = match_proposal_gas_to_ops(
+        [("ModeA.op1", shuf_op1), ("ModeA.op2", shuf_op2)],
+        parse_bundle_proposal_gas(syn_log_shuffled),
+    )
+    syn_shuf_fail = (
+        syn_sum_shuf["allMatched"] is False
+        and shuf_op1["proposalMatched"] is False
+        and shuf_op1["rundlerProposalGasLimit"] is None
+        and shuf_op2["proposalMatched"] is False
+        and shuf_op2["rundlerProposalGasLimit"] is None
+    )
+
+    # Missing proposal line (2 ops, only op1 in log) -> FAIL
+    syn_log_missing = "\n".join(syn_log_2ops.splitlines()[:2]) + "\n"
+    miss_op1, miss_op2 = dict(syn_op_1), dict(syn_op_2)
+    syn_sum_miss = match_proposal_gas_to_ops(
+        [("ModeA.op1", miss_op1), ("ModeA.op2", miss_op2)],
+        parse_bundle_proposal_gas(syn_log_missing),
+    )
+    syn_miss_fail = (
+        syn_sum_miss["allMatched"] is False
+        and miss_op2["proposalMatched"] is False
+        and miss_op2["rundlerProposalGasLimit"] is None
+        and miss_op2["withinDefault05BuilderTarget"] is False
+    )
+
+    # Duplicated proposal line (same op hash appears twice) -> FAIL
+    syn_log_dup = syn_log_2ops + (
+        f"  2026-12-07T05:27:16.500000Z DEBUG rundler_builder::bundle_proposer: "
+        f"Bundle proposal after gas limit had 1 ops and 8209027 gas limit\n"
+        f"  2026-12-07T05:27:16.600000Z INFO rundler_builder::bundle_sender: "
+        f"Selected bundle for {ENTRY_POINT_V07.lower()}: nonce: 1. Ops: [({syn_sender_lc}, {syn_hash_2})].\n"
+    )
+    dup_op1, dup_op2 = dict(syn_op_1), dict(syn_op_2)
+    syn_sum_dup = match_proposal_gas_to_ops(
+        [("ModeA.op1", dup_op1), ("ModeA.op2", dup_op2)],
+        parse_bundle_proposal_gas(syn_log_dup),
+    )
+    syn_dup_fail = (
+        syn_sum_dup["allMatched"] is False
+        and dup_op2["proposalMatched"] is False
+        and dup_op2["rundlerProposalGasLimit"] is None
+    )
+
+    # Extra proposal line (extra unknown hash) + hash mismatch -> FAIL
+    syn_log_extra = syn_log_2ops + (
+        f"  2026-12-07T05:27:20.000000Z DEBUG rundler_builder::bundle_proposer: "
+        f"Bundle proposal after gas limit had 1 ops and 123456 gas limit\n"
+        f"  2026-12-07T05:27:20.100000Z INFO rundler_builder::bundle_sender: "
+        f"Selected bundle for {ENTRY_POINT_V07.lower()}: nonce: 2. Ops: [({syn_sender_lc}, {syn_hash_extra})].\n"
+    )
+    ext_op1, ext_op2 = dict(syn_op_1), dict(syn_op_2)
+    syn_sum_extra = match_proposal_gas_to_ops(
+        [("ModeA.op1", ext_op1), ("ModeA.op2", ext_op2)],
+        parse_bundle_proposal_gas(syn_log_extra),
+    )
+    mm_op = {**syn_op_1, "userOpHash": "0x" + "ff" * 32}
+    syn_sum_mm = match_proposal_gas_to_ops([("ModeA.wrongHash", mm_op)], parse_bundle_proposal_gas(syn_log_missing))
+    syn_extra_and_mm_fail = (
+        syn_sum_extra["allMatched"] is False
+        and syn_sum_extra["exactCountMatch"] is False
+        and syn_sum_mm["allMatched"] is False
+        and mm_op["proposalMatched"] is False
+        and mm_op["rundlerProposalGasLimit"] is None
     )
 
     fixture_prop_detail = "fixture=absent"
     fixture_prop_ok = True
     if fixture_full_text is not None:
-        all_props = parse_bundle_proposal_gas(fixture_full_text)
-        prop_gases = [g for _, _, g in all_props]
+        all_parsed = parse_bundle_proposal_gas(fixture_full_text)
+        all_props = all_parsed["proposals"]
+        prop_gases = [int(p["proposalGasLimit"]) for p in all_props]
+        all_sel_matched = all(p["selectedBundleMatched"] and len(p["opHashes"]) == 1 for p in all_props)
         max_g = max(prop_gases) if prop_gases else -1
         g_07 = sum(1 for g in prop_gases if g < 1_000_000)
         g_38 = sum(1 for g in prop_gases if 3_000_000 <= g < 4_500_000)
         g_51 = sum(1 for g in prop_gases if 4_500_000 <= g < 6_000_000)
         g_82 = sum(1 for g in prop_gases if g >= 8_000_000)
-        is_run5_fixture = (rundler_log_fixture is not None) or (log_fixture_path.name == "n2-rundler-logs-t2.txt.gz")
-        if is_run5_fixture:
+
+        # If matching trace JSON fixture is present (e.g. Run 6), run full per-profile exact op-hash matching 69/69
+        trace_fixture_path = _locate_trace_json_fixture_for_check(repo, log_fixture_path)
+        trace_pair_matched = 0
+        trace_pair_expected = 0
+        trace_pair_ok = True
+        if trace_fixture_path is not None:
+            trace_fixture = json.loads(trace_fixture_path.read_text(encoding="utf-8"))
+            marker_re_ne = re.compile(r"^===== PROFILE: ([^\s]+) =====\n", re.MULTILINE)
+            sec_matches_ne = list(marker_re_ne.finditer(fixture_full_text))
+            for idx_s, sm in enumerate(sec_matches_ne):
+                pname = sm.group(1)
+                if pname not in PROFILES:
+                    continue
+                prof_data = (trace_fixture.get("profiles") or {}).get(pname)
+                if not isinstance(prof_data, dict):
+                    continue
+                s_start = sm.end()
+                s_end = sec_matches_ne[idx_s + 1].start() if idx_s + 1 < len(sec_matches_ne) else len(fixture_full_text)
+                sec_parsed = parse_bundle_proposal_gas(fixture_full_text[s_start:s_end])
+                sec_ops: list[tuple[str, dict[str, Any]]] = []
+                if pname == "env.canonical-500k.example":
+                    leg_d = (prof_data.get("canonical500kControl") or {}).get("legacyExecute")
+                    if isinstance(leg_d, dict):
+                        sec_ops.append(("canonical500k.legacyExecute", dict(leg_d)))
+                else:
+                    for mk, ml in (("modeA", "ModeA"), ("modeB", "ModeB")):
+                        for st in (prof_data.get(mk) or {}).get("steps") or []:
+                            if isinstance(st, dict) and st.get("admitted", True):
+                                sec_ops.append((f"{ml}.{st.get('caseName', 'unknown')}", dict(st)))
+                sec_sum = match_proposal_gas_to_ops(sec_ops, sec_parsed)
+                trace_pair_matched += sec_sum["matchedOpCount"]
+                trace_pair_expected += sec_sum["expectedIncludedOpCount"]
+                if not sec_sum["allMatched"]:
+                    trace_pair_ok = False
+
+        is_known_69_fixture = (
+            rundler_log_fixture is not None
+            or log_fixture_path.name in ("n2-rundler-logs-t2-run6.txt.gz", "n2-rundler-logs-t2.txt.gz")
+        )
+        if is_known_69_fixture:
             fixture_prop_ok = (
                 len(all_props) == 69
+                and all_sel_matched
+                and len(all_parsed["orphanSelectedBundles"]) == 0
                 and max_g == 8_209_027
                 and all(g <= SELECTION_TARGET_GAS for g in prop_gases)
                 and (g_07, g_38, g_51, g_82) == (9, 28, 8, 24)
+                and trace_pair_ok
+                and (trace_fixture_path is None or (trace_pair_matched == 69 and trace_pair_expected == 69))
             )
         else:
-            fixture_prop_ok = len(all_props) >= 1 and all(g <= SELECTION_TARGET_GAS for g in prop_gases)
+            fixture_prop_ok = (
+                len(all_props) >= 1
+                and all_sel_matched
+                and len(all_parsed["orphanSelectedBundles"]) == 0
+                and all(g <= SELECTION_TARGET_GAS for g in prop_gases)
+                and trace_pair_ok
+            )
         fixture_prop_detail = (
-            f"fixture={log_fixture_path.name} count={len(all_props)} maxGas={max_g} "
+            f"fixture={log_fixture_path.name} count={len(all_props)} selectedPaired={all_sel_matched} "
+            f"traceHashMatched={trace_pair_matched}/{trace_pair_expected} maxGas={max_g} "
             f"target={SELECTION_TARGET_GAS} groups=(~0.7M:{g_07},~3.8M:{g_38},~5.1M:{g_51},~8.2M:{g_82})"
         )
+    ne_m1_ok = (
+        syn_match_pass
+        and syn_shuf_fail
+        and syn_miss_fail
+        and syn_dup_fail
+        and syn_extra_and_mm_fail
+        and fixture_prop_ok
+    )
     logger.record(
-        "m1_bundle_proposal_gas_parser_unit_test",
-        "PASS" if (syn_match_pass and syn_miss_pass and fixture_prop_ok) else "FAIL",
-        f"synMatched={syn_match_pass} synMissingFail={syn_miss_pass} {fixture_prop_detail}",
+        "m1_n_e_bundle_proposal_gas_hash_pairing_unit_test",
+        "PASS" if ne_m1_ok else "FAIL",
+        f"synMatched={syn_match_pass} synShuffledFail={syn_shuf_fail} synMissingFail={syn_miss_fail} "
+        f"synDupFail={syn_dup_fail} synExtraAndMismatchFail={syn_extra_and_mm_fail} {fixture_prop_detail}",
     )
 
     # 5b. ABI uint-branch guard regression test (always runs, no artifact needed)
@@ -3474,11 +4111,13 @@ def run_live_profile(
         pass
 
     profile_tracer_timeout = load_profile_tracer_timeout(repo, profile)
+    profile_receipt_wait_seconds = derive_userop_receipt_wait_seconds(profile_tracer_timeout)
     profile_result: dict[str, Any] = {
         "profile": profile,
         "status": "running",
         "maxVerificationGas": PROFILES[profile],
         "tracerTimeout": profile_tracer_timeout,
+        "waitUseropReceiptTimeoutSeconds": profile_receipt_wait_seconds,
         "httpTimeoutSeconds": HTTP_TIMEOUT_SECONDS,
         "targetBuilderRatio": DEFAULT_BUILDER_RATIO,
         "selectionTargetGas": SELECTION_TARGET_GAS,
@@ -3607,6 +4246,13 @@ def run_live_profile(
         f"txGas16777216={startup_audit['txGasLimit16777216Seen']} "
         f"maxVerifGas({PROFILES[profile]})={startup_audit['maxVerificationGasSeen']} "
         f"eip7623={startup_audit['eip7623Seen']}",
+    )
+    resolved_bin = startup_audit["resolvedRundlerBinary"]
+    logger.record(
+        f"rundler_startup_log_resolved_binary_{profile}",
+        "PASS" if resolved_bin["resolvedBinaryVerified"] else "FAIL",
+        f"pathMatches={resolved_bin['resolvedPathMatches']} (expected {WSL_RUNDLER_BIN}) "
+        f"sha256Matches={resolved_bin['resolvedSha256Matches']} (expected {EXPECTED_RUNDLER_BIN_SHA256})",
     )
     profile_result["rundlerStartupLogSummary"] = startup_audit
     profile_result["bundleProposalGasSummary"] = reconcile_profile_proposal_gas(
