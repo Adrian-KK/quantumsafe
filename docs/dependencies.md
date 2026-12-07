@@ -70,7 +70,7 @@ Phase 8 的账户存储对照中，方案 A 保留完整 pk 供导出／诊断�
 
 ## Phase 3 off-chain dependencies
 
-Rust 1.98.0 (rustc `88d9e12ae`, cargo `797e8a9bc`) and Node.js 26.1.0 with npm 11.13.0 are pinned at the repository root. The Rust and Node.js distributions are MIT / Apache-2.0 and MIT plus bundled notices, respectively. npm is Artistic-2.0.
+Phase 3 used Rust 1.98.0 (rustc `88d9e12ae`, cargo `797e8a9bc`) and Node.js 26.1.0 with npm 11.13.0. As of Phase 7 T3, the root npm manifest accepts Node.js `^26.1.0` and npm `^11.13.0`, covering the original runtime and the Windows verification environment. The Rust and Node.js distributions are MIT / Apache-2.0 and MIT plus bundled notices, respectively. npm is Artistic-2.0.
 
 Phase 3 uses Argon2id and AES-256-GCM, with a fresh salt and 96-bit nonce per encrypted record. A separate salt gives each record its own derived AES key. AES-GCM is supported by the locked RustCrypto implementation on both target platforms. The encrypted plaintext is the 2,560-byte expanded key.
 
@@ -214,6 +214,7 @@ The SHA-256 column records each fetched registry tarball. The npm lockfile indep
 
 | Package | Version | SHA-256 | License | Purpose |
 |---|---|---|---|---|
+| `@noble/curves` | `2.0.1` | `1271ac0dfa27c93e464e64b65ff2a255eea52c449ca86c149cfb0b9786dd9029` | MIT | Phase 7 SDK in-memory secp256k1 signing and recovery. Installed size is 1,239,653 bytes. It shares the existing `@noble/hashes@2.0.1` dependency, so the total added dependency size is 1,239,653 bytes. |
 | `@noble/hashes` | `2.0.1` | `638ffb3053a7e7478c9e54a6e297f3601299ee570a41112e501af7050d086a0a` | MIT | SDK Ethereum Keccak-256 |
 | `@oxlint/darwin-arm64` | `1.32.0` | `e6d941390bc426e8945609a1e89cd39cb23402d30125f24ee05dc9e44253e0f7` | MIT | Locked optional platform package |
 | `@oxlint/darwin-x64` | `1.32.0` | `0a0e9bbc522c647c7e949338300ca2a7093877a4ad336fe63f8e3bb0d4bd3786` | MIT | Locked optional platform package |

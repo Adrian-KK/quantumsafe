@@ -13,6 +13,39 @@ export type Mode = (typeof Mode)[keyof typeof Mode];
 export type Hex = string;
 export type KeyHandle = Hex;
 
+/** 0x-prefixed Ethereum RPC bytes or quantity, validated at the SDK boundary. */
+export type RpcHex = `0x${string}`;
+
+export interface PackedUserOperation {
+  sender: RpcHex;
+  nonce: bigint;
+  initCode: RpcHex;
+  callData: RpcHex;
+  accountGasLimits: RpcHex;
+  preVerificationGas: bigint;
+  gasFees: RpcHex;
+  paymasterAndData: RpcHex;
+  signature: RpcHex;
+}
+
+export interface RpcUserOperation {
+  sender: RpcHex;
+  nonce: RpcHex;
+  factory?: RpcHex;
+  factoryData?: RpcHex;
+  callData: RpcHex;
+  callGasLimit: RpcHex;
+  verificationGasLimit: RpcHex;
+  preVerificationGas: RpcHex;
+  maxFeePerGas: RpcHex;
+  maxPriorityFeePerGas: RpcHex;
+  paymaster?: RpcHex;
+  paymasterVerificationGasLimit?: RpcHex;
+  paymasterPostOpGasLimit?: RpcHex;
+  paymasterData?: RpcHex;
+  signature: RpcHex;
+}
+
 export interface UserOpRequest {
   operation: Operation;
   chainId: Hex;
