@@ -80,6 +80,21 @@ test("missing supplied ECDSA key reports its address and how to supply it again"
   }
 });
 
+test("demo missing ECDSA key reports its address and only the environment supply method", async (t) => {
+  const cwd = await workspace(t);
+  const { address, value } = disposableKey();
+  assert.equal(useKey(cwd, { generate: true, stdin: true }, value), address);
+
+  const child = runWithEcdsa(cwd, { expected: address, keySupplyHint: "QS_ECDSA_KEY" });
+  assert.equal(child.status, 1);
+  assert.ok(!(child.stdout + child.stderr).toLowerCase().includes(value.trim()), "error must not leak the key");
+  assert.equal(child.stdout, "");
+  const failure = JSON.parse(child.stderr);
+  assert.equal(failure.code, "ECDSA_KEY_NOT_STORED", failure.reason);
+  assert.equal(failure.reason,
+    `No local test ECDSA key is stored for ${address}. Supply the matching key via QS_ECDSA_KEY.`);
+});
+
 test("CLI-generated ECDSA is persisted and can be loaded by address", async (t) => {
   const cwd = await workspace(t);
   const address = useKey(cwd, { generate: true });

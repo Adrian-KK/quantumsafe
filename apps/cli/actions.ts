@@ -207,7 +207,7 @@ export class Actions {
     const before = await this.chain.read(p.account);
     const build = (ecdsa?: EcdsaSigner) => executeStep(before, recipient, 1n, p, this.signer, ecdsa,
       canonical && control === "verification-500k" ? undefined : control);
-    const step = control === "pq-downgrade" ? await withEcdsa({ expected: p.ecdsaAddress }, build) :
+    const step = control === "pq-downgrade" ? await withEcdsa({ expected: p.ecdsaAddress, keySupplyHint: "QS_ECDSA_KEY" }, build) :
       await this.authorize(before, {}, build);
     try {
       await (canonical ?? this.chain.bundler).sendUserOperation(step.userOperation, entryPoint);

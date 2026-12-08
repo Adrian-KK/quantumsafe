@@ -247,7 +247,10 @@ async function stdinKey() {
 }
 
 export async function withEcdsa<T>(
-  options: { stdin?: boolean | undefined; file?: string | undefined; expected?: RpcHex; generate?: boolean; replacement?: boolean },
+  options: {
+    stdin?: boolean | undefined; file?: string | undefined; expected?: RpcHex; generate?: boolean; replacement?: boolean;
+    keySupplyHint?: string;
+  },
   action: (signer: LocalSigner) => Promise<T>,
 ): Promise<T> {
   const env = options.replacement ? "QS_NEW_ECDSA_KEY" : "QS_ECDSA_KEY";
@@ -267,8 +270,9 @@ export async function withEcdsa<T>(
         key = await keyFile(keyPath(options.expected));
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+        const hint = options.keySupplyHint ?? "--ecdsa-stdin, --ecdsa-file, or QS_ECDSA_KEY";
         throw new CliError("ECDSA_KEY_NOT_STORED",
-          `No local test ECDSA key is stored for ${options.expected}. Supply the matching key via --ecdsa-stdin, --ecdsa-file, or QS_ECDSA_KEY.`);
+          `No local test ECDSA key is stored for ${options.expected}. Supply the matching key via ${hint}.`);
       }
     } else if (options.generate) {
       key = secp256k1.utils.randomSecretKey();
