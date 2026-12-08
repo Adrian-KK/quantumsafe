@@ -475,12 +475,15 @@
   ],
   "blockers": [],
   "l1": {
-    "status": "failed (agy login expired, needs re-login and re-run)",
-    "reviewer": "agy (gemini-4-neon-high)",
-    "reviewFile": "review-l1-t4.md (not produced)",
+    "status": "complete (Claude L1 re-check PASS-WITH-3, 2026-12-08; agy attempt failed on login expired)",
+    "reviewer": "Claude (Opus, PC launcher, headless-stdout) — temporary division (agy down)",
+    "reviewFile": "review-l1-t4.md",
     "logFile": "agy-l1-t4.log",
     "failure": "VM agy authentication expired (AGY_EXIT=1, 2026-12-08 01:48 CST): authentication required. Run agy to log in, then retry. Same cause as the Codegeist round. Re-dispatching without re-login will keep failing.",
-    "recheckNeeded": true
+    "recheckNeeded": false,
+    "reviewFileSha256": "65b3b391c58b478789145d2b419bf177d0c1543545cc5e008ecf25b24a37bd1a",
+    "verdict": "PASS-WITH-3 (1 S, 2 N; nothing blocking)",
+    "museVerification": "Muse independently spot-checked the fix in the clone (48f9297): generated=true only in the random-key branch (local.ts:269), saveGeneratedKey only when generated (local.ts:283), generate:true removed from import (actions.ts:100; only create:61 and rotate:182 retain it); icacls used (local.ts:76,95,103,109). S-L1-1 confirmed: the catch at local.ts:264-275 wraps any key-open failure in the generic ECDSA_SOURCE message without the address or the three supply methods."
   },
   "l2": {
     "status": "complete (PASS-WITH-2, 2026-12-08)",
@@ -837,7 +840,399 @@
       "requestBodies": 2386,
       "responseBodies": 2386
     },
-    "l1Recheck": "pending",
-    "l2Recheck": "pending"
+    "l1Recheck": {
+      "status": "complete",
+      "verdict": "PASS-WITH-3 (1 S, 2 N; nothing blocking)",
+      "reviewer": "Claude (Opus, PC launcher, headless-stdout)",
+      "reviewFile": "review-l1-t4.md",
+      "reviewFileSha256": "65b3b391c58b478789145d2b419bf177d0c1543545cc5e008ecf25b24a37bd1a",
+      "reviewedAt": "2026-12-08 ~04:58 CST",
+      "findings": "S-L1-1: unclear error when a supplied key is not given again (local.ts:264-275) — suggest ECDSA_KEY_NOT_STORED with expected address + three supply methods. N-L1-1: --help not updated (index.ts:86). N-L1-2: every keystore access starts PowerShell on Windows (~1s per command).",
+      "verified": "S1 fixed (option a): generated=true only in the random-key branch (local.ts:267-269); saveGeneratedKey only when generated (local.ts:283); generate:true removed from import (actions.ts:100). S2 fixed (option a, icacls): Windows restricts root/keystore/key files to owner, verified by re-check. 9 commands, help, output formats unchanged; failures still fail-closed (half-written key deleted on failure, local.ts:166-169); state consistent with chain (generated key saved before submission, local.ts:283). No scope creep: contracts/crypto/signer diff empty, N1-N5 untouched."
+    },
+    "l2Recheck": {
+      "status": "complete",
+      "verdict": "PASS-WITH-4 (4 N; nothing blocking)",
+      "reviewer": "Claude (Opus, PC launcher, headless-stdout)",
+      "reviewFile": "review-l1-t4.md",
+      "reviewFileSha256": "65b3b391c58b478789145d2b419bf177d0c1543545cc5e008ecf25b24a37bd1a",
+      "reviewedAt": "2026-12-08 ~04:58 CST",
+      "findings": "N-L2-1: keys saved by old code (bf9c705) stay on disk in plain hex — README/receipt should tell users who ran T4 before a7431d2 to delete them. N-L2-2: Windows does not check permissions on input key files (local.ts:221, existing behaviour). N-L2-3: odd file names in keystore not protected (local.ts:126). N-L2-4: referenced L2 report file review-l2-t4.md missing from the repo — add it for traceability.",
+      "verified": "Four plan assertions still hold: (a)/(b) request bodies + stdout/stderr still scanned (4 ECDSA keys + ML-DSA keys, security.live.test.ts:321-324); (c) profile JSON only public fields, keystore now contains exactly generated rotation + demo keys and neither supplied key (test.ts:291,301-306); (d) bad input unchanged, negative controls still checked. No supplied-key path to disk (stdin/file/env chosen before expected/generate, generated stays false; empty QS_ECDSA_KEY fails INVALID_ECDSA, no fall-through; PowerShell helper deletes QS_ECDSA_KEY/QS_NEW_ECDSA_KEY from its env). Windows permission fix sound (paths via env vars, no injection; symlinks refused; icacls /inheritance:r + /grant:r owner FullControl + /remove others; re-checked: exactly one owner FullControl ACE, inheritance disabled, owner correct; new key file created empty with wx + own permissions before writing). Live test still valid (supplied keys in memory, guardian key file deleted in finally; generated keys read back and scanned; positive control still holds). No real keys hardcoded."
+    }
+  },
+  "fix2": {
+    "status": "complete",
+    "baseCommit": "48f92971996c29c890d2a4881b0b9f072f94e1c4",
+    "fixCommit": "8bcf052cf42fa254b89ddcb9e3d646f13f8993d7",
+    "receiptCommit": {
+      "kind": "receipt-only follow-up",
+      "range": "8bcf052cf42fa254b89ddcb9e3d646f13f8993d7..refs/heads/feat/phase7-integration",
+      "file": "delivery-receipt-phase7-t4.json",
+      "resolution": "The first commit in this range that updates this file is the receipt commit. A commit cannot embed its own Git object ID."
+    },
+    "reviewEvidence": {
+      "source": "Existing l1 and fix1.l1Recheck sections in this receipt",
+      "note": "The referenced review-l1-t4.md was absent from this checkout."
+    },
+    "sL1_1": {
+      "outcome": "pass",
+      "code": "ECDSA_KEY_NOT_STORED",
+      "message": "No local test ECDSA key is stored for <expected address>. Supply the matching key via --ecdsa-stdin, --ecdsa-file, or QS_ECDSA_KEY.",
+      "supplyMethods": [
+        "--ecdsa-stdin",
+        "--ecdsa-file",
+        "QS_ECDSA_KEY"
+      ],
+      "regression": {
+        "file": "apps/cli/local.test.ts",
+        "test": "missing supplied ECDSA key reports its address and how to supply it again",
+        "command": "node --test --test-name-pattern=missing apps/cli/local.test.ts",
+        "scenario": "Uses a fresh test key via stdin, then requests the same signer address with no supplied key. Asserts the error includes that address and all three supply methods, the child exits 1, stdout is empty and the private key is absent from both output streams.",
+        "before": {
+          "implementationCommit": "48f92971996c29c890d2a4881b0b9f072f94e1c4",
+          "exitCode": 1,
+          "actualCode": "ECDSA_SOURCE",
+          "reason": "The local test ECDSA signing source could not be opened.",
+          "testCounts": {
+            "tests": 1,
+            "suites": 0,
+            "pass": 0,
+            "fail": 1,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        "after": {
+          "exitCode": 0,
+          "actualCode": "ECDSA_KEY_NOT_STORED",
+          "testCounts": {
+            "tests": 1,
+            "suites": 0,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      },
+      "compatibilityChecks": {
+        "exitCode": 0,
+        "missingExplicitFile": "ECDSA_SOURCE: The local test ECDSA signing source could not be opened.",
+        "noSourceOrExpectedAddress": "ECDSA_SOURCE: Supply a local test ECDSA signing source.",
+        "malformedKeystoreKey": "INVALID_ECDSA: Expected a 32-byte test ECDSA key."
+      }
+    },
+    "verification": {
+      "shell": "Windows cmd.exe",
+      "toolchain": {
+        "node": "v26.14.0",
+        "npm": "11.21.3"
+      },
+      "cleanInstall": "npm ci recreated node_modules from the lockfile with registry audit and update notifications disabled.",
+      "zeroWarnings": true,
+      "commands": [
+        {
+          "command": "npm ci",
+          "exitCode": 0,
+          "warningCount": 0,
+          "summary": [
+            "added 7 packages in 2s",
+            "3 packages are looking for funding",
+            "  run `npm fund` for details"
+          ]
+        },
+        {
+          "command": "npm run typecheck",
+          "exitCode": 0,
+          "warningCount": 0,
+          "summary": [
+            "> typecheck",
+            "> tsc --noEmit && tsc -p apps/cli"
+          ]
+        },
+        {
+          "command": "npm run lint",
+          "exitCode": 0,
+          "warningCount": 0,
+          "summary": [
+            "> lint",
+            "> oxlint packages/sdk apps/cli",
+            "Found 0 warnings and 0 errors.",
+            "Finished in 20ms on 34 files with 89 rules using 20 threads."
+          ]
+        },
+        {
+          "command": "npm test",
+          "exitCode": 0,
+          "warningCount": 0,
+          "summary": [
+            "> test",
+            "> node --test \"packages/sdk/*/*.test.ts\"",
+            "ℹ tests 83",
+            "ℹ suites 0",
+            "ℹ pass 83",
+            "ℹ fail 0",
+            "ℹ cancelled 0",
+            "ℹ skipped 0",
+            "ℹ todo 0",
+            "ℹ duration_ms 9046.3147"
+          ],
+          "testCounts": {
+            "tests": 83,
+            "suites": 0,
+            "pass": 83,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "command": "npm run test:security",
+          "exitCode": 0,
+          "warningCount": 0,
+          "summary": [
+            "> test:security",
+            "> node --test packages/sdk/signer/security.test.ts packages/sdk/wallet/security.test.ts",
+            "ℹ tests 5",
+            "ℹ suites 0",
+            "ℹ pass 5",
+            "ℹ fail 0",
+            "ℹ cancelled 0",
+            "ℹ skipped 0",
+            "ℹ todo 0",
+            "ℹ duration_ms 8700.7149"
+          ],
+          "testCounts": {
+            "tests": 5,
+            "suites": 0,
+            "pass": 5,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        },
+        {
+          "command": "npm run test:security:cli",
+          "exitCode": 0,
+          "warningCount": 0,
+          "summary": [
+            "> test:security:cli",
+            "> node --test apps/cli/local.test.ts apps/cli/security.live.test.ts",
+            "✔ external ECDSA via stdin is used without persisting a copy (247.0556ms)",
+            "✔ external ECDSA via file is used without persisting a copy (239.7657ms)",
+            "✔ external ECDSA via env is used without persisting a copy (227.6165ms)",
+            "✔ external ECDSA via replacement file is used without persisting a copy (227.0732ms)",
+            "✔ external ECDSA via replacement env is used without persisting a copy (236.6087ms)",
+            "✔ missing supplied ECDSA key reports its address and how to supply it again (1438.2073ms)",
+            "✔ CLI-generated ECDSA is persisted and can be loaded by address (3291.8933ms)",
+            "✔ Windows restricts the keystore, including legacy keys, to its owner (4601.6734ms)",
+            "✔ live CLI captures complete Anvil and Rundler request/response bodies with zero private-key leaks (708686.8495ms)",
+            "ℹ --help",
+            "ℹ account --help",
+            "ℹ account create --help",
+            "ℹ account import --help",
+            "ℹ status --help",
+            "ℹ send --help",
+            "ℹ register --help",
+            "ℹ migrate --help",
+            "ℹ rotate --help",
+            "ℹ guardian --help",
+            "ℹ demo --help",
+            "ℹ non-loopback signer rejected before network",
+            "ℹ raw-key flag rejected before network",
+            "ℹ malformed amount rejected before network",
+            "ℹ path traversal rejected before network",
+            "ℹ account create A counterfactual",
+            "ℹ account create A deploy",
+            "ℹ send LEGACY",
+            "ℹ register A plus A/T preparation",
+            "ℹ account import A with verified handle",
+            "ℹ status human output",
+            "ℹ rotate ECDSA",
+            "ℹ guardian ECDSA",
+            "ℹ migrate to HYBRID",
+            "ℹ demo B full journey",
+            "ℹ account import rejects wrong handle",
+            "ℹ tests 9",
+            "ℹ suites 0",
+            "ℹ pass 9",
+            "ℹ fail 0",
+            "ℹ cancelled 0",
+            "ℹ skipped 0",
+            "ℹ todo 0",
+            "ℹ duration_ms 708983.6426"
+          ],
+          "testCounts": {
+            "tests": 9,
+            "suites": 0,
+            "pass": 9,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          }
+        }
+      ]
+    },
+    "packetCapture": {
+      "result": "pass",
+      "test": "✔ live CLI captures complete Anvil and Rundler request/response bodies with zero private-key leaks (708686.8495ms)",
+      "stack": {
+        "anvil": "1.5.1 b0a9dd9c, Prague, chain 31337, gas limit 60000000, 127.0.0.1:8545",
+        "rundler": "0.11.0 ea3deb99, env.adr009.example, 127.0.0.1:3000, SHA-256 c9cfd5f3aa7b8adaa0ff3392c6702d5e1c4f492c6c3efb6bb33c52f9d28af255",
+        "canonical": "Same binary and Anvil chain, env.canonical-500k.example, 127.0.0.1:3001, MAX_VERIFICATION_GAS=500000",
+        "launcher": "bundler/rundler/start_local.py in WSL Ubuntu with disposable in-memory local testnet keys"
+      },
+      "verified": [
+        "--help",
+        "account --help",
+        "account create --help",
+        "account import --help",
+        "status --help",
+        "send --help",
+        "register --help",
+        "migrate --help",
+        "rotate --help",
+        "guardian --help",
+        "demo --help",
+        "non-loopback signer rejected before network",
+        "raw-key flag rejected before network",
+        "malformed amount rejected before network",
+        "path traversal rejected before network",
+        "account create A counterfactual",
+        "account create A deploy",
+        "send LEGACY",
+        "register A plus A/T preparation",
+        "account import A with verified handle",
+        "status human output",
+        "rotate ECDSA",
+        "guardian ECDSA",
+        "migrate to HYBRID",
+        "demo B full journey",
+        "account import rejects wrong handle"
+      ],
+      "captures": {
+        "Anvil": {
+          "requestBodies": 1898,
+          "responseBodies": 1898,
+          "methods": {
+            "eth_chainId": 128,
+            "web3_clientVersion": 11,
+            "eth_getCode": 35,
+            "anvil_setBalance": 12,
+            "anvil_impersonateAccount": 12,
+            "eth_sendTransaction": 12,
+            "eth_getTransactionReceipt": 12,
+            "anvil_stopImpersonatingAccount": 12,
+            "eth_call": 1430,
+            "eth_getBlockByNumber": 117,
+            "eth_getBalance": 117
+          }
+        },
+        "Rundler": {
+          "requestBodies": 488,
+          "responseBodies": 488,
+          "methods": {
+            "eth_supportedEntryPoints": 6,
+            "eth_sendUserOperation": 31,
+            "eth_getUserOperationReceipt": 451
+          }
+        },
+        "canonical Rundler": {
+          "requestBodies": 2,
+          "responseBodies": 2,
+          "methods": {
+            "eth_supportedEntryPoints": 1,
+            "eth_sendUserOperation": 1
+          }
+        }
+      },
+      "outputStreams": 52,
+      "profileCount": 3,
+      "ecdsaCanaries": 4,
+      "externalEcdsaCanaries": 2,
+      "generatedEcdsaCanaries": 2,
+      "expandedMldsaCanaries": 6,
+      "mldsaFragmentBytes": 16,
+      "keyMatches": 0,
+      "controls": [
+        {
+          "control": "bad-signature",
+          "code": "-32507",
+          "unchanged": true
+        },
+        {
+          "control": "old-epoch",
+          "code": "AA23",
+          "unchanged": true
+        },
+        {
+          "control": "pq-downgrade",
+          "code": "AA23",
+          "unchanged": true
+        },
+        {
+          "control": "verification-500k",
+          "code": "AA23",
+          "unchanged": true,
+          "enforcement": "userop-gas-limit"
+        }
+      ],
+      "canonicalControl": {
+        "control": "verification-500k",
+        "rejected": true,
+        "unchanged": true,
+        "code": "-32000",
+        "reason": "precheck failed: verificationGasLimit is 4000000 but must be at most 500000",
+        "rpcCode": -32000,
+        "rpcMethod": "eth_sendUserOperation",
+        "verificationCap": 500000,
+        "enforcement": "canonical-bundler"
+      },
+      "receipts": {
+        "legacy": {
+          "userOpHash": "0xd1d3ca47dc272d39c05161fb8537c3ca5c91a71eeb724a87cb672f4bc2080f42",
+          "txHash": "0x718774bbdd6916fc79ec3e47b16c6c30015ec7d21c6d7a058fcad604e67fa790",
+          "blockNumber": "20",
+          "success": true,
+          "actualGasUsed": "201482",
+          "mode": "LEGACY",
+          "nonceBefore": "0",
+          "nonceAfter": "1"
+        },
+        "hybrid": {
+          "userOpHash": "0xa6311b1556cf7d6f32a14c87072c29e7943f7a0c2cfad5302d930b3beb0c3dd1",
+          "txHash": "0x22975c561aef610aa995b841c99ff637d984a9fb7c5c8196803dc672ed6e6661",
+          "blockNumber": "33",
+          "success": true,
+          "actualGasUsed": "3054278",
+          "mode": "HYBRID",
+          "nonceBefore": "13",
+          "nonceAfter": "14"
+        },
+        "pq": {
+          "userOpHash": "0x102a49a1fa8293d9f8905190684f6a224f35db09f4e29f102b3855aa259e0d01",
+          "txHash": "0xb5a12e3aacf17d08678aa40097863379acbe796e2f59536adb0d889a97179370",
+          "blockNumber": "38",
+          "success": true,
+          "actualGasUsed": "3047297",
+          "mode": "POST_QUANTUM",
+          "nonceBefore": "18",
+          "nonceAfter": "19"
+        }
+      },
+      "requestBodies": 2388,
+      "responseBodies": 2388
+    },
+    "securityBoundary": {
+      "changed": false,
+      "evidence": "The production change is limited to error reporting for an ENOENT from the expected-address keystore lookup. The existing CLI packet-capture test, SDK security script, signer interfaces, contracts and cryptography code were unchanged."
+    },
+    "l1Recheck": "pending"
   }
 }
