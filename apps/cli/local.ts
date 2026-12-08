@@ -263,7 +263,13 @@ export async function withEcdsa<T>(
     else if (value !== undefined) key = decodeSecret(value);
     else if (options.expected) {
       if (process.platform === "win32") await protectWindowsKeystore();
-      key = await keyFile(keyPath(options.expected));
+      try {
+        key = await keyFile(keyPath(options.expected));
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+        throw new CliError("ECDSA_KEY_NOT_STORED",
+          `No local test ECDSA key is stored for ${options.expected}. Supply the matching key via --ecdsa-stdin, --ecdsa-file, or QS_ECDSA_KEY.`);
+      }
     } else if (options.generate) {
       key = secp256k1.utils.randomSecretKey();
       generated = true;
