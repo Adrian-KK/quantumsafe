@@ -8,6 +8,8 @@ import { secp256k1 } from "@noble/curves/secp256k1.js";
 import { createLocalEcdsaSigner } from "../../packages/sdk/wallet/index.ts";
 
 const local = new URL("./local.ts", import.meta.url).href;
+const actions = new URL("./actions.ts", import.meta.url).href;
+const types = new URL("../../packages/sdk/types/index.ts", import.meta.url).href;
 
 async function workspace(t: TestContext) {
   const root = resolve(".quantumsafe-local");
@@ -17,10 +19,16 @@ async function workspace(t: TestContext) {
   return cwd;
 }
 
-function runWithEcdsa(cwd: string, options: object, input?: string, environment?: Record<string, string>) {
+function runProgram(cwd: string, program: string, input?: string, environment?: Record<string, string>) {
   const env = { ...process.env };
   delete env.QS_ECDSA_KEY;
   delete env.QS_NEW_ECDSA_KEY;
+  return spawnSync(process.execPath, ["--input-type=module", "--eval", program], {
+    cwd, env: { ...env, ...environment }, input, encoding: "utf8", windowsHide: true, timeout: 30_000,
+  });
+}
+
+function runWithEcdsa(cwd: string, options: object, input?: string, environment?: Record<string, string>) {
   const program = `import { reportError, withEcdsa } from ${JSON.stringify(local)};
     try {
       await withEcdsa(${JSON.stringify(options)}, async (signer) => console.log(signer.address));
@@ -28,9 +36,7 @@ function runWithEcdsa(cwd: string, options: object, input?: string, environment?
       console.error(JSON.stringify(reportError(error)));
       process.exitCode = 1;
     }`;
-  return spawnSync(process.execPath, ["--input-type=module", "--eval", program], {
-    cwd, env: { ...env, ...environment }, input, encoding: "utf8", windowsHide: true, timeout: 30_000,
-  });
+  return runProgram(cwd, program, input, environment);
 }
 
 function useKey(cwd: string, options: object, input?: string, environment?: Record<string, string>) {
@@ -93,6 +99,48 @@ test("demo missing ECDSA key reports its address and only the environment supply
   assert.equal(failure.code, "ECDSA_KEY_NOT_STORED", failure.reason);
   assert.equal(failure.reason,
     `No local test ECDSA key is stored for ${address}. Supply the matching key via QS_ECDSA_KEY.`);
+});
+
+test("demo send and register report only QS_ECDSA_KEY for a missing stored ECDSA key", async (t) => {
+  const cwd = await workspace(t);
+  const { address, value } = disposableKey();
+  assert.equal(useKey(cwd, { generate: true, stdin: true }, value), address);
+
+  const stages = ["send-legacy", "register"];
+  const program = `import { Actions } from ${JSON.stringify(actions)};
+    import { reportError } from ${JSON.stringify(local)};
+    import { Mode } from ${JSON.stringify(types)};
+    const address = ${JSON.stringify(address)};
+    const snapshot = { registry: { mode: Mode.Legacy, ecdsaSigner: address } };
+    const chain = { read: async () => snapshot, orchestrator: () => ({}) };
+    const failures = [];
+    for (const stage of ${JSON.stringify(stages)}) {
+      const demo = new Actions(chain, {});
+      demo.create = async () => {};
+      demo.profile = async () => ({ account: address });
+      if (stage === "register") {
+        // Advance to register without submitting the preceding transactions.
+        demo.send = async () => {};
+        demo.negative = async () => {};
+      }
+      try {
+        await demo.demo("A", undefined, "missing-key");
+      } catch (error) {
+        failures.push(reportError(error));
+      }
+    }
+    console.error(JSON.stringify(failures));
+    if (failures.length > 0) process.exitCode = 1;`;
+  const child = runProgram(cwd, program);
+  assert.equal(child.status, 1);
+  assert.ok(!(child.stdout + child.stderr).toLowerCase().includes(value.trim()), "errors must not leak the key");
+  assert.equal(child.stdout, "");
+  assert.deepEqual(JSON.parse(child.stderr), stages.map((stage) => ({
+    code: "ECDSA_KEY_NOT_STORED",
+    reason: `No local test ECDSA key is stored for ${address}. Supply the matching key via QS_ECDSA_KEY.`,
+    stage,
+    profile: "missing-key",
+  })));
 });
 
 test("CLI-generated ECDSA is persisted and can be loaded by address", async (t) => {

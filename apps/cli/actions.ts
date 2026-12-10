@@ -12,7 +12,8 @@ import type { Profile, StorageMode } from "./local.ts";
 
 const recipient = address("0x000000000000000000000000000000000000beef");
 const eth = 10n ** 18n;
-type Source = { stdin?: boolean | undefined; file?: string | undefined };
+type Source = { stdin?: boolean | undefined; file?: string | undefined; keySupplyHint?: string };
+const demoSource = { keySupplyHint: "QS_ECDSA_KEY" };
 type Management = "register" | "migrate" | "rotate" | "guardian";
 type ManagementInput = Source & { keyHandle?: string; index?: number; algorithm?: "ml-dsa-44" | "ecdsa"; newFile?: string };
 
@@ -207,8 +208,8 @@ export class Actions {
     const before = await this.chain.read(p.account);
     const build = (ecdsa?: EcdsaSigner) => executeStep(before, recipient, 1n, p, this.signer, ecdsa,
       canonical && control === "verification-500k" ? undefined : control);
-    const step = control === "pq-downgrade" ? await withEcdsa({ expected: p.ecdsaAddress, keySupplyHint: "QS_ECDSA_KEY" }, build) :
-      await this.authorize(before, {}, build);
+    const step = control === "pq-downgrade" ? await withEcdsa({ ...demoSource, expected: p.ecdsaAddress }, build) :
+      await this.authorize(before, demoSource, build);
     try {
       await (canonical ?? this.chain.bundler).sendUserOperation(step.userOperation, entryPoint);
     } catch (error) {
@@ -244,14 +245,14 @@ export class Actions {
       }
     };
     const created = await run("create", () => this.create(name, mode, true, {}));
-    const legacy = await run("send-legacy", () => this.send(name, recipient, 1n, {}));
+    const legacy = await run("send-legacy", () => this.send(name, recipient, 1n, demoSource));
     const badSignature = await run("bad-signature", () => this.negative(name, "bad-signature"));
-    const register = await run("register", () => this.manage("register", name));
+    const register = await run("register", () => this.manage("register", name, demoSource));
     const oldEpoch = await run("old-epoch", () => this.negative(name, "old-epoch"));
     const preparedKeys = await run("prepare-public-key-data", async () => {
       const profile = await this.profile(name);
       const snapshot = await this.chain.read(profile.account);
-      return this.authorize(snapshot, {}, async (ecdsa) => {
+      return this.authorize(snapshot, demoSource, async (ecdsa) => {
         const keys = [];
         // The guardian and rotation keys need identical public A/T data in any signing mode.
         for (const role of ["guardian-0", "guardian-1", "guardian-2", "rotation"]) {
@@ -262,19 +263,19 @@ export class Actions {
         return keys;
       });
     });
-    const hybridMigration = await run("migrate-hybrid", () => this.manage("migrate", name));
-    const hybrid = await run("send-hybrid", () => this.send(name, recipient, 1n, {}));
+    const hybridMigration = await run("migrate-hybrid", () => this.manage("migrate", name, demoSource));
+    const hybrid = await run("send-hybrid", () => this.send(name, recipient, 1n, demoSource));
     const guardians = [];
     for (const index of [0, 1, 2]) {
       const keyHandle = preparedKeys[index]!.keyHandle;
-      guardians.push(await run(`guardian-${index}`, () => this.manage("guardian", name, { index, keyHandle })));
+      guardians.push(await run(`guardian-${index}`, () => this.manage("guardian", name, { ...demoSource, index, keyHandle })));
     }
-    const pqMigration = await run("migrate-pq", () => this.manage("migrate", name));
-    const pq = await run("send-pq", () => this.send(name, recipient, 1n, {}));
+    const pqMigration = await run("migrate-pq", () => this.manage("migrate", name, demoSource));
+    const pq = await run("send-pq", () => this.send(name, recipient, 1n, demoSource));
     const downgrade = await run("pq-downgrade", () => this.negative(name, "pq-downgrade"));
     const cap = await run("verification-500k", () => this.negative(name, "verification-500k"));
     const canonicalCap = canonical && await run("canonical-500k", () => this.negative(name, "verification-500k", canonical));
-    const rotate = await run("rotate", () => this.manage("rotate", name, { keyHandle: preparedKeys[3]!.keyHandle }));
+    const rotate = await run("rotate", () => this.manage("rotate", name, { ...demoSource, keyHandle: preparedKeys[3]!.keyHandle }));
     const status = await run("status", () => this.status(name));
     return {
       profile: name, created, preparedKeys, positive: { legacy, register, hybridMigration, hybrid, guardians, pqMigration, pq, rotate },
