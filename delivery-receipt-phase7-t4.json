@@ -475,7 +475,7 @@
  ],
  "blockers": [],
  "l1": {
-  "status": "complete (Claude L1 re-check PASS-WITH-3 for fix1, 2026-12-08; Claude L1 re-check PASS-WITH-1 for fix2 S-L1-1, 2026-12-08; agy attempt failed on login expired)",
+  "status": "complete (Claude L1 re-check PASS-WITH-3 for fix1, 2026-12-08; Claude L1 re-check PASS-WITH-1 for fix2 S-L1-1, 2026-12-08; Claude L1 re-check PASS-WITH-1 for fix3 N-L1-3, 2026-12-08; agy attempt failed on login expired)",
   "reviewer": "Claude (Opus, PC launcher, headless-stdout) — temporary division (agy down)",
   "reviewFile": "review-l1-t4.md",
   "logFile": "agy-l1-t4.log",
@@ -484,7 +484,8 @@
   "reviewFileSha256": "65b3b391c58b478789145d2b419bf177d0c1543545cc5e008ecf25b24a37bd1a",
   "verdict": "PASS-WITH-3 (1 S, 2 N; nothing blocking)",
   "museVerification": "Muse independently spot-checked the fix in the clone (48f9297): generated=true only in the random-key branch (local.ts:269), saveGeneratedKey only when generated (local.ts:283), generate:true removed from import (actions.ts:100; only create:61 and rotate:182 retain it); icacls used (local.ts:76,95,103,109). S-L1-1 confirmed: the catch at local.ts:264-275 wraps any key-open failure in the generic ECDSA_SOURCE message without the address or the three supply methods.",
-  "fix2Recheck": "PASS-WITH-1, review-l1-t4-fix2.md, S-L1-1 confirmed fixed, L2 re-check not needed"
+  "fix2Recheck": "PASS-WITH-1, review-l1-t4-fix2.md, S-L1-1 confirmed fixed, L2 re-check not needed",
+  "fix3Recheck": "PASS-WITH-1, review-l1-t4-fix3.md, N-L1-3 confirmed fixed, L2 re-check not needed"
  },
  "l2": {
   "status": "complete (PASS-WITH-2, 2026-12-08)",
@@ -1644,6 +1645,405 @@
   "securityBoundary": {
    "changed": false,
    "evidence": "The optional hint changes only the missing-keystore-key message at the demo call site. Source selection, key handling, non-ENOENT errors, CLI options, SDK security tests and the signer interface are unchanged."
+  },
+  "l1Recheck": {
+   "status": "complete",
+   "reviewer": "Claude (Opus, PC launcher, headless-stdout) — temporary division (agy down)",
+   "reviewFile": "review-l1-t4-fix3.md",
+   "reviewFileSha256": "e6dc74f1637eacf1a2c25bcab3dbf6643c8f1e2dab2d819ce77beeeb8a86d026",
+   "reviewFileBytes": 5799,
+   "date": "2026-12-08",
+   "verdict": "PASS-WITH-1",
+   "findings": {
+    "M": 0,
+    "S": 0,
+    "N": 1,
+    "list": [
+     {
+      "id": "N-L1-4",
+      "summary": "Other demo stages still show the three-method hint: authorize (actions.ts:121-123) calls withEcdsa({...source, expected}) without keySupplyHint, and demo stages send-legacy/send-hybrid (via send -> authorize), bad-signature/old-epoch (via negative -> authorize at :211), register/migrate-hybrid (via manage -> authorize at :163), prepare-public-key-data (authorize at :254) all reach it before the pq-downgrade stage. If the keystore were deleted mid-run, an earlier stage would usually fail first and still suggest --ecdsa-stdin/--ecdsa-file, which demo rejects. The fix only covers the last ECDSA-using stage, the least likely to fail first. Not blocking; if ever addressed, carry an optional hint through authorize/send/manage for demo calls only. Do not add sourceOptions to demo."
+     }
+    ]
+   },
+   "nL1_3": "confirmed fixed at the named call site: demo pq-downgrade control (actions.ts:210) passes keySupplyHint 'QS_ECDSA_KEY'; the new regression test fails before the fix and passes after; the fix2 regression test is unchanged and still valid",
+   "l2Recheck": "not needed: the change is a constant error-message string chosen by the code at the call site; users cannot influence it and it never contains key material; key-source selection, the multiple-source check, the address-match check, keystore protection, zeroizing and the signer/test:security boundary are all unchanged",
+   "carryForward": [
+    "N-L1-1",
+    "N-L1-2",
+    "N-L2-1",
+    "N-L2-2",
+    "N-L2-3",
+    "N-L2-4"
+   ],
+   "museVerification": "Muse independently spot-checked in the VM clone at dd8063f: local.ts:252 adds optional keySupplyHint?: string to withEcdsa; local.ts:273-275 uses options.keySupplyHint ?? the three-method default, only inside the ENOENT branch; actions.ts:210 passes keySupplyHint 'QS_ECDSA_KEY' in the demo pq-downgrade control; new test at local.test.ts:83-96 asserts the exact reason (only QS_ECDSA_KEY), exit 1, empty stdout, no key leak; diff 4c894ba..27c1103 is exactly 3 files (+22/-3); N-L1-4 confirmed (authorize at actions.ts:121-123 calls withEcdsa without keySupplyHint; demo stages send-legacy, bad-signature, old-epoch, register, prepare-public-key-data, migrate-hybrid, send-hybrid all reach authorize before pq-downgrade). Full test suite and live packet-capture not re-run in the VM (needs the PC local stack); Codex self-report stands, Claude read-only review agrees."
+  }
+ },
+ "fix4": {
+  "status": "complete",
+  "baseCommit": "dd8063f1446ffbb37f6fc6ad734ef5d44399e1bd",
+  "fixCommit": "de844b5086488481e92829827ff91164e05cd48b",
+  "receiptCommit": {
+   "kind": "receipt-only follow-up",
+   "range": "de844b5086488481e92829827ff91164e05cd48b..refs/heads/feat/phase7-integration",
+   "file": "delivery-receipt-phase7-t4.json",
+   "resolution": "The first commit in this range updating this file is the receipt commit."
+  },
+  "implementationFiles": [
+   "apps/cli/actions.ts",
+   "apps/cli/local.test.ts"
+  ],
+  "quotaReport": "Remaining Codex quota and current usage were not available in the execution session.",
+  "nL1_4": {
+   "status": "fixed",
+   "evidence": [
+    "Source carries the optional keySupplyHint through send and manage to authorize, whose existing spread forwards it to withEcdsa.",
+    "The demo passes QS_ECDSA_KEY to send-legacy, send-hybrid, send-pq, register, migrate-hybrid, guardian-0 through guardian-2, migrate-pq, rotate, and the direct authorize call in prepare-public-key-data.",
+    "The negative helper has only demo callers and uses the same hint for its authorize path and direct pq-downgrade withEcdsa path.",
+    "Demo create passes generate without an expected signer. The normal CLI source still supplies stdin and file options to its existing commands."
+   ],
+   "regression": {
+    "file": "apps/cli/local.test.ts",
+    "name": "demo send and register report only QS_ECDSA_KEY for a missing stored ECDSA key",
+    "command": "node --test --test-name-pattern=\"missing\" apps/cli/local.test.ts",
+    "stages": [
+     "send-legacy",
+     "register"
+    ],
+    "before": {
+     "baseCommit": "dd8063f1446ffbb37f6fc6ad734ef5d44399e1bd",
+     "exitCode": 1,
+     "testCounts": {
+      "tests": 3,
+      "pass": 2,
+      "fail": 1
+     },
+     "evidence": "Both stages returned ECDSA_KEY_NOT_STORED with the expected signer address and the three-method hint. The exact reason assertion failed for both stages."
+    },
+    "after": {
+     "exitCode": 0,
+     "testCounts": {
+      "tests": 3,
+      "pass": 3,
+      "fail": 0
+     },
+     "evidence": "Both stages named the expected signer address with the QS_ECDSA_KEY-only reason. The child emitted empty stdout, and the combined output contained no disposable key."
+    }
+   },
+   "previousRegressions": [
+    {
+     "fix": "fix2",
+     "name": "missing supplied ECDSA key reports its address and how to supply it again",
+     "result": "pass",
+     "hint": [
+      "--ecdsa-stdin",
+      "--ecdsa-file",
+      "QS_ECDSA_KEY"
+     ]
+    },
+    {
+     "fix": "fix3",
+     "name": "demo missing ECDSA key reports its address and only the environment supply method",
+     "result": "pass",
+     "hint": [
+      "QS_ECDSA_KEY"
+     ]
+    }
+   ]
+  },
+  "verification": {
+   "shell": "Windows cmd.exe",
+   "toolchain": {
+    "node": "v26.14.0",
+    "npm": "11.21.3"
+   },
+   "cleanInstall": true,
+   "zeroWarnings": true,
+   "commands": [
+    {
+     "command": "npm ci",
+     "exitCode": 0,
+     "warningCount": 0,
+     "summary": [
+      "added 7 packages, and audited 8 packages in 26s",
+      "found 0 vulnerabilities"
+     ]
+    },
+    {
+     "command": "npm run typecheck",
+     "exitCode": 0,
+     "warningCount": 0,
+     "summary": [
+      "> typecheck",
+      "> tsc --noEmit && tsc -p apps/cli"
+     ]
+    },
+    {
+     "command": "npm run lint",
+     "exitCode": 0,
+     "warningCount": 0,
+     "summary": [
+      "> lint",
+      "> oxlint packages/sdk apps/cli",
+      "Found 0 warnings and 0 errors.",
+      "Finished in 19ms on 34 files with 89 rules using 20 threads."
+     ]
+    },
+    {
+     "command": "npm test",
+     "exitCode": 0,
+     "warningCount": 0,
+     "summary": [
+      "> test",
+      "> node --test \"packages/sdk/*/*.test.ts\"",
+      "ℹ tests 83",
+      "ℹ suites 0",
+      "ℹ pass 83",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0",
+      "ℹ todo 0",
+      "ℹ duration_ms 8977.589"
+     ],
+     "testCounts": {
+      "tests": 83,
+      "suites": 0,
+      "pass": 83,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "command": "npm run test:security",
+     "exitCode": 0,
+     "warningCount": 0,
+     "summary": [
+      "> test:security",
+      "> node --test packages/sdk/signer/security.test.ts packages/sdk/wallet/security.test.ts",
+      "ℹ tests 5",
+      "ℹ suites 0",
+      "ℹ pass 5",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0",
+      "ℹ todo 0",
+      "ℹ duration_ms 8214.3915"
+     ],
+     "testCounts": {
+      "tests": 5,
+      "suites": 0,
+      "pass": 5,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    },
+    {
+     "command": "npm run test:security:cli",
+     "exitCode": 0,
+     "warningCount": 0,
+     "summary": [
+      "[verify] Windows RPC checks passed for ports 8545, 3000, and 3001",
+      "> test:security:cli",
+      "> node --test apps/cli/local.test.ts apps/cli/security.live.test.ts",
+      "✔ missing supplied ECDSA key reports its address and how to supply it again (1641.6771ms)",
+      "✔ demo missing ECDSA key reports its address and only the environment supply method (1631.1929ms)",
+      "✔ demo send and register report only QS_ECDSA_KEY for a missing stored ECDSA key (2446.0631ms)",
+      "✔ live CLI captures complete Anvil and Rundler request/response bodies with zero private-key leaks (753818.6733ms)",
+      "ℹ tests 11",
+      "ℹ suites 0",
+      "ℹ pass 11",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0",
+      "ℹ todo 0",
+      "ℹ duration_ms 754143.5208"
+     ],
+     "testCounts": {
+      "tests": 11,
+      "suites": 0,
+      "pass": 11,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+     }
+    }
+   ]
+  },
+  "packetCapture": {
+   "result": "pass",
+   "command": "npm run test:security:cli",
+   "durationMs": 753818.6733,
+   "localStack": {
+    "anvil": {
+     "version": "1.5.1",
+     "fork": "Prague",
+     "chainId": 31337,
+     "gasLimit": 60000000,
+     "rpc": "http://127.0.0.1:8545",
+     "commit": "b0a9dd9ceda36f63e2326ce530c10e6916f4b8a2"
+    },
+    "rundler": {
+     "version": "0.11.0",
+     "commit": "ea3deb99b47cc87b6cbf41f9450fd6c4c1ba8ebd",
+     "binarySha256": "c9cfd5f3aa7b8adaa0ff3392c6702d5e1c4f492c6c3efb6bb33c52f9d28af255",
+     "profile": "env.adr009.example",
+     "rpc": "http://127.0.0.1:3000"
+    },
+    "canonicalRundler": {
+     "profile": "env.canonical-500k.example",
+     "rpc": "http://127.0.0.1:3001",
+     "sameAnvil": true
+    },
+    "launcher": "bundler/rundler/start_local.py in WSL Ubuntu with disposable test wallets. Canonical Rundler used the same binary and Anvil chain."
+   },
+   "verified": [
+    "--help",
+    "account --help",
+    "account create --help",
+    "account import --help",
+    "status --help",
+    "send --help",
+    "register --help",
+    "migrate --help",
+    "rotate --help",
+    "guardian --help",
+    "demo --help",
+    "non-loopback signer rejected before network",
+    "raw-key flag rejected before network",
+    "malformed amount rejected before network",
+    "path traversal rejected before network",
+    "account create A counterfactual",
+    "account create A deploy",
+    "send LEGACY",
+    "register A plus A/T preparation",
+    "account import A with verified handle",
+    "status human output",
+    "rotate ECDSA",
+    "guardian ECDSA",
+    "migrate to HYBRID",
+    "demo B full journey",
+    "account import rejects wrong handle"
+   ],
+   "captures": {
+    "Anvil": {
+     "requestBodies": 1898,
+     "responseBodies": 1898,
+     "methods": {
+      "eth_chainId": 128,
+      "web3_clientVersion": 11,
+      "eth_getCode": 35,
+      "anvil_setBalance": 12,
+      "anvil_impersonateAccount": 12,
+      "eth_sendTransaction": 12,
+      "eth_getTransactionReceipt": 12,
+      "anvil_stopImpersonatingAccount": 12,
+      "eth_call": 1430,
+      "eth_getBlockByNumber": 117,
+      "eth_getBalance": 117
+     }
+    },
+    "Rundler": {
+     "requestBodies": 522,
+     "responseBodies": 522,
+     "methods": {
+      "eth_supportedEntryPoints": 6,
+      "eth_sendUserOperation": 31,
+      "eth_getUserOperationReceipt": 485
+     }
+    },
+    "canonical Rundler": {
+     "requestBodies": 2,
+     "responseBodies": 2,
+     "methods": {
+      "eth_supportedEntryPoints": 1,
+      "eth_sendUserOperation": 1
+     }
+    }
+   },
+   "outputStreams": 52,
+   "profileCount": 3,
+   "ecdsaCanaries": 4,
+   "externalEcdsaCanaries": 2,
+   "generatedEcdsaCanaries": 2,
+   "expandedMldsaCanaries": 6,
+   "mldsaFragmentBytes": 16,
+   "keyMatches": 0,
+   "controls": [
+    {
+     "control": "bad-signature",
+     "code": "-32507",
+     "unchanged": true
+    },
+    {
+     "control": "old-epoch",
+     "code": "AA23",
+     "unchanged": true
+    },
+    {
+     "control": "pq-downgrade",
+     "code": "AA23",
+     "unchanged": true
+    },
+    {
+     "control": "verification-500k",
+     "code": "AA23",
+     "unchanged": true,
+     "enforcement": "userop-gas-limit"
+    }
+   ],
+   "canonicalControl": {
+    "control": "verification-500k",
+    "rejected": true,
+    "unchanged": true,
+    "code": "-32000",
+    "reason": "precheck failed: verificationGasLimit is 4000000 but must be at most 500000",
+    "rpcCode": -32000,
+    "rpcMethod": "eth_sendUserOperation",
+    "verificationCap": 500000,
+    "enforcement": "canonical-bundler"
+   },
+   "receipts": {
+    "legacy": {
+     "userOpHash": "0xb8941686d2b583ea3ce836a1a15dd110affe71f1f0be22259bfabeed127e9b57",
+     "txHash": "0xd310caf7b8f3564ead31796663b965e035a1b907b7ceb96ce7b73c4e566fae3f",
+     "blockNumber": "20",
+     "success": true,
+     "actualGasUsed": "201450",
+     "mode": "LEGACY",
+     "nonceBefore": "0",
+     "nonceAfter": "1"
+    },
+    "hybrid": {
+     "userOpHash": "0x7b4d01b7eaee2f95052416fcff756cf8a93f78055a290b52f026c024902e65cc",
+     "txHash": "0x754858198b6dc74fabc7e53215164c138e3da457f50e2c3979c413c2ef1f0972",
+     "blockNumber": "33",
+     "success": true,
+     "actualGasUsed": "3055012",
+     "mode": "HYBRID",
+     "nonceBefore": "13",
+     "nonceAfter": "14"
+    },
+    "pq": {
+     "userOpHash": "0xd160934a72f238cf75eac8143e29d577739085f78cf4d99cff25fad4c9174dad",
+     "txHash": "0xaf73088852dcbfd141dde9e55b1e294f8d16a19d579c1a3ef3d9ce00a673cdca",
+     "blockNumber": "38",
+     "success": true,
+     "actualGasUsed": "3048150",
+     "mode": "POST_QUANTUM",
+     "nonceBefore": "18",
+     "nonceAfter": "19"
+    }
+   },
+   "requestBodies": 2422,
+   "responseBodies": 2422
+  },
+  "securityBoundary": {
+   "changed": false,
+   "evidence": "The demo selects a constant string consumed solely by the existing ENOENT message branch in withEcdsa. The live packet capture verified key isolation."
   },
   "l1Recheck": "pending"
  }
