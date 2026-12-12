@@ -101,12 +101,12 @@ test("demo missing ECDSA key reports its address and only the environment supply
     `No local test ECDSA key is stored for ${address}. Supply the matching key via QS_ECDSA_KEY.`);
 });
 
-test("demo send and register report only QS_ECDSA_KEY for a missing stored ECDSA key", async (t) => {
+test("demo stages report only QS_ECDSA_KEY for a missing stored ECDSA key", async (t) => {
   const cwd = await workspace(t);
   const { address, value } = disposableKey();
   assert.equal(useKey(cwd, { generate: true, stdin: true }, value), address);
 
-  const stages = ["send-legacy", "register"];
+  const stages = ["send-legacy", "bad-signature", "register", "prepare-public-key-data"];
   const program = `import { Actions } from ${JSON.stringify(actions)};
     import { reportError } from ${JSON.stringify(local)};
     import { Mode } from ${JSON.stringify(types)};
@@ -118,10 +118,20 @@ test("demo send and register report only QS_ECDSA_KEY for a missing stored ECDSA
       const demo = new Actions(chain, {});
       demo.create = async () => {};
       demo.profile = async () => ({ account: address });
+      if (stage === "bad-signature") {
+        // Advance to the negative control without submitting the preceding transaction.
+        demo.send = async () => {};
+      }
       if (stage === "register") {
         // Advance to register without submitting the preceding transactions.
         demo.send = async () => {};
         demo.negative = async () => {};
+      }
+      if (stage === "prepare-public-key-data") {
+        // Advance to key preparation without submitting the preceding transactions.
+        demo.send = async () => {};
+        demo.negative = async () => {};
+        demo.manage = async () => {};
       }
       try {
         await demo.demo("A", undefined, "missing-key");
