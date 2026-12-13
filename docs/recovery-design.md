@@ -8,6 +8,17 @@ The account implements Guardian configuration and the on-chain PQ gate. The two 
 
 Three account-local records live at `G + 1 + 4*i` for `i = 0, 1, 2`, under `G = keccak256(abi.encode(account, keccak256("QuantumSafe.GuardianRegistry.v1")))`. Each contains a public-key hash, packed algorithm and ECDSA address metadata, and ML-DSA A/T code hashes. The version lives at `G + 0`. Every successful configuration verifies new Guardian PoP, preserves distinct identities and increments both the Guardian set version and policy epoch. The PQ migration gate requires all three to be configured, distinct, separate from the active key, and ML-DSA-44. PQ configuration continues to enforce the algorithm requirement. Account validation reads only the active policy and key slots under `S`.
 
+The account intentionally allows reconfiguring the same `guardianIndex` with the same `pkHash` given valid current-policy authorization and a valid fresh Guardian PoP. This increments both `guardianSetVersion` and `policyEpoch`, invalidating old recovery snapshots even when the Guardian identity is unchanged. `ROTATE` rejects a same-key no-op rotation.
+
+## Future relay authorization invariant
+
+Anyone may relay `approvePQRecovery` or `finalizePQRecovery`. On **every call**, before any state change, the future implementation **MUST** reconstruct and verify the full 17-word `QuantumSafe.Recover.v1` digest defined below. The account itself supplies `chainId`, `account` and `entryPoint` from its execution context and configuration. It MUST check the request against the current snapshot and verify the proof over that digest on the spot.
+
+- `approvePQRecovery` MUST verify the configured Guardian's ML-DSA-44 signature for the selected index before crediting an approval.
+- `finalizePQRecovery` MUST match the queued digest and verify the replacement key's ML-DSA-44 proof of possession (PoP) before installing that key.
+
+Never authorize by `msg.sender` or omit domain binding. Before Phase 9 or the start of Option A, whichever comes first, synchronize `IRecoveryManager.sol` NatSpec and negative tests with this invariant. Cover sender-only attempts, missing or substituted domain fields, stale snapshots, invalid Guardian signatures and invalid replacement PoPs. Each rejection must leave recovery state unchanged.
+
 ## Request and approval
 
 The relay takes a `RecoveryRequest` and the Guardian index. The index locates the configured key. Count approvals by verified `pkHash`, once per digest and identity. Each approval verifies the configured algorithm, the Guardian set version, the current account snapshot and the validity window. In PQ both approval and final PoP are exclusively 2,420 B ML-DSA-44 signatures, with precomputed A/T corresponding to their registered or replacement keys.

@@ -1,12 +1,16 @@
 # Phase 7 local Bundler
 
-Rundler `0.11.0` (`ea3deb99b47cc87b6cbf41f9450fd6c4c1ba8ebd`) is the primary self-hosted Bundler. Alto `0.0.21` (`2fef849bce646e8139846d5ff0cc0c5b4612db7f`) is the cross-check and the fallback under Phase 7 Decision 2. T0 confirmed that Anvil 1.5.1 runs the Geth-style JavaScript tracer, so both lanes share the same local chain. Wallet design was shelved on 2026-12-06 at 11:49 and `apps/web/` stays empty.
+> **Research prototype, not for real assets.** Keep all services on loopback and use disposable keys.
+
+Rundler `0.11.0` (`ea3deb99b47cc87b6cbf41f9450fd6c4c1ba8ebd`) served the Phase 7 CLI. Anvil 1.5.1 supported the JavaScript tracer, so Lane A (validation) and Lane B (integration) used the same Prague configuration. Alto `0.0.21` (`2fef849bce646e8139846d5ff0cc0c5b4612db7f`) was source-checked only. **Alto cross-check: not-run** because the locked executable was unavailable.
+
+Follow the [root build instructions](../README.md#reproduce-the-phase-7-local-bundler-and-cli-demo) first. For automated two-mode reproduction, run `node scripts/phase7_e2e.ts` on Windows with the ports free. It owns its stack and replaces the T5 JSON archives. For a manual run, use the two terminals below.
 
 ## Start and check Rundler
 
-- Use WSL Ubuntu as root from the repository root (`/mnt/d/Codex/quantumsafe-phase4`). The launcher uses Python 3 and the existing Anvil 1.5.1 binary at `/root/.foundry/bin/anvil` (commit `b0a9dd9c`). It starts Prague with `--gas-limit 60000000 --chain-id 31337` and binds to `127.0.0.1:8545`.
+- In terminal 1, run `wsl -d Ubuntu -u root` from the Windows repository root and check the mounted working directory (`/mnt/d/Codex/QuantumSafe/phase4`). The launcher uses Python 3 and the existing Anvil 1.5.1 binary at `/root/.foundry/bin/anvil` (commit `b0a9dd9c`). It starts Prague with `--gas-limit 60000000 --chain-id 31337` and binds to `127.0.0.1:8545`.
 - Make sure `contracts/cache/phase2-entrypoint.json` is available from the locked contract fixture exporter. The launcher verifies the fixture file's SHA-256, installs the EntryPoint v0.7 and SenderCreator bytecode and the guard slot, and reads all three back from Anvil.
-- Use the locked WSL Rundler binary at `/root/rundler/target/release/rundler` verified by the build receipt. From Windows, its CLI is available with `wsl -d Ubuntu -u root -e /root/rundler/target/release/rundler --help`. The launcher binds the JSON-RPC and metrics listeners to `127.0.0.1` on ports `3000` and `8080`.
+- Use the locked WSL Rundler binary at `/root/rundler/target/release/rundler` and check `sha256sum /root/rundler/target/release/rundler` against `c9cfd5f3aa7b8adaa0ff3392c6702d5e1c4f492c6c3efb6bb33c52f9d28af255` from [Run 7](../docs/archive/phase7/n2-runtime-trace.json). From Windows, its CLI is available with `wsl -d Ubuntu -u root -e /root/rundler/target/release/rundler --help`. The launcher binds the JSON-RPC and metrics listeners to `127.0.0.1` on ports `3000` and `8080`.
 - Use a fresh local ECDSA test wallet. The launcher funds `DEV_SIGNER_ADDRESS` on the new Anvil chain and supplies `SIGNER_PRIVATE_KEYS` only to the Rundler process environment. Keep the local `quantumsafe-mldsa` signing service available for the UserOperation flows. The startup check itself needs only Anvil and Rundler. This setup uses disposable chain state and test funds.
 
 Run the following from the repository root **inside WSL**. The existing Cast binary generates a disposable key and address in memory.
@@ -17,7 +21,7 @@ import json, os, subprocess, sys
 wallet = json.loads(subprocess.check_output(["/root/.foundry/bin/cast", "wallet", "new", "--json"]))[0]
 os.environ.update(SIGNER_PRIVATE_KEYS=wallet["private_key"], DEV_SIGNER_ADDRESS=wallet["address"])
 os.execvp("python3", ["python3", "-B", "bundler/rundler/start_local.py", *sys.argv[1:]])
-' --profile env.default.example
+' --profile env.adr009.example
 ```
 
 The launcher waits for `GET /health` to return HTTP 200 with JSON `"ok"` and checks that `eth_supportedEntryPoints` lists exactly `0x0000000071727De22E5E9d8BAf0edAc6f37da032`. Press Ctrl+C to stop both processes. Append `--check-only` to stop automatically after the check. To check a running stack independently, run `python3 -B bundler/rundler/health_check.py` in WSL.
@@ -28,7 +32,37 @@ The launcher waits for `GET /health` to return HTTP 200 with JSON `"ok"` and che
 | `env.default.example` | `5000000` | Rundler default and Phase 6 comparison baseline. |
 | `env.adr009.example` | `8000000` | ADR-009 private-pool headroom for higher verification costs. |
 
-All three profiles lock `TARGET_BUNDLE_TRANSACTION_GAS_LIMIT_RATIO=0.5` per Phase 6. Measure with that ratio before proposing any tuning. `TRACER_TIMEOUT=90s` (revised from `60s` in Phase 7 T2 fix round 4 per explicit user approval on 2026-12-07 under scheme A, updating plan §6 R3; the archived T1 receipt stays unedited and its env-file SHA-256 hashes were superseded in fix rounds 2–3 and updated again in fix round 4) extends the time limit for the JavaScript tracer to ~1.57× headroom over Run 7's `57.44s` max trace (`46.31s` max Rundler submit) and preserves all ERC-7562 validation rules. `PROVIDER_CLIENT_TIMEOUT_SECONDS=120` (added to the three T1 env files in Phase 7 T2 fix round 2, superseding the env-file SHA-256 hashes in the untouched archived T1 receipt) sets Rundler's node HTTP client timeout above the `90s` tracer allowance and below the T2 harness's `150s` HTTP timeout (and profile-derived `TRACER_TIMEOUT + 60s = 150s` receipt polling wait) so Anvil's JS tracer can finish pure-Solidity ML-DSA validation traces without hitting Rundler's 15s default client timeout. `RPC_TIMEOUT_SECONDS=120` (added to the three T1 env files in Phase 7 T2 fix round 3; the archived T1 receipt stays unedited) raises Rundler's JSON-RPC server timeout from its `20`s default to match the `120s` provider client timeout (with the T2 script per-request HTTP timeout and profile-derived receipt polling wait both at `150s`) so Run 7's observed Rundler `eth_sendUserOperation` submit max (`46.31s`) and the harness's separate `debug_traceCall` replay max (`57.44s`) finish with ~1.57× headroom while `TRACER_TIMEOUT=90s` remains the binding per-trace limit across both admission and builder revalidation; both `120s` values are measurement-harness wait bounds only and do not alter chain rules, gas limits, ratio `0.5`, or ERC-7562 validation. The startup check establishes RPC readiness and EntryPoint routing. T2 covers runtime admission, tracer evidence (with archived `rawTracerReturns` explicitly labelled as harness replays of the locked Rundler tracer via Anvil `debug_traceCall` using locked `validationTracerV0_7.js`), and revalidation.
+The three profiles lock the selection ratio at 0.5. Run 7 stayed within target on its fixtures. In the [T5 comparison](../docs/phase7-acceptance-report.md#evidence), eight dual-ML-DSA proposals exceeded 8,388,608 gas even though Rundler included them. Leave the ratio unchanged for Phase 8 benchmarking. The tracer timeout is 90s and both HTTP timeouts are 120s. The 150s harness wait allows for local simulation. Startup checks establish RPC readiness only.
+
+## Run the CLI demo
+
+Leave terminal 1 running with `env.adr009.example`. In terminal 2 (Windows PowerShell at the repository root), use the SDK's disposable signer helper. It supplies a random password over stdin, selects a loopback port and removes the temporary signer directory on shutdown. Keep this process running until the demo finishes.
+
+```powershell
+@'
+import { startDaemon } from "./packages/sdk/signer/test-daemon.ts"
+import { spawnSync } from "node:child_process"
+delete process.env.QS_ECDSA_KEY
+delete process.env.QS_NEW_ECDSA_KEY
+const signer = await startDaemon({ ttl: 3600 })
+try {
+  const result = spawnSync(process.execPath, [
+    "apps/cli/index.ts", "demo", "--mode", "B", "--profile", "phase7-b",
+    "--rpc", "http://127.0.0.1:8545", "--bundler", "http://127.0.0.1:3000"
+  ], {
+    stdio: "inherit",
+    env: { ...process.env, QS_SIGNER_ENDPOINT: signer.host, QS_SIGNER_TOKEN_FILE: signer.tokenFile }
+  })
+  process.exitCode = result.status ?? 1
+} finally {
+  await signer.stop()
+}
+'@ | node --input-type=module
+```
+
+This invokes the same CLI entry as `npm run demo:e2e`. For Mode A use `"A"` and a fresh profile name. The CLI saves public profiles and locally generated ECDSA keys under ignored `.quantumsafe-local/`. Treat those keys as sensitive. A disposable signer session cannot resume signing after shutdown. See the [CLI guide](../apps/cli/README.md) to use a persistent local test signer.
+
+Check the JSON for positive sends, migrations, Guardian setup, rotation and a final `POST_QUANTUM` status. The negative results cover a bad signature, old epoch, downgrade and a signed 500,000 verification budget. The separate [T2 canonical control](../docs/phase7-acceptance-report.md#evidence) used an actual 500,000 pool ceiling. To repeat the CLI traffic audit run `npm run test:security:cli` with the primary stack live. Stop the launcher with Ctrl+C when finished.
 
 ## Parameter sources
 

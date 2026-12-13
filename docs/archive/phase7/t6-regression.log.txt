@@ -1,0 +1,454 @@
+Phase 7 T6 | regression excerpts | base 3cc76899d828e0c367888af956f9927684ca14d2
+Windows x64 | Node v26.14.0 | npm 11.21.3 | cargo 1.98.0
+Only suite summaries and diagnostics are retained for Foundry. Timings are local.
+
+contracts/ | Foundry 1.5.1 | lib/phase4-tools/forge.exe
+FOUNDRY_OUT=cache/p7t6-out-1.5.1 FOUNDRY_CACHE_PATH=cache/p7t6-cache-1.5.1
+$ forge fmt --check
+Exit: 0
+$ forge build --force
+Compiling 89 files with Solc 0.8.30
+Solc 0.8.30 finished in 387.85s
+Compiler run successful with warnings:
+Warning (2018): Function state mutability can be restricted to pure
+   --> lib/mldsa-solidity/src/MLDSA.sol:193:5:
+Warning (2018): Function state mutability can be restricted to pure
+   --> lib/mldsa-solidity/src/MLDSA.sol:350:5:
+warning[unsafe-typecast]: typecasts that can truncate values should be checked
+  --> test\Phase6MigrationInvariant.t.sol:54:36
+warning[unsafe-typecast]: typecasts that can truncate values should be checked
+  --> test\Phase6MigrationInvariant.t.sol:78:38
+warning[unsafe-typecast]: typecasts that can truncate values should be checked
+   --> test\Phase6MigrationInvariant.t.sol:119:42
+warning[incorrect-shift]: the order of args in a shift operation is incorrect
+   --> test\Phase5Validation.t.sol:576:21
+Exit: 0
+$ forge test
+Ran 2 tests for test/EntryPointFixture.t.sol:EntryPointFixtureTest
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 2.36ms (453.20µs CPU time)
+Ran 3 tests for test/KeyRegistryStorage.t.sol:KeyRegistryStorageTest
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 4.46ms (2.64ms CPU time)
+Ran 2 tests for test/AccountFactory.t.sol:AccountFactoryTest
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 6.17ms (1.91ms CPU time)
+Ran 3 tests for test/MLDSAFactoryBaseline.t.sol:MLDSAFactoryBaselineTest
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 199.37ms (195.58ms CPU time)
+Ran 6 tests for test/SignatureEnvelopeCodec.t.sol:SignatureEnvelopeCodecTest
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 302.04ms (406.43ms CPU time)
+Ran 9 tests for test/ManagementCodec.t.sol:ManagementCodecTest
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 403.41ms (405.52ms CPU time)
+Ran 4 tests for test/Phase4ValidationAudit.t.sol:Phase4ValidationAuditTest
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 437.36ms (886.79ms CPU time)
+Ran 7 tests for test/Phase4Differential.t.sol:Phase4DifferentialTest
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 1.30s (2.08s CPU time)
+Ran 6 tests for test/Phase6Migration.t.sol:Phase6MigrationTest
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 2.24s (2.37s CPU time)
+Ran 19 tests for test/QuantumSafeAccount.t.sol:QuantumSafeAccountTest
+Suite result: ok. 19 passed; 0 failed; 0 skipped; finished in 3.39s (1.35s CPU time)
+Ran 8 tests for test/Phase4Registration.t.sol:Phase4RegistrationTest
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 8.51s (13.92s CPU time)
+Ran 5 tests for test/MLDSAValidator.t.sol:MLDSAValidatorTest
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 9.12s (205.62ms CPU time)
+Ran 16 tests for test/Phase6Security.t.sol:Phase6SecurityTest
+Suite result: ok. 16 passed; 0 failed; 0 skipped; finished in 9.12s (16.06s CPU time)
+Ran 8 tests for test/Phase6ValidationAudit.t.sol:Phase6ValidationAuditTest
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 9.73s (38.96s CPU time)
+Ran 26 tests for test/Phase5Validation.t.sol:Phase5ValidationTest
+Suite result: ok. 26 passed; 0 failed; 0 skipped; finished in 12.43s (16.10s CPU time)
+Ran 1 test for test/Phase6MigrationInvariant.t.sol:Phase6MigrationInvariantTest
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 41.49s (41.48s CPU time)
+Ran 16 test suites in 41.50s (98.69s CPU time): 125 tests passed, 0 failed, 0 skipped (125 total tests)
+Exit: 0
+
+contracts/ | Foundry 1.10.1 | cache/phase4-close-loop-foundry-1.10.1/forge.exe
+FOUNDRY_OUT=cache/p7t6-out-1.10.1 FOUNDRY_CACHE_PATH=cache/p7t6-cache-1.10.1
+$ forge fmt --check
+Exit: 0
+$ forge build --force
+Compiling 89 files with Solc 0.8.30
+Solc 0.8.30 finished in 152.36s
+Compiler run successful with warnings:
+Warning (2018): Function state mutability can be restricted to pure
+   --> lib/mldsa-solidity/src/MLDSA.sol:193:5:
+Warning (2018): Function state mutability can be restricted to pure
+   --> lib/mldsa-solidity/src/MLDSA.sol:350:5:
+warning[encode-packed-collision]: `abi.encodePacked()` called with multiple dynamic type arguments; hash collisions possible
+   ╭▸ src/account/AccountFactory.sol:33:13
+warning[reentrancy-eth]: uncapped ETH transfer can be reentered before `_status` is updated
+    ╭▸ src/account/QuantumSafeAccount.sol:175:31
+warning[uninitialized-local]: local variable is read before being initialized
+    ╭▸ src/account/QuantumSafeAccount.sol:322:86
+warning[uninitialized-local]: local variable is read before being initialized
+    ╭▸ src/account/QuantumSafeAccount.sol:322:111
+warning[uninitialized-local]: local variable is read before being initialized
+    ╭▸ src/account/QuantumSafeAccount.sol:322:100
+warning[unused-return]: return value of an external call is not used
+    ╭▸ src/account/QuantumSafeAccount.sol:366:9
+warning[require-revert-in-loop]: `require` or `revert` inside a loop
+    ╭▸ src/codec/ManagementCodec.sol:233:9
+warning[environment-read-across-mutation]: `block.chainid` may be reused across `vm.chainId`
+    ╭▸ test/QuantumSafeAccount.t.sol:287:33
+warning[environment-read-across-mutation]: `block.chainid` may be reused across `vm.chainId`
+    ╭▸ test/helpers/LegacyUserOp.sol:55:17
+Exit: 0
+$ forge test
+Ran 3 tests for test/KeyRegistryStorage.t.sol:KeyRegistryStorageTest
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 3.26ms (2.52ms CPU time)
+Ran 2 tests for test/EntryPointFixture.t.sol:EntryPointFixtureTest
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 3.22ms (1.28ms CPU time)
+Ran 2 tests for test/AccountFactory.t.sol:AccountFactoryTest
+Suite result: ok. 2 passed; 0 failed; 0 skipped; finished in 8.76ms (2.88ms CPU time)
+Ran 3 tests for test/MLDSAFactoryBaseline.t.sol:MLDSAFactoryBaselineTest
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 64.05ms (56.24ms CPU time)
+Ran 5 tests for test/MLDSAValidator.t.sol:MLDSAValidatorTest
+Suite result: ok. 5 passed; 0 failed; 0 skipped; finished in 76.76ms (69.45ms CPU time)
+Ran 6 tests for test/Phase6Migration.t.sol:Phase6MigrationTest
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 866.06ms (2.64s CPU time)
+Ran 4 tests for test/Phase4ValidationAudit.t.sol:Phase4ValidationAuditTest
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 2.91s (2.02s CPU time)
+Ran 6 tests for test/SignatureEnvelopeCodec.t.sol:SignatureEnvelopeCodecTest
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 4.44s (3.35s CPU time)
+Ran 7 tests for test/Phase4Differential.t.sol:Phase4DifferentialTest
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 5.17s (672.69ms CPU time)
+Ran 8 tests for test/Phase4Registration.t.sol:Phase4RegistrationTest
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 5.17s (9.40s CPU time)
+Ran 9 tests for test/ManagementCodec.t.sol:ManagementCodecTest
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 5.17s (5.18s CPU time)
+Ran 26 tests for test/Phase5Validation.t.sol:Phase5ValidationTest
+Suite result: ok. 26 passed; 0 failed; 0 skipped; finished in 5.17s (18.17s CPU time)
+Ran 19 tests for test/QuantumSafeAccount.t.sol:QuantumSafeAccountTest
+Suite result: ok. 19 passed; 0 failed; 0 skipped; finished in 5.17s (5.19s CPU time)
+Ran 16 tests for test/Phase6Security.t.sol:Phase6SecurityTest
+Suite result: ok. 16 passed; 0 failed; 0 skipped; finished in 5.33s (34.12s CPU time)
+Ran 1 test for test/Phase6MigrationInvariant.t.sol:Phase6MigrationInvariantTest
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 19.41s (19.40s CPU time)
+Ran 8 tests for test/Phase6ValidationAudit.t.sol:Phase6ValidationAuditTest
+Suite result: ok. 8 passed; 0 failed; 0 skipped; finished in 49.30s (208.75s CPU time)
+Ran 16 test suites in 49.32s (108.28s CPU time): 125 tests passed, 0 failed, 0 skipped (125 total tests)
+Exit: 0
+Warning: the following cheatcode(s) are deprecated and will be removed in future versions:
+  lastCallGas(): replaced by `lastFrameGas`
+
+Repository root | MSVC x64 developer environment | RUSTFLAGS=-C target-feature=+crt-static
+Initial cargo test --locked with relocated cached binary failed on fixture paths (exit 101).
+test vectors::nist_acvp_ml_dsa_44 ... FAILED
+test vectors::dual_library_differential_and_phase4_golden ... FAILED
+test result: FAILED. 9 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 4.34s
+Fresh target below, no source or fixture edits.
+CARGO_TARGET_DIR=target/p7t6-rust
+$ cargo test --locked
+     Running unittests src\lib.rs (target\p7t6-rust\debug\deps\quantumsafe_mldsa-b7af1e1f96312af9.exe)
+running 12 tests
+test vectors::phase4_export_public_vectors ... ignored, exports public test fixtures to QS_PHASE4_EXPORT_DIR
+test secrets::tests::credentials_are_redacted_and_zeroize ... ok
+test store::tests::password_is_redacted_and_zeroizes ... ok
+test digest::tests::reconciles_phase2_codec_vectors ... ok
+test storage_fs::tests::rejects_unprotected_root ... ok
+test crypto::tests::private_key_is_redacted_and_zeroizes ... ok
+test storage_fs::tests::atomic_publication_and_collision_leave_no_temporary_file ... ok
+test crypto::tests::standard_sizes_and_hedged_round_trip ... ok
+test vectors::dual_library_differential_and_phase4_golden ... ok
+test store::tests::rejects_tampered_truncated_and_swapped_records ... ok
+test store::tests::encrypted_store_round_trip_and_backup_confirmation ... ok
+test vectors::nist_acvp_ml_dsa_44 ... ok
+test result: ok. 11 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 17.19s
+     Running unittests src\main.rs (target\p7t6-rust\debug\deps\quantumsafe_mldsa-cfd26682588ecf89.exe)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\service.rs (target\p7t6-rust\debug\deps\service-a628d92461cb4989.exe)
+running 1 test
+test local_service_boundary_concurrency_and_shutdown ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.65s
+   Doc-tests quantumsafe_mldsa
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Exit: 0
+$ cargo clippy --locked --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.14s
+Exit: 0
+
+$ npm run typecheck
+> typecheck
+> tsc --noEmit && tsc -p apps/cli
+
+
+
+Exit: 0
+
+$ npm run lint
+> lint
+> oxlint packages/sdk apps/cli
+
+Found 0 warnings and 0 errors.
+Finished in 42ms on 34 files with 89 rules using 20 threads.
+
+
+Exit: 0
+
+$ npm test
+> test
+> node --test "packages/sdk/*/*.test.ts"
+
+✔ decodes CandidateKeyUnchanged() (2.5921ms)
+✔ decodes CandidateVersionMismatch() (0.4069ms)
+✔ decodes DuplicateGuardianKey() (0.2343ms)
+✔ decodes ExecutionFailed() (0.2263ms)
+✔ decodes GuardianSetVersionMismatch() (0.2534ms)
+✔ decodes InvalidCandidateKeyId() (0.2319ms)
+✔ decodes InvalidEntryPoint() (0.2888ms)
+✔ decodes InvalidEnvelope() (0.3227ms)
+✔ decodes InvalidGuardianIndex() (0.2918ms)
+✔ decodes InvalidMLDSAValidator() (0.3398ms)
+✔ decodes InvalidManagementPayload() (0.1959ms)
+✔ decodes InvalidOwner() (0.1712ms)
+✔ decodes InvalidProofOfPossession() (0.1413ms)
+✔ decodes InvalidPublicKeyHash() (0.1187ms)
+✔ decodes InvalidPublicKeyLength() (0.1006ms)
+✔ decodes InvalidReplacementKey() (0.0998ms)
+✔ decodes InvalidSelector() (0.1318ms)
+✔ decodes MigrationTargetMismatch() (0.1315ms)
+✔ decodes NoIndependentPoP() (0.1269ms)
+✔ decodes NonCanonicalABI() (0.1073ms)
+✔ decodes OnlyEntryPoint() (0.107ms)
+✔ decodes PQGuardianRequired() (0.1072ms)
+✔ decodes PQGuardiansNotReady() (0.1398ms)
+✔ decodes PQKeyNotReady() (0.0999ms)
+✔ decodes PolicySnapshotMismatch() (0.0963ms)
+✔ decodes RecoveryNotImplemented() (0.1117ms)
+✔ decodes ReentrancyGuardReentrantCall() (0.096ms)
+✔ decodes RotationTargetMismatch() (0.0964ms)
+✔ decodes SelfCall() (0.1322ms)
+✔ decodes UnknownOperation(uint8) (0.3649ms)
+✔ decodes UnsupportedMode(uint8) (0.1536ms)
+✔ decodes ZeroKeyId() (0.1463ms)
+✔ decodes InvalidPrecomputedData(address) with canonical address padding (0.8669ms)
+✔ decodes InvalidSignatureLength() and InvalidKeyFactory() from MLDSAValidator (0.0911ms)
+✔ decodes AA21 (0.4113ms)
+✔ decodes AA22 (0.1336ms)
+✔ decodes AA23 (0.0355ms)
+✔ decodes AA24 (0.0315ms)
+✔ decodes AA25 (0.0223ms)
+✔ decodes AA26 (0.1105ms)
+✔ decodes RPC -32700 (0.1097ms)
+✔ decodes RPC -32600 (0.0363ms)
+✔ decodes RPC -32601 (0.0281ms)
+✔ decodes RPC -32602 (0.6382ms)
+✔ decodes RPC -32603 (0.0635ms)
+✔ decodes RPC -32500 (0.0271ms)
+✔ decodes RPC -32501 (0.0175ms)
+✔ decodes RPC -32502 (0.0167ms)
+✔ decodes RPC -32503 (0.0212ms)
+✔ decodes RPC -32504 (0.0223ms)
+✔ decodes RPC -32505 (0.0253ms)
+✔ decodes RPC -32506 (0.0159ms)
+✔ decodes RPC -32507 (0.0164ms)
+✔ decodes RPC -32508 (0.0154ms)
+✔ decodes RPC -32521 (0.0157ms)
+✔ EntryPoint revert wrappers preserve the outer selector and inner account error (0.9307ms)
+✔ unknown codes and selectors are retained, including malformed wrapper data (0.1731ms)
+✔ Bundler client uses all five v0.7 RPC methods and expanded UserOperations (77.6536ms)
+✔ Bundler client accepts Rundler gas estimates with null paymaster limits (5.9482ms)
+✔ Bundler client accepts mined Rundler receipts with an empty reason (3.8015ms)
+✔ loopback RPC rejects external endpoints and reports timeouts, HTTP, JSON and RPC errors (68.204ms)
+✔ all migration steps refresh the snapshot before signing and hash the final callData (104.6356ms)
+✔ changed chain state prevents signing a PoP or authorization from a stale snapshot (2.861ms)
+✔ a mismatched active ML-DSA handle fails before authorization (1.4803ms)
+✔ migration rejects a ready key with an unsupported parameter set before signing (1.5092ms)
+✔ real local Rust signer produces a verified replacement PoP and PQ authorization (3110.6287ms)
+✔ Ethereum Keccak and Phase 2 ABI reconcile byte for byte (25.8033ms)
+✔ digest constructors reject incompatible fields (0.8819ms)
+✔ real Rust service creates, signs, verifies, exports encrypted backup and shuts down (3756.1254ms)
+✔ defensive loopback boundaries and zero-leak audit (9368.0112ms)
+✔ Phase 6 vectors match byte-for-byte across all 72 account cases (78.4079ms)
+✔ Phase 6 successful management vectors match through MigrationOrchestrator (144.9669ms)
+✔ rpcQuantity rejects negative values and formats nonnegative values (1.225ms)
+✔ v0.7 minimal and expanded RPC operations round-trip (2.2263ms)
+✔ v0.7 conversion rejects incomplete groups, malformed values and overflow (0.6132ms)
+✔ management and envelope encoders enforce Solidity field widths and recovery bytes (0.4991ms)
+✔ signature envelopes reject high-s ECDSA signatures (0.531ms)
+✔ local ECDSA signs the unaltered digest with low-s and canonical v (38.7265ms)
+✔ a high-s counterpart normalizes to the original low-s signature and flips v (4.6466ms)
+✔ strict ECDSA rejects high-s and raw parity while normalization remains permissive (6.2606ms)
+✔ test profiles write only public metadata and reject private fields on save and load (32.4473ms)
+✔ wallet reads and decodes every fixture field in a single canonical block and never caches (11.2071ms)
+✔ wallet rejects malformed ABI data (2.4175ms)
+ℹ tests 83
+ℹ suites 0
+ℹ pass 83
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9752.0355
+
+
+Exit: 0
+
+$ npm run test:security
+> test:security
+> node --test packages/sdk/signer/security.test.ts packages/sdk/wallet/security.test.ts
+
+✔ defensive loopback boundaries and zero-leak audit (8006.6952ms)
+✔ local ECDSA signs the unaltered digest with low-s and canonical v (36.4371ms)
+✔ a high-s counterpart normalizes to the original low-s signature and flips v (4.535ms)
+✔ strict ECDSA rejects high-s and raw parity while normalization remains permissive (6.4155ms)
+✔ test profiles write only public metadata and reject private fields on save and load (30.6437ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8171.6778
+
+
+Exit: 0
+
+$ git diff --check
+Exit: 0
+
+Prior evidence extracts below, not T6 reruns. No secret values or packet payloads included.
+
+delivery-receipt-phase7-t2.json | local SHA-256 05956086df14e8c9daf30d660b3db5af3997ef07e1d2b435c8b6870beee60357
+{
+  "runId": 7,
+  "checkSummary": {
+    "failedChecks": [],
+    "failures": 0,
+    "totalChecks": 116,
+    "warnings": [
+      "locate_entrypoint_simulations: path=not-found (documented fallback: handleOps BeforeExecution cutoff)"
+    ]
+  }
+}
+
+delivery-receipt-phase7-t3.json | local SHA-256 9c4445204c6d29ba04e475869d2223c405e86b3e2ba872397aad91a44c2a3238
+{
+  "fixtureConsistency": {
+    "file": "contracts/test/fixtures/phase6-migration.json",
+    "sha256": "accff3edd3fff23dc0e977dc0c2fcc290b6f1e60d3d67baf257a4ca51f61cbce",
+    "vectorsChecked": 72,
+    "vectorsPerOperation": {
+      "0": 28,
+      "1": 2,
+      "2": 16,
+      "3": 10,
+      "4": 16
+    },
+    "popDigests": 36,
+    "absentPopDigests": 36,
+    "checked": [
+      "Management calldata",
+      "SignatureEnvelope",
+      "EntryPoint v0.7 UserOperation hash",
+      "Signing digest",
+      "Proof-of-possession digest or absence"
+    ],
+    "byteExact": true,
+    "mismatch": null
+  }
+}
+
+delivery-receipt-phase7-t4.json | local SHA-256 6234764366a21f47c32051b9b0f8a812ba6074c699cece50f6c74c28983d4d96
+{
+  "packetCapture": {
+    "result": "pass",
+    "keyMatches": 0
+  }
+}
+
+delivery-receipt-phase7-t5.json | local SHA-256 c4762778ca8b4c202f85e2408c38fb5d8ac39edbe0424a3f48cac0c1f34227e4
+{
+  "cleanRerun": {
+    "recordsMatched": 40,
+    "differences": 0,
+    "fields": [
+      "mode",
+      "stage",
+      "status",
+      "userOpSuccess",
+      "signedLimits",
+      "sign of each headroom field"
+    ],
+    "failureCodesAndOrderMatched": true,
+    "comparisonStageOrderMatched": true,
+    "exactGasEqualityRequired": false
+  },
+  "cliSecurity": {
+    "exitCode": 0,
+    "tests": 11,
+    "passed": 11,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "warnings": 0,
+    "freshT1Stack": true,
+    "liveCapture": {
+      "verifiedCommands": 26,
+      "captures": {
+        "Anvil": {
+          "requestBodies": 1868,
+          "responseBodies": 1868,
+          "methods": {
+            "eth_chainId": 126,
+            "web3_clientVersion": 11,
+            "eth_getCode": 35,
+            "anvil_setBalance": 12,
+            "anvil_impersonateAccount": 12,
+            "eth_sendTransaction": 12,
+            "eth_getTransactionReceipt": 12,
+            "anvil_stopImpersonatingAccount": 12,
+            "eth_call": 1406,
+            "eth_getBlockByNumber": 115,
+            "eth_getBalance": 115
+          }
+        },
+        "Rundler": {
+          "requestBodies": 473,
+          "responseBodies": 473,
+          "methods": {
+            "eth_supportedEntryPoints": 6,
+            "eth_sendUserOperation": 31,
+            "eth_getUserOperationReceipt": 436
+          }
+        }
+      },
+      "outputStreams": 52,
+      "profileCount": 3,
+      "ecdsaCanaries": 4,
+      "externalEcdsaCanaries": 2,
+      "generatedEcdsaCanaries": 2,
+      "expandedMldsaCanaries": 6,
+      "mldsaFragmentBytes": 16,
+      "keyMatches": 0,
+      "controls": [
+        {
+          "control": "bad-signature",
+          "code": "-32507",
+          "unchanged": true
+        },
+        {
+          "control": "old-epoch",
+          "code": "AA23",
+          "unchanged": true
+        },
+        {
+          "control": "pq-downgrade",
+          "code": "AA23",
+          "unchanged": true
+        },
+        {
+          "control": "verification-500k",
+          "code": "AA23",
+          "unchanged": true,
+          "enforcement": "userop-gas-limit"
+        }
+      ]
+    }
+  }
+}
+
+T6 derivation from bundler-gas-comparison.json and the specified intrinsic correction
+selectionTarget - maxProposal = -319831
+selectionTarget - maxProposal - 21000 = -340831

@@ -21,6 +21,8 @@ The frozen op numbers are `EXECUTE=0`, `REGISTER=1`, `MIGRATE=2`, `ROTATE=3` and
 
 ## Rotation and replay
 
+Reconfiguring the same `guardianIndex` with the same `pkHash` is intentionally allowed. It requires valid current-policy authorization and a valid fresh Guardian PoP. Even though the identity stays the same, success increments both `guardianSetVersion` and `policyEpoch`, invalidating old recovery snapshots. In contrast, `ROTATE` rejects a same-key no-op rotation.
+
 An ECDSA rotation replaces the address in `S+0`. An ML-DSA rotation requires pre-deployed A/T, retains `S+2` key ID and replaces the hash, version, ready metadata and A/T code hashes. It updates all 41 public-key words in Mode A. In Mode B the public-key copy remains empty. Both forms increment the epoch within the same mode. Before signing, check the current key hash, expected PQ key version, mode, epoch and replacement material.
 
 Every signed UserOp binds its operation domain, chain, account, EntryPoint, nonce, time window and policy snapshot. Each independent PoP binds its operation domain, chain, account, key hash, target ID, version and epoch. Modifying PoP bytes after current-policy signing invalidates the authorization and preserves the EntryPoint nonce. If the current policy signs a bad PoP, execution reverts, with EntryPoint nonce and gas accounting following v0.7 semantics.
