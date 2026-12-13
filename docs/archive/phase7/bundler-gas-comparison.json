@@ -1,0 +1,1949 @@
+{
+  "generatedAt": "2026-12-13T08:12:26.296Z",
+  "environment": {
+    "node": "v26.14.0",
+    "anvil": "anvil/v1.5.1",
+    "chainId": 31337,
+    "hardfork": "Prague",
+    "blockGasLimit": 60000000,
+    "entryPoint": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+    "entryPointVersion": "0.7",
+    "rundler": {
+      "version": "0.11.0",
+      "commit": "ea3deb99b47cc87b6cbf41f9450fd6c4c1ba8ebd",
+      "binarySha256": "c9cfd5f3aa7b8adaa0ff3392c6702d5e1c4f492c6c3efb6bb33c52f9d28af255",
+      "profile": "env.adr009.example",
+      "maxVerificationGas": 8000000,
+      "ratio": 0.5,
+      "selectionTarget": 8388608
+    },
+    "signer": {
+      "name": "quantumsafe-mldsa",
+      "packageVersion": "0.1.0",
+      "binarySha256": "e8f423fcd509e2f6ca75c9e5d6f40cc35dd8ca303acc76e864ca5ce3c6561363"
+    }
+  },
+  "limitations": [
+    "Local demo only, sequential one-UserOp bundles, disposable keys. No public network or throughput inference.",
+    "The 0.5 selection target applies before the builder buffer. Report sent limits separately against both target and hard cap.",
+    "The 500k control uses the CLI signed verification limit on the ADR-009 lane, not a separate canonical pool."
+  ],
+  "baselineSha256": "a310f71c580121b88235f5825d9febe107d146885db4e5233961be26b1fe2d01",
+  "caps": {
+    "verificationDefault": 5000000,
+    "verificationADR009": 8000000,
+    "selectionTarget": 8388608,
+    "builderHardCap": 15099494,
+    "transactionCap": 16777216
+  },
+  "methods": [
+    "Immediately before each positive send, call eth_estimateUserOperationGas on the same signed payload omitting only the three gas fields to force estimation. Simulated hash differs. Submit the original unchanged.",
+    "Match ordered single-op Rundler proposal and Selected bundle log pairs by exact sender and UserOp hash. Check the Bundler receipt against Anvil transaction and receipt. actualGasUsed is UserOp accounting.",
+    "Locked ea3deb99 crates/builder/src/bundle_proposer.rs:1722-1766 limits the logged proposals by max bundle gas. Lines 1001-1026 and 1122-1133 apply the hard cap to the candidate, then retain a qualifying operation crossing the target and skip subsequent operations.",
+    "Delta = T5 minus matching Phase 6 record. Null denotes A/T preparation without a Phase 6 counterpart. Different keys, signed limits and outer gas methods prevent attributing deltas solely to Bundler overhead."
+  ],
+  "summary": {
+    "included": 40,
+    "phase6Matched": 20,
+    "maxProposal": 8708439,
+    "proposalMargin": -319831,
+    "maxOuterGasLimit": 9165910,
+    "outerMargin": -777302,
+    "maxReceiptGasUsed": 5855273,
+    "maxActualGasUsed": 6134491,
+    "proposalAboveTarget": 8,
+    "outerAboveTarget": 8,
+    "allPackedAtRatio05": true,
+    "allProposalsWithinTarget": false,
+    "tuning": false,
+    "verdict": "All packed at 0.5, but proposals exceeded the selection target. Escalate the negative margin for review. No tuning.",
+    "peak": [
+      [
+        "B",
+        "guardian-2"
+      ]
+    ]
+  },
+  "records": [
+    {
+      "mode": "A",
+      "stage": "send-legacy",
+      "userOpHash": "0x7d307a2767bd8375f357fc867d6ea6984d5d6fde0d759346086994b3cb8ef19f",
+      "txHash": "0x84f9314ba2f4c790788eedc77d8ae6f7ef8d37eb7bc758cd692b5a9b19947cb8",
+      "blockNumber": 7,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 100000,
+        "verificationGasLimit": 400000,
+        "callGasLimit": 250000
+      },
+      "estimate": {
+        "preVerificationGas": 51900,
+        "verificationGasLimit": 98345,
+        "callGasLimit": 52470
+      },
+      "actualGasUsed": 223950,
+      "receiptGasUsed": 150632,
+      "outerTx": {
+        "gas": 746938,
+        "gasUsed": 150632
+      },
+      "proposal": {
+        "gas": 690370,
+        "timestamp": "2026-12-13T07:50:09.281780Z",
+        "sender": "0x42f267f89da403b30ad6d91a5b385a7c301a595b",
+        "hash": "0x7d307a2767bd8375f357fc867d6ea6984d5d6fde0d759346086994b3cb8ef19f"
+      },
+      "headroom": {
+        "selection": 7698238,
+        "outerVsSelection": 7641670,
+        "builderHardCap": 14352556,
+        "transactionCap": 16030278,
+        "unusedTxGas": 596306
+      },
+      "phase6": {
+        "key": "A.legacyExecute",
+        "receiptGasUsed": 150664,
+        "outerGasLimit": 466648,
+        "signedLimits": {
+          "verification": 500000,
+          "execution": 250000,
+          "preVerification": 100000
+        },
+        "delta": {
+          "receiptGasUsed": -32,
+          "outerGasLimit": 280290,
+          "verification": -100000,
+          "execution": 0,
+          "preVerification": 0
+        }
+      }
+    },
+    {
+      "mode": "A",
+      "stage": "register/A",
+      "userOpHash": "0xc2439b2bfcfc43f61c3f2c366bc147c365aa28004001f7287cd5b7671f1fc2b1",
+      "txHash": "0x3385b38ac1bdff594511eec7d9118d7a711358490da286f28a0c93b5100e9d29",
+      "blockNumber": 8,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000
+      },
+      "estimate": {
+        "preVerificationGas": 73908,
+        "verificationGasLimit": 78637,
+        "callGasLimit": 6210671
+      },
+      "actualGasUsed": 5928673,
+      "receiptGasUsed": 5624432,
+      "outerTx": {
+        "gas": 7436701,
+        "gasUsed": 5624432
+      },
+      "proposal": {
+        "gas": 7061573,
+        "timestamp": "2026-12-13T07:50:12.935631Z",
+        "sender": "0x42f267f89da403b30ad6d91a5b385a7c301a595b",
+        "hash": "0xc2439b2bfcfc43f61c3f2c366bc147c365aa28004001f7287cd5b7671f1fc2b1"
+      },
+      "headroom": {
+        "selection": 1327035,
+        "outerVsSelection": 951907,
+        "builderHardCap": 7662793,
+        "transactionCap": 9340515,
+        "unusedTxGas": 1812269
+      },
+      "phase6": null
+    },
+    {
+      "mode": "A",
+      "stage": "register/T",
+      "userOpHash": "0x0bd3cdd0b8568bc3b67dd76b9d159fe5a726fc8f5164608b09406645a66b9b28",
+      "txHash": "0x20a3d21f57fe2e375a1f9be4b79edf65e43db4848b6af2f21b3ffe65330f8618",
+      "blockNumber": 9,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000
+      },
+      "estimate": {
+        "preVerificationGas": 73908,
+        "verificationGasLimit": 78653,
+        "callGasLimit": 2548164
+      },
+      "actualGasUsed": 2998699,
+      "receiptGasUsed": 2368914,
+      "outerTx": {
+        "gas": 7436714,
+        "gasUsed": 2368914
+      },
+      "proposal": {
+        "gas": 7061585,
+        "timestamp": "2026-12-13T07:50:14.302734Z",
+        "sender": "0x42f267f89da403b30ad6d91a5b385a7c301a595b",
+        "hash": "0x0bd3cdd0b8568bc3b67dd76b9d159fe5a726fc8f5164608b09406645a66b9b28"
+      },
+      "headroom": {
+        "selection": 1327023,
+        "outerVsSelection": 951894,
+        "builderHardCap": 7662780,
+        "transactionCap": 9340502,
+        "unusedTxGas": 5067800
+      },
+      "phase6": null
+    },
+    {
+      "mode": "A",
+      "stage": "register",
+      "userOpHash": "0x76dc632a2a88bc2bbfa7cdcf5c5f7fed7062e9ef58046e8059ca67ca374c6989",
+      "txHash": "0x39144b5238d3293983a86e9e97a2c4e15419a89240bea9296f4b9ab343dac6fb",
+      "blockNumber": 10,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 400000,
+        "callGasLimit": 4500000
+      },
+      "estimate": {
+        "preVerificationGas": 113040,
+        "verificationGasLimit": 93463,
+        "callGasLimit": 3770648
+      },
+      "actualGasUsed": 4157986,
+      "receiptGasUsed": 3918317,
+      "outerTx": {
+        "gas": 5344469,
+        "gasUsed": 3918317
+      },
+      "proposal": {
+        "gas": 5068971,
+        "timestamp": "2026-12-13T07:50:17.459394Z",
+        "sender": "0x42f267f89da403b30ad6d91a5b385a7c301a595b",
+        "hash": "0x76dc632a2a88bc2bbfa7cdcf5c5f7fed7062e9ef58046e8059ca67ca374c6989"
+      },
+      "headroom": {
+        "selection": 3319637,
+        "outerVsSelection": 3044139,
+        "builderHardCap": 9755025,
+        "transactionCap": 11432747,
+        "unusedTxGas": 1426152
+      },
+      "phase6": {
+        "key": "A.register",
+        "receiptGasUsed": 3917910,
+        "outerGasLimit": 4910859,
+        "signedLimits": {
+          "verification": 500000,
+          "execution": 4500000,
+          "preVerification": 160000
+        },
+        "delta": {
+          "receiptGasUsed": 407,
+          "outerGasLimit": 433610,
+          "verification": -100000,
+          "execution": 0,
+          "preVerification": 115000
+        }
+      }
+    },
+    {
+      "mode": "A",
+      "stage": "prepare-public-key-data/guardian-0/A",
+      "userOpHash": "0x1d649e6db600bacb84803836ed220eeb0c0f9b7e6bdd9cb9cd508f18ce5be3b1",
+      "txHash": "0x82f961108bef64af83601c6e717c9d999b0bbdcd0d156979d1f84fdbd9005b1f",
+      "blockNumber": 11,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000
+      },
+      "estimate": {
+        "preVerificationGas": 73824,
+        "verificationGasLimit": 78653,
+        "callGasLimit": 6209756
+      },
+      "actualGasUsed": 5927973,
+      "receiptGasUsed": 5623579,
+      "outerTx": {
+        "gas": 7436626,
+        "gasUsed": 5623579
+      },
+      "proposal": {
+        "gas": 7061501,
+        "timestamp": "2026-12-13T07:50:22.289810Z",
+        "sender": "0x42f267f89da403b30ad6d91a5b385a7c301a595b",
+        "hash": "0x1d649e6db600bacb84803836ed220eeb0c0f9b7e6bdd9cb9cd508f18ce5be3b1"
+      },
+      "headroom": {
+        "selection": 1327107,
+        "outerVsSelection": 951982,
+        "builderHardCap": 7662868,
+        "transactionCap": 9340590,
+        "unusedTxGas": 1813047
+      },
+      "phase6": null
+    },
+    {
+      "mode": "A",
+      "stage": "prepare-public-key-data/guardian-0/T",
+      "userOpHash": "0x48f0d8f560534613e034ce5325a0d7ffcd36cbad7f015ecdd47e01be5fa711de",
+      "txHash": "0x7f70f8fa236c5b017c88d87fdd66e3bc302f490fb6bb2032ca132f7ed607a751",
+      "blockNumber": 12,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000
+      },
+      "estimate": {
+        "preVerificationGas": 73824,
+        "verificationGasLimit": 78637,
+        "callGasLimit": 2548164
+      },
+      "actualGasUsed": 2998667,
+      "receiptGasUsed": 2368798,
+      "outerTx": {
+        "gas": 7436626,
+        "gasUsed": 2368798
+      },
+      "proposal": {
+        "gas": 7061501,
+        "timestamp": "2026-12-13T07:50:23.641802Z",
+        "sender": "0x42f267f89da403b30ad6d91a5b385a7c301a595b",
+        "hash": "0x48f0d8f560534613e034ce5325a0d7ffcd36cbad7f015ecdd47e01be5fa711de"
+      },
+      "headroom": {
+        "selection": 1327107,
+        "outerVsSelection": 951982,
+        "builderHardCap": 7662868,
+        "transactionCap": 9340590,
+        "unusedTxGas": 5067828
+      },
+      "phase6": null
+    },
+    {
+      "mode": "A",
+      "stage": "prepare-public-key-data/guardian-1/A",
+      "userOpHash": "0x157c8a6bf3f01834f95ca4f5072b15a1f4d706f9f79f1e4192ed188960940c2f",
+      "txHash": "0x4e399947d69539f5da4193292dd26ce48305f2f4f962fa5e910dd88c80bae286",
+      "blockNumber": 13,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000
+      },
+      "estimate": {
+        "preVerificationGas": 73872,
+        "verificationGasLimit": 78653,
+        "callGasLimit": 6208383
+      },
+      "actualGasUsed": 5926874,
+      "receiptGasUsed": 5622406,
+      "outerTx": {
+        "gas": 7436676,
+        "gasUsed": 5622406
+      },
+      "proposal": {
+        "gas": 7061549,
+        "timestamp": "2026-12-13T07:50:26.532717Z",
+        "sender": "0x42f267f89da403b30ad6d91a5b385a7c301a595b",
+        "hash": "0x157c8a6bf3f01834f95ca4f5072b15a1f4d706f9f79f1e4192ed188960940c2f"
+      },
+      "headroom": {
+        "selection": 1327059,
+        "outerVsSelection": 951932,
+        "builderHardCap": 7662818,
+        "transactionCap": 9340540,
+        "unusedTxGas": 1814270
+      },
+      "phase6": null
+    },
+    {
+      "mode": "A",
+      "stage": "prepare-public-key-data/guardian-1/T",
+      "userOpHash": "0xae88d31213bf65f0fb82ed1d7dbfae291968767bca5b5c8008185a763b315050",
+      "txHash": "0x3070a6d13c7051a0b687841ce0e31cb39a625a9dca0c389870a5897635a9ab10",
+      "blockNumber": 14,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000
+      },
+      "estimate": {
+        "preVerificationGas": 73872,
+        "verificationGasLimit": 78653,
+        "callGasLimit": 2548164
+      },
+      "actualGasUsed": 2998699,
+      "receiptGasUsed": 2368878,
+      "outerTx": {
+        "gas": 7436676,
+        "gasUsed": 2368878
+      },
+      "proposal": {
+        "gas": 7061549,
+        "timestamp": "2026-12-13T07:50:28.118874Z",
+        "sender": "0x42f267f89da403b30ad6d91a5b385a7c301a595b",
+        "hash": "0xae88d31213bf65f0fb82ed1d7dbfae291968767bca5b5c8008185a763b315050"
+      },
+      "headroom": {
+        "selection": 1327059,
+        "outerVsSelection": 951932,
+        "builderHardCap": 7662818,
+        "transactionCap": 9340540,
+        "unusedTxGas": 5067798
+      },
+      "phase6": null
+    },
+    {
+      "mode": "A",
+      "stage": "prepare-public-key-data/guardian-2/A",
+      "userOpHash": "0x5ac6ffa3cbbed1fc637a0351f548b111c8318caf70f1891e858a958ecef95972",
+      "txHash": "0x759f508d6a73da7817893ce0c41dc96c047174410ea41e3205862c29de4c2d51",
+      "blockNumber": 15,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000
+      },
+      "estimate": {
+        "preVerificationGas": 73896,
+        "verificationGasLimit": 78637,
+        "callGasLimit": 6206085
+      },
+      "actualGasUsed": 5925004,
+      "receiptGasUsed": 5620356,
+      "outerTx": {
+        "gas": 7436701,
+        "gasUsed": 5620356
+      },
+      "proposal": {
+        "gas": 7061573,
+        "timestamp": "2026-12-13T07:50:31.085980Z",
+        "sender": "0x42f267f89da403b30ad6d91a5b385a7c301a595b",
+        "hash": "0x5ac6ffa3cbbed1fc637a0351f548b111c8318caf70f1891e858a958ecef95972"
+      },
+      "headroom": {
+        "selection": 1327035,
+        "outerVsSelection": 951907,
+        "builderHardCap": 7662793,
+        "transactionCap": 9340515,
+        "unusedTxGas": 1816345
+      },
+      "phase6": null
+    },
+    {
+      "mode": "A",
+      "stage": "prepare-public-key-data/guardian-2/T",
+      "userOpHash": "0x91b4128697f93190d2b9ddc868b662e89ddeb896d235d38bfb55e8b5d0ade967",
+      "txHash": "0xcb5f91e5dd4def7069661d292bbcbb7da2f956bdca1188a35b57a2f17ca4143a",
+      "blockNumber": 16,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000
+      },
+      "estimate": {
+        "preVerificationGas": 73896,
+        "verificationGasLimit": 78653,
+        "callGasLimit": 2548164
+      },
+      "actualGasUsed": 2998699,
+      "receiptGasUsed": 2368902,
+      "outerTx": {
+        "gas": 7436701,
+        "gasUsed": 2368902
+      },
+      "proposal": {
+        "gas": 7061573,
+        "timestamp": "2026-12-13T07:50:32.411483Z",
+        "sender": "0x42f267f89da403b30ad6d91a5b385a7c301a595b",
+        "hash": "0x91b4128697f93190d2b9ddc868b662e89ddeb896d235d38bfb55e8b5d0ade967"
+      },
+      "headroom": {
+        "selection": 1327035,
+        "outerVsSelection": 951907,
+        "builderHardCap": 7662793,
+        "transactionCap": 9340515,
+        "unusedTxGas": 5067799
+      },
+      "phase6": null
+    },
+    {
+      "mode": "A",
+      "stage": "prepare-public-key-data/rotation/A",
+      "userOpHash": "0x168723d075b84860c044cabd8d671bc5a764cdccd049e36d5b511de8a73b83f8",
+      "txHash": "0xd73bf32278eb428a0b337f6e804844b1f4cf7794862e06b5b14956f3ee590cd2",
+      "blockNumber": 17,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000
+      },
+      "estimate": {
+        "preVerificationGas": 73884,
+        "verificationGasLimit": 78637,
+        "callGasLimit": 6209278
+      },
+      "actualGasUsed": 5927559,
+      "receiptGasUsed": 5623182,
+      "outerTx": {
+        "gas": 7436689,
+        "gasUsed": 5623182
+      },
+      "proposal": {
+        "gas": 7061561,
+        "timestamp": "2026-12-13T07:50:35.273284Z",
+        "sender": "0x42f267f89da403b30ad6d91a5b385a7c301a595b",
+        "hash": "0x168723d075b84860c044cabd8d671bc5a764cdccd049e36d5b511de8a73b83f8"
+      },
+      "headroom": {
+        "selection": 1327047,
+        "outerVsSelection": 951919,
+        "builderHardCap": 7662805,
+        "transactionCap": 9340527,
+        "unusedTxGas": 1813507
+      },
+      "phase6": null
+    },
+    {
+      "mode": "A",
+      "stage": "prepare-public-key-data/rotation/T",
+      "userOpHash": "0x3ec6d2afdeff51f578cc03b0841881429b8a3b0c8577a439381ffb0ae6f6b42e",
+      "txHash": "0xae899b35942de372e90213dd082bd364e5be892354d8fab700f94d0d1ea9e967",
+      "blockNumber": 18,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000
+      },
+      "estimate": {
+        "preVerificationGas": 73884,
+        "verificationGasLimit": 78637,
+        "callGasLimit": 2548164
+      },
+      "actualGasUsed": 2998667,
+      "receiptGasUsed": 2368858,
+      "outerTx": {
+        "gas": 7436689,
+        "gasUsed": 2368858
+      },
+      "proposal": {
+        "gas": 7061561,
+        "timestamp": "2026-12-13T07:50:36.693197Z",
+        "sender": "0x42f267f89da403b30ad6d91a5b385a7c301a595b",
+        "hash": "0x3ec6d2afdeff51f578cc03b0841881429b8a3b0c8577a439381ffb0ae6f6b42e"
+      },
+      "headroom": {
+        "selection": 1327047,
+        "outerVsSelection": 951919,
+        "builderHardCap": 7662805,
+        "transactionCap": 9340527,
+        "unusedTxGas": 5067831
+      },
+      "phase6": null
+    },
+    {
+      "mode": "A",
+      "stage": "migrate-hybrid",
+      "userOpHash": "0x938c061eddef27a5cdec3116c0de04de2c21fddfaf021c4aa6a317e37bdc7d4c",
+      "txHash": "0x7d168e2227dbd856d9f02de44ce86f4c33088cea748c0481a9f4a901c934901d",
+      "blockNumber": 19,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 400000,
+        "callGasLimit": 4500000
+      },
+      "estimate": {
+        "preVerificationGas": 92016,
+        "verificationGasLimit": 89339,
+        "callGasLimit": 3080158
+      },
+      "actualGasUsed": 3227045,
+      "receiptGasUsed": 2862856,
+      "outerTx": {
+        "gas": 5322394,
+        "gasUsed": 2862856
+      },
+      "proposal": {
+        "gas": 5047947,
+        "timestamp": "2026-12-13T07:50:40.348044Z",
+        "sender": "0x42f267f89da403b30ad6d91a5b385a7c301a595b",
+        "hash": "0x938c061eddef27a5cdec3116c0de04de2c21fddfaf021c4aa6a317e37bdc7d4c"
+      },
+      "headroom": {
+        "selection": 3340661,
+        "outerVsSelection": 3066214,
+        "builderHardCap": 9777100,
+        "transactionCap": 11454822,
+        "unusedTxGas": 2459538
+      },
+      "phase6": {
+        "key": "A.legacyToHybrid",
+        "receiptGasUsed": 2863087,
+        "outerGasLimit": 4884871,
+        "signedLimits": {
+          "verification": 500000,
+          "execution": 4500000,
+          "preVerification": 160000
+        },
+        "delta": {
+          "receiptGasUsed": -231,
+          "outerGasLimit": 437523,
+          "verification": -100000,
+          "execution": 0,
+          "preVerification": 115000
+        }
+      }
+    },
+    {
+      "mode": "A",
+      "stage": "send-hybrid",
+      "userOpHash": "0x77040d0ed6c074cd55b7a6059eb193eb4e2c1b4249f58ccea9fc0d27400f38db",
+      "txHash": "0x0a3efbb9bacf1123b62d2e8d521b611c11716bd6dbcfe906cf2a494832143466",
+      "blockNumber": 20,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 4000000,
+        "callGasLimit": 250000
+      },
+      "estimate": {
+        "preVerificationGas": 123401,
+        "verificationGasLimit": 3099543,
+        "callGasLimit": 29795
+      },
+      "actualGasUsed": 3053762,
+      "receiptGasUsed": 2843524,
+      "outerTx": {
+        "gas": 4568468,
+        "gasUsed": 2843524
+      },
+      "proposal": {
+        "gas": 4329922,
+        "timestamp": "2026-12-13T07:51:29.287274Z",
+        "sender": "0x42f267f89da403b30ad6d91a5b385a7c301a595b",
+        "hash": "0x77040d0ed6c074cd55b7a6059eb193eb4e2c1b4249f58ccea9fc0d27400f38db"
+      },
+      "headroom": {
+        "selection": 4058686,
+        "outerVsSelection": 3820140,
+        "builderHardCap": 10531026,
+        "transactionCap": 12208748,
+        "unusedTxGas": 1724944
+      },
+      "phase6": {
+        "key": "A.hybridExecute",
+        "receiptGasUsed": 2841112,
+        "outerGasLimit": 3181433,
+        "signedLimits": {
+          "verification": 3500000,
+          "execution": 250000,
+          "preVerification": 100000
+        },
+        "delta": {
+          "receiptGasUsed": 2412,
+          "outerGasLimit": 1387035,
+          "verification": 500000,
+          "execution": 0,
+          "preVerification": 175000
+        }
+      }
+    },
+    {
+      "mode": "A",
+      "stage": "guardian-0",
+      "userOpHash": "0x2f3ae5ef7c30164afcbd423f0030c607af952fed411c23e23e85cb5869402b3d",
+      "txHash": "0x17b607a745b13e1a81a6ce28c6d5d59a0c9f5d82e769d4036936b662e89d4d8d",
+      "blockNumber": 21,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 4000000,
+        "callGasLimit": 4500000
+      },
+      "estimate": {
+        "preVerificationGas": 152184,
+        "verificationGasLimit": 3125326,
+        "callGasLimit": 2861238
+      },
+      "actualGasUsed": 6030000,
+      "receiptGasUsed": 5739041,
+      "outerTx": {
+        "gas": 9165545,
+        "gasUsed": 5739041
+      },
+      "proposal": {
+        "gas": 8708091,
+        "timestamp": "2026-12-13T07:52:57.339208Z",
+        "sender": "0x42f267f89da403b30ad6d91a5b385a7c301a595b",
+        "hash": "0x2f3ae5ef7c30164afcbd423f0030c607af952fed411c23e23e85cb5869402b3d"
+      },
+      "headroom": {
+        "selection": -319483,
+        "outerVsSelection": -776937,
+        "builderHardCap": 5933949,
+        "transactionCap": 7611671,
+        "unusedTxGas": 3426504
+      },
+      "phase6": {
+        "key": "A.hybridGuardian0",
+        "receiptGasUsed": 5726259,
+        "outerGasLimit": 7647248,
+        "signedLimits": {
+          "verification": 3500000,
+          "execution": 4500000,
+          "preVerification": 160000
+        },
+        "delta": {
+          "receiptGasUsed": 12782,
+          "outerGasLimit": 1518297,
+          "verification": 500000,
+          "execution": 0,
+          "preVerification": 115000
+        }
+      }
+    },
+    {
+      "mode": "A",
+      "stage": "guardian-1",
+      "userOpHash": "0x539ba01d37092d90c83d444eab0f1a90bec22888038b5a3cddc9642cc4ba7f2c",
+      "txHash": "0xc7cbf0ee753f7eae27b9dc53254859542250aa573872b79106d3e421af2b7b37",
+      "blockNumber": 22,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 4000000,
+        "callGasLimit": 4500000
+      },
+      "estimate": {
+        "preVerificationGas": 152316,
+        "verificationGasLimit": 3126205,
+        "callGasLimit": 2844982
+      },
+      "actualGasUsed": 6016169,
+      "receiptGasUsed": 5723740,
+      "outerTx": {
+        "gas": 9165709,
+        "gasUsed": 5723740
+      },
+      "proposal": {
+        "gas": 8708247,
+        "timestamp": "2026-12-13T07:54:26.651222Z",
+        "sender": "0x42f267f89da403b30ad6d91a5b385a7c301a595b",
+        "hash": "0x539ba01d37092d90c83d444eab0f1a90bec22888038b5a3cddc9642cc4ba7f2c"
+      },
+      "headroom": {
+        "selection": -319639,
+        "outerVsSelection": -777101,
+        "builderHardCap": 5933785,
+        "transactionCap": 7611507,
+        "unusedTxGas": 3441969
+      },
+      "phase6": {
+        "key": "A.hybridGuardian1",
+        "receiptGasUsed": 5724578,
+        "outerGasLimit": 7647288,
+        "signedLimits": {
+          "verification": 3500000,
+          "execution": 4500000,
+          "preVerification": 160000
+        },
+        "delta": {
+          "receiptGasUsed": -838,
+          "outerGasLimit": 1518421,
+          "verification": 500000,
+          "execution": 0,
+          "preVerification": 115000
+        }
+      }
+    },
+    {
+      "mode": "A",
+      "stage": "guardian-2",
+      "userOpHash": "0xb309081653c6f03340ae9866d3d42f80d54f748e54e1c58fccf692d406809f5c",
+      "txHash": "0x1c4cf0ec4163f8af0c67a08e3b30d10b51394e5b229a885edd1a819ddf35b4ae",
+      "blockNumber": 23,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 4000000,
+        "callGasLimit": 4500000
+      },
+      "estimate": {
+        "preVerificationGas": 152508,
+        "verificationGasLimit": 3123294,
+        "callGasLimit": 2848253
+      },
+      "actualGasUsed": 6016467,
+      "receiptGasUsed": 5724365,
+      "outerTx": {
+        "gas": 9165709,
+        "gasUsed": 5724365
+      },
+      "proposal": {
+        "gas": 8708247,
+        "timestamp": "2026-12-13T07:55:59.080517Z",
+        "sender": "0x42f267f89da403b30ad6d91a5b385a7c301a595b",
+        "hash": "0xb309081653c6f03340ae9866d3d42f80d54f748e54e1c58fccf692d406809f5c"
+      },
+      "headroom": {
+        "selection": -319639,
+        "outerVsSelection": -777101,
+        "builderHardCap": 5933785,
+        "transactionCap": 7611507,
+        "unusedTxGas": 3441344
+      },
+      "phase6": {
+        "key": "A.hybridGuardian2",
+        "receiptGasUsed": 5688833,
+        "outerGasLimit": 7645648,
+        "signedLimits": {
+          "verification": 3500000,
+          "execution": 4500000,
+          "preVerification": 160000
+        },
+        "delta": {
+          "receiptGasUsed": 35532,
+          "outerGasLimit": 1520061,
+          "verification": 500000,
+          "execution": 0,
+          "preVerification": 115000
+        }
+      }
+    },
+    {
+      "mode": "A",
+      "stage": "migrate-pq",
+      "userOpHash": "0x8f37175ef4fc00c88dc9be40644e3c802e4998c15a9bd43ab9d679e43621afa5",
+      "txHash": "0x9aebe8ea69669cb77be85e35acab72cc11324ff6d416b38034eb680a9ce13da2",
+      "blockNumber": 24,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 4000000,
+        "callGasLimit": 250000
+      },
+      "estimate": {
+        "preVerificationGas": 125061,
+        "verificationGasLimit": 3104645,
+        "callGasLimit": 45797
+      },
+      "actualGasUsed": 3074307,
+      "receiptGasUsed": 2862512,
+      "outerTx": {
+        "gas": 4569929,
+        "gasUsed": 2862512
+      },
+      "proposal": {
+        "gas": 4331314,
+        "timestamp": "2026-12-13T07:57:25.335678Z",
+        "sender": "0x42f267f89da403b30ad6d91a5b385a7c301a595b",
+        "hash": "0x8f37175ef4fc00c88dc9be40644e3c802e4998c15a9bd43ab9d679e43621afa5"
+      },
+      "headroom": {
+        "selection": 4057294,
+        "outerVsSelection": 3818679,
+        "builderHardCap": 10529565,
+        "transactionCap": 12207287,
+        "unusedTxGas": 1707417
+      },
+      "phase6": {
+        "key": "A.hybridToPQ",
+        "receiptGasUsed": 2860401,
+        "outerGasLimit": 3187529,
+        "signedLimits": {
+          "verification": 3500000,
+          "execution": 250000,
+          "preVerification": 100000
+        },
+        "delta": {
+          "receiptGasUsed": 2111,
+          "outerGasLimit": 1382400,
+          "verification": 500000,
+          "execution": 0,
+          "preVerification": 175000
+        }
+      }
+    },
+    {
+      "mode": "A",
+      "stage": "send-pq",
+      "userOpHash": "0x5014edd6762b1fa9a36972b32ef8aed579dcc186b4dedc89e25063ef5d2a0f62",
+      "txHash": "0xccc5c88f8dfa6942d22cc8ed6d3dfb841d32c72900a487c90c1bd2f64e2bab80",
+      "blockNumber": 25,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 4000000,
+        "callGasLimit": 250000
+      },
+      "estimate": {
+        "preVerificationGas": 119578,
+        "verificationGasLimit": 3093027,
+        "callGasLimit": 29626
+      },
+      "actualGasUsed": 3048058,
+      "receiptGasUsed": 2836630,
+      "outerTx": {
+        "gas": 4567258,
+        "gasUsed": 2836630
+      },
+      "proposal": {
+        "gas": 4328770,
+        "timestamp": "2026-12-13T07:58:53.016342Z",
+        "sender": "0x42f267f89da403b30ad6d91a5b385a7c301a595b",
+        "hash": "0x5014edd6762b1fa9a36972b32ef8aed579dcc186b4dedc89e25063ef5d2a0f62"
+      },
+      "headroom": {
+        "selection": 4059838,
+        "outerVsSelection": 3821350,
+        "builderHardCap": 10532236,
+        "transactionCap": 12209958,
+        "unusedTxGas": 1730628
+      },
+      "phase6": {
+        "key": "A.pqExecute",
+        "receiptGasUsed": 2837382,
+        "outerGasLimit": 3177678,
+        "signedLimits": {
+          "verification": 3500000,
+          "execution": 250000,
+          "preVerification": 100000
+        },
+        "delta": {
+          "receiptGasUsed": -752,
+          "outerGasLimit": 1389580,
+          "verification": 500000,
+          "execution": 0,
+          "preVerification": 175000
+        }
+      }
+    },
+    {
+      "mode": "A",
+      "stage": "rotate",
+      "userOpHash": "0xc90582fef25045f97f950d5f942d90824dc6269196308dada3b166fea6adc569",
+      "txHash": "0x313ad9609be468fc217f200c85407e8528b126a0a7fda1e6932438049e7fb943",
+      "blockNumber": 26,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 4000000,
+        "callGasLimit": 4500000
+      },
+      "estimate": {
+        "preVerificationGas": 151404,
+        "verificationGasLimit": 3119899,
+        "callGasLimit": 2982524
+      },
+      "actualGasUsed": 6134491,
+      "receiptGasUsed": 5855273,
+      "outerTx": {
+        "gas": 9165154,
+        "gasUsed": 5855273
+      },
+      "proposal": {
+        "gas": 8707719,
+        "timestamp": "2026-12-13T08:00:31.138520Z",
+        "sender": "0x42f267f89da403b30ad6d91a5b385a7c301a595b",
+        "hash": "0xc90582fef25045f97f950d5f942d90824dc6269196308dada3b166fea6adc569"
+      },
+      "headroom": {
+        "selection": -319111,
+        "outerVsSelection": -776546,
+        "builderHardCap": 5934340,
+        "transactionCap": 7612062,
+        "unusedTxGas": 3309881
+      },
+      "phase6": {
+        "key": "A.pqMLDSARotate",
+        "receiptGasUsed": 5849279,
+        "outerGasLimit": 7637451,
+        "signedLimits": {
+          "verification": 3500000,
+          "execution": 4500000,
+          "preVerification": 160000
+        },
+        "delta": {
+          "receiptGasUsed": 5994,
+          "outerGasLimit": 1527703,
+          "verification": 500000,
+          "execution": 0,
+          "preVerification": 115000
+        }
+      }
+    },
+    {
+      "mode": "B",
+      "stage": "send-legacy",
+      "userOpHash": "0xabbc95511af0778df8c867acca89b24fe732f32153f8c5883120b108e3b03efa",
+      "txHash": "0x483016936807ebb587c76dec4e7c8a6186cae3bb7c4e9048bb9430b407aaced5",
+      "blockNumber": 33,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 100000,
+        "verificationGasLimit": 400000,
+        "callGasLimit": 250000
+      },
+      "estimate": {
+        "preVerificationGas": 51900,
+        "verificationGasLimit": 98345,
+        "callGasLimit": 27470
+      },
+      "actualGasUsed": 201450,
+      "receiptGasUsed": 125632,
+      "outerTx": {
+        "gas": 746938,
+        "gasUsed": 125632
+      },
+      "proposal": {
+        "gas": 690370,
+        "timestamp": "2026-12-13T08:01:19.656191Z",
+        "sender": "0x82105154623c1fbc1c830f7c112cd25ce3f8e1fa",
+        "hash": "0xabbc95511af0778df8c867acca89b24fe732f32153f8c5883120b108e3b03efa"
+      },
+      "headroom": {
+        "selection": 7698238,
+        "outerVsSelection": 7641670,
+        "builderHardCap": 14352556,
+        "transactionCap": 16030278,
+        "unusedTxGas": 621306
+      },
+      "phase6": {
+        "key": "B.legacyExecute",
+        "receiptGasUsed": 125632,
+        "outerGasLimit": 466616,
+        "signedLimits": {
+          "verification": 500000,
+          "execution": 250000,
+          "preVerification": 100000
+        },
+        "delta": {
+          "receiptGasUsed": 0,
+          "outerGasLimit": 280322,
+          "verification": -100000,
+          "execution": 0,
+          "preVerification": 0
+        }
+      }
+    },
+    {
+      "mode": "B",
+      "stage": "register/A",
+      "userOpHash": "0x25468c816764f87854edb1a5ef0e673a49587ef96bf20accb64b170e3482863e",
+      "txHash": "0x228a73d6387a41c9b4d31070febd8095832a93ad72b872c402e5c7d964fc144c",
+      "blockNumber": 34,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000
+      },
+      "estimate": {
+        "preVerificationGas": 73824,
+        "verificationGasLimit": 78637,
+        "callGasLimit": 6210183
+      },
+      "actualGasUsed": 5928282,
+      "receiptGasUsed": 5623926,
+      "outerTx": {
+        "gas": 7436626,
+        "gasUsed": 5623926
+      },
+      "proposal": {
+        "gas": 7061501,
+        "timestamp": "2026-12-13T08:01:23.042063Z",
+        "sender": "0x82105154623c1fbc1c830f7c112cd25ce3f8e1fa",
+        "hash": "0x25468c816764f87854edb1a5ef0e673a49587ef96bf20accb64b170e3482863e"
+      },
+      "headroom": {
+        "selection": 1327107,
+        "outerVsSelection": 951982,
+        "builderHardCap": 7662868,
+        "transactionCap": 9340590,
+        "unusedTxGas": 1812700
+      },
+      "phase6": null
+    },
+    {
+      "mode": "B",
+      "stage": "register/T",
+      "userOpHash": "0x4f754591dab7e745b2bd1f3cedd34fce966a2e4f8fec7552d2b6861bcb5caebf",
+      "txHash": "0xd97ac5d04b182b25131088ebbf409612ed5ea23549d1db60d634173f3aa26a70",
+      "blockNumber": 35,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000
+      },
+      "estimate": {
+        "preVerificationGas": 73824,
+        "verificationGasLimit": 78653,
+        "callGasLimit": 2548164
+      },
+      "actualGasUsed": 2998699,
+      "receiptGasUsed": 2368830,
+      "outerTx": {
+        "gas": 7436626,
+        "gasUsed": 2368830
+      },
+      "proposal": {
+        "gas": 7061501,
+        "timestamp": "2026-12-13T08:01:24.626562Z",
+        "sender": "0x82105154623c1fbc1c830f7c112cd25ce3f8e1fa",
+        "hash": "0x4f754591dab7e745b2bd1f3cedd34fce966a2e4f8fec7552d2b6861bcb5caebf"
+      },
+      "headroom": {
+        "selection": 1327107,
+        "outerVsSelection": 951982,
+        "builderHardCap": 7662868,
+        "transactionCap": 9340590,
+        "unusedTxGas": 5067796
+      },
+      "phase6": null
+    },
+    {
+      "mode": "B",
+      "stage": "register",
+      "userOpHash": "0x35f6f76616fee6219b7a38839c6737015cf18bd0c1007c88ef9974de1786388a",
+      "txHash": "0x454ec09f9f125b2096bf85b586ed576d1076d7d3b0f7b27eaac559144f6eb887",
+      "blockNumber": 36,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 400000,
+        "callGasLimit": 4500000
+      },
+      "estimate": {
+        "preVerificationGas": 113124,
+        "verificationGasLimit": 93446,
+        "callGasLimit": 2861981
+      },
+      "actualGasUsed": 3340154,
+      "receiptGasUsed": 3009690,
+      "outerTx": {
+        "gas": 5344545,
+        "gasUsed": 3009690
+      },
+      "proposal": {
+        "gas": 5069043,
+        "timestamp": "2026-12-13T08:01:27.822568Z",
+        "sender": "0x82105154623c1fbc1c830f7c112cd25ce3f8e1fa",
+        "hash": "0x35f6f76616fee6219b7a38839c6737015cf18bd0c1007c88ef9974de1786388a"
+      },
+      "headroom": {
+        "selection": 3319565,
+        "outerVsSelection": 3044063,
+        "builderHardCap": 9754949,
+        "transactionCap": 11432671,
+        "unusedTxGas": 2334855
+      },
+      "phase6": {
+        "key": "B.register",
+        "receiptGasUsed": 3009788,
+        "outerGasLimit": 4911027,
+        "signedLimits": {
+          "verification": 500000,
+          "execution": 4500000,
+          "preVerification": 160000
+        },
+        "delta": {
+          "receiptGasUsed": -98,
+          "outerGasLimit": 433518,
+          "verification": -100000,
+          "execution": 0,
+          "preVerification": 115000
+        }
+      }
+    },
+    {
+      "mode": "B",
+      "stage": "prepare-public-key-data/guardian-0/A",
+      "userOpHash": "0x0d25a7ee5d827a91618bd0de3aab6604483d7792714f6f954d6cde13786990a9",
+      "txHash": "0xb19cb4881619eecbee56143130f95fcd8b714340212c0bd5966689924cc1e0e3",
+      "blockNumber": 37,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000
+      },
+      "estimate": {
+        "preVerificationGas": 73848,
+        "verificationGasLimit": 78637,
+        "callGasLimit": 6202893
+      },
+      "actualGasUsed": 5922450,
+      "receiptGasUsed": 5617458,
+      "outerTx": {
+        "gas": 7436638,
+        "gasUsed": 5617458
+      },
+      "proposal": {
+        "gas": 7061513,
+        "timestamp": "2026-12-13T08:01:33.144714Z",
+        "sender": "0x82105154623c1fbc1c830f7c112cd25ce3f8e1fa",
+        "hash": "0x0d25a7ee5d827a91618bd0de3aab6604483d7792714f6f954d6cde13786990a9"
+      },
+      "headroom": {
+        "selection": 1327095,
+        "outerVsSelection": 951970,
+        "builderHardCap": 7662856,
+        "transactionCap": 9340578,
+        "unusedTxGas": 1819180
+      },
+      "phase6": null
+    },
+    {
+      "mode": "B",
+      "stage": "prepare-public-key-data/guardian-0/T",
+      "userOpHash": "0xba6dd72dde1c23523d051ab5c909eb2544b67db708143e2f94adc23b41dbd7f5",
+      "txHash": "0x729f6d91697700dc9ef9d7733f017913286de3cdf515fa250e3d09dcac61871b",
+      "blockNumber": 38,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000
+      },
+      "estimate": {
+        "preVerificationGas": 73848,
+        "verificationGasLimit": 78653,
+        "callGasLimit": 2548164
+      },
+      "actualGasUsed": 2998699,
+      "receiptGasUsed": 2368854,
+      "outerTx": {
+        "gas": 7436651,
+        "gasUsed": 2368854
+      },
+      "proposal": {
+        "gas": 7061525,
+        "timestamp": "2026-12-13T08:01:34.770593Z",
+        "sender": "0x82105154623c1fbc1c830f7c112cd25ce3f8e1fa",
+        "hash": "0xba6dd72dde1c23523d051ab5c909eb2544b67db708143e2f94adc23b41dbd7f5"
+      },
+      "headroom": {
+        "selection": 1327083,
+        "outerVsSelection": 951957,
+        "builderHardCap": 7662843,
+        "transactionCap": 9340565,
+        "unusedTxGas": 5067797
+      },
+      "phase6": null
+    },
+    {
+      "mode": "B",
+      "stage": "prepare-public-key-data/guardian-1/A",
+      "userOpHash": "0x461619334e8c829c6866e32b965b09ea87ab9fb02a8a07a01729d489d9fe0271",
+      "txHash": "0xef0fdbce619c7ca1390a3be040b0eadfa897a4f31a318de690d25f394bb425fb",
+      "blockNumber": 39,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000
+      },
+      "estimate": {
+        "preVerificationGas": 73848,
+        "verificationGasLimit": 78653,
+        "callGasLimit": 6207010
+      },
+      "actualGasUsed": 5925776,
+      "receiptGasUsed": 5621162,
+      "outerTx": {
+        "gas": 7436651,
+        "gasUsed": 5621162
+      },
+      "proposal": {
+        "gas": 7061525,
+        "timestamp": "2026-12-13T08:01:37.702038Z",
+        "sender": "0x82105154623c1fbc1c830f7c112cd25ce3f8e1fa",
+        "hash": "0x461619334e8c829c6866e32b965b09ea87ab9fb02a8a07a01729d489d9fe0271"
+      },
+      "headroom": {
+        "selection": 1327083,
+        "outerVsSelection": 951957,
+        "builderHardCap": 7662843,
+        "transactionCap": 9340565,
+        "unusedTxGas": 1815489
+      },
+      "phase6": null
+    },
+    {
+      "mode": "B",
+      "stage": "prepare-public-key-data/guardian-1/T",
+      "userOpHash": "0xe0afc326955909dcbe638ec23b3ddee50c7d32c2057cde73d17d093207d08c30",
+      "txHash": "0xcd1e8a9da649f4eea5c51eece2c7dac37711cba51cf052dd61aaff42122c39fe",
+      "blockNumber": 40,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000
+      },
+      "estimate": {
+        "preVerificationGas": 73848,
+        "verificationGasLimit": 78637,
+        "callGasLimit": 2548164
+      },
+      "actualGasUsed": 2998667,
+      "receiptGasUsed": 2368822,
+      "outerTx": {
+        "gas": 7436651,
+        "gasUsed": 2368822
+      },
+      "proposal": {
+        "gas": 7061525,
+        "timestamp": "2026-12-13T08:01:39.041922Z",
+        "sender": "0x82105154623c1fbc1c830f7c112cd25ce3f8e1fa",
+        "hash": "0xe0afc326955909dcbe638ec23b3ddee50c7d32c2057cde73d17d093207d08c30"
+      },
+      "headroom": {
+        "selection": 1327083,
+        "outerVsSelection": 951957,
+        "builderHardCap": 7662843,
+        "transactionCap": 9340565,
+        "unusedTxGas": 5067829
+      },
+      "phase6": null
+    },
+    {
+      "mode": "B",
+      "stage": "prepare-public-key-data/guardian-2/A",
+      "userOpHash": "0xd79716920586fc21a790003c802894ef3f654a713bf30001efccb079445d2f4f",
+      "txHash": "0x7ad4f3398bd808b93a282a4ecf4c20f5c2085c4e8d95c3575ad87be4a54ed4e4",
+      "blockNumber": 41,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000
+      },
+      "estimate": {
+        "preVerificationGas": 73836,
+        "verificationGasLimit": 78653,
+        "callGasLimit": 6204265
+      },
+      "actualGasUsed": 5923580,
+      "receiptGasUsed": 5618710,
+      "outerTx": {
+        "gas": 7436638,
+        "gasUsed": 5618710
+      },
+      "proposal": {
+        "gas": 7061513,
+        "timestamp": "2026-12-13T08:01:42.020597Z",
+        "sender": "0x82105154623c1fbc1c830f7c112cd25ce3f8e1fa",
+        "hash": "0xd79716920586fc21a790003c802894ef3f654a713bf30001efccb079445d2f4f"
+      },
+      "headroom": {
+        "selection": 1327095,
+        "outerVsSelection": 951970,
+        "builderHardCap": 7662856,
+        "transactionCap": 9340578,
+        "unusedTxGas": 1817928
+      },
+      "phase6": null
+    },
+    {
+      "mode": "B",
+      "stage": "prepare-public-key-data/guardian-2/T",
+      "userOpHash": "0xc54cc3be4fd4ca074d896bf5232478b2b182f9f4593cf8d40f2dbdc85796eec3",
+      "txHash": "0xec886caaf2bfd7924c668c48daf2afc04cbbe1cf03c79adf9586c669f3bb07fb",
+      "blockNumber": 42,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000
+      },
+      "estimate": {
+        "preVerificationGas": 73836,
+        "verificationGasLimit": 78637,
+        "callGasLimit": 2548164
+      },
+      "actualGasUsed": 2998667,
+      "receiptGasUsed": 2368810,
+      "outerTx": {
+        "gas": 7436638,
+        "gasUsed": 2368810
+      },
+      "proposal": {
+        "gas": 7061513,
+        "timestamp": "2026-12-13T08:01:43.602143Z",
+        "sender": "0x82105154623c1fbc1c830f7c112cd25ce3f8e1fa",
+        "hash": "0xc54cc3be4fd4ca074d896bf5232478b2b182f9f4593cf8d40f2dbdc85796eec3"
+      },
+      "headroom": {
+        "selection": 1327095,
+        "outerVsSelection": 951970,
+        "builderHardCap": 7662856,
+        "transactionCap": 9340578,
+        "unusedTxGas": 5067828
+      },
+      "phase6": null
+    },
+    {
+      "mode": "B",
+      "stage": "prepare-public-key-data/rotation/A",
+      "userOpHash": "0x099b343d419f53c29dc75f5759af6f911428ae7918b3fea9aef1808d2f18cde0",
+      "txHash": "0x4bea76d4dd0139e4c0368055450fa1840579676050f55e6085f92c1a9ac7cbde",
+      "blockNumber": 43,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000
+      },
+      "estimate": {
+        "preVerificationGas": 73824,
+        "verificationGasLimit": 78653,
+        "callGasLimit": 6209745
+      },
+      "actualGasUsed": 5927964,
+      "receiptGasUsed": 5623569,
+      "outerTx": {
+        "gas": 7436626,
+        "gasUsed": 5623569
+      },
+      "proposal": {
+        "gas": 7061501,
+        "timestamp": "2026-12-13T08:01:46.525343Z",
+        "sender": "0x82105154623c1fbc1c830f7c112cd25ce3f8e1fa",
+        "hash": "0x099b343d419f53c29dc75f5759af6f911428ae7918b3fea9aef1808d2f18cde0"
+      },
+      "headroom": {
+        "selection": 1327107,
+        "outerVsSelection": 951982,
+        "builderHardCap": 7662868,
+        "transactionCap": 9340590,
+        "unusedTxGas": 1813057
+      },
+      "phase6": null
+    },
+    {
+      "mode": "B",
+      "stage": "prepare-public-key-data/rotation/T",
+      "userOpHash": "0xfaf2507718e3c390304ba4801bec86cb18b3495c14bf5b9b2668eba620610484",
+      "txHash": "0x7a742ca0274f350ab36070c0a86fee806ba5b3cce37e2ec1eda315020de6c392",
+      "blockNumber": 44,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000
+      },
+      "estimate": {
+        "preVerificationGas": 73824,
+        "verificationGasLimit": 78653,
+        "callGasLimit": 2548164
+      },
+      "actualGasUsed": 2998699,
+      "receiptGasUsed": 2368830,
+      "outerTx": {
+        "gas": 7436626,
+        "gasUsed": 2368830
+      },
+      "proposal": {
+        "gas": 7061501,
+        "timestamp": "2026-12-13T08:01:47.961186Z",
+        "sender": "0x82105154623c1fbc1c830f7c112cd25ce3f8e1fa",
+        "hash": "0xfaf2507718e3c390304ba4801bec86cb18b3495c14bf5b9b2668eba620610484"
+      },
+      "headroom": {
+        "selection": 1327107,
+        "outerVsSelection": 951982,
+        "builderHardCap": 7662868,
+        "transactionCap": 9340590,
+        "unusedTxGas": 5067796
+      },
+      "phase6": null
+    },
+    {
+      "mode": "B",
+      "stage": "migrate-hybrid",
+      "userOpHash": "0x20dc8e196c8cf14e293fd0f547317f46637abe11c27f7f0f1f80adb0b7133e0e",
+      "txHash": "0xdde956dae5797515300c78dd955f3c903efea2e87d8d39bdf6137e6891d5242d",
+      "blockNumber": 45,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 400000,
+        "callGasLimit": 4500000
+      },
+      "estimate": {
+        "preVerificationGas": 91992,
+        "verificationGasLimit": 89322,
+        "callGasLimit": 3079346
+      },
+      "actualGasUsed": 3226363,
+      "receiptGasUsed": 2862066,
+      "outerTx": {
+        "gas": 5322356,
+        "gasUsed": 2862066
+      },
+      "proposal": {
+        "gas": 5047911,
+        "timestamp": "2026-12-13T08:01:51.698048Z",
+        "sender": "0x82105154623c1fbc1c830f7c112cd25ce3f8e1fa",
+        "hash": "0x20dc8e196c8cf14e293fd0f547317f46637abe11c27f7f0f1f80adb0b7133e0e"
+      },
+      "headroom": {
+        "selection": 3340697,
+        "outerVsSelection": 3066252,
+        "builderHardCap": 9777138,
+        "transactionCap": 11454860,
+        "unusedTxGas": 2460290
+      },
+      "phase6": {
+        "key": "B.legacyToHybrid",
+        "receiptGasUsed": 2860523,
+        "outerGasLimit": 4884683,
+        "signedLimits": {
+          "verification": 500000,
+          "execution": 4500000,
+          "preVerification": 160000
+        },
+        "delta": {
+          "receiptGasUsed": 1543,
+          "outerGasLimit": 437673,
+          "verification": -100000,
+          "execution": 0,
+          "preVerification": 115000
+        }
+      }
+    },
+    {
+      "mode": "B",
+      "stage": "send-hybrid",
+      "userOpHash": "0x23f15bd0fefed7527afe712128ed173b917e5c9ec5e70af1f6fa44e4c6ad9306",
+      "txHash": "0x80c6c388fe2fa1c845c3afca74748b7a5a93bac9163aa2a719cd3ccf8b52878b",
+      "blockNumber": 46,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 4000000,
+        "callGasLimit": 250000
+      },
+      "estimate": {
+        "preVerificationGas": 123401,
+        "verificationGasLimit": 3100309,
+        "callGasLimit": 29795
+      },
+      "actualGasUsed": 3054458,
+      "receiptGasUsed": 2844304,
+      "outerTx": {
+        "gas": 4568556,
+        "gasUsed": 2844304
+      },
+      "proposal": {
+        "gas": 4330006,
+        "timestamp": "2026-12-13T08:02:41.308020Z",
+        "sender": "0x82105154623c1fbc1c830f7c112cd25ce3f8e1fa",
+        "hash": "0x23f15bd0fefed7527afe712128ed173b917e5c9ec5e70af1f6fa44e4c6ad9306"
+      },
+      "headroom": {
+        "selection": 4058602,
+        "outerVsSelection": 3820052,
+        "builderHardCap": 10530938,
+        "transactionCap": 12208660,
+        "unusedTxGas": 1724252
+      },
+      "phase6": {
+        "key": "B.hybridExecute",
+        "receiptGasUsed": 2843766,
+        "outerGasLimit": 3184087,
+        "signedLimits": {
+          "verification": 3500000,
+          "execution": 250000,
+          "preVerification": 100000
+        },
+        "delta": {
+          "receiptGasUsed": 538,
+          "outerGasLimit": 1384469,
+          "verification": 500000,
+          "execution": 0,
+          "preVerification": 175000
+        }
+      }
+    },
+    {
+      "mode": "B",
+      "stage": "guardian-0",
+      "userOpHash": "0x6e5b7f078637ee93ce032158a2755c2227706f9bca628ec0843c297782b38f9f",
+      "txHash": "0xac2d63af21d90b8be28d4b7d0b091ee63a0cbc2330ddff2955510bb68a8b8ec9",
+      "blockNumber": 47,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 4000000,
+        "callGasLimit": 4500000
+      },
+      "estimate": {
+        "preVerificationGas": 152496,
+        "verificationGasLimit": 3124866,
+        "callGasLimit": 2865559
+      },
+      "actualGasUsed": 6033471,
+      "receiptGasUsed": 5743208,
+      "outerTx": {
+        "gas": 9165822,
+        "gasUsed": 5743208
+      },
+      "proposal": {
+        "gas": 8708355,
+        "timestamp": "2026-12-13T08:04:10.249230Z",
+        "sender": "0x82105154623c1fbc1c830f7c112cd25ce3f8e1fa",
+        "hash": "0x6e5b7f078637ee93ce032158a2755c2227706f9bca628ec0843c297782b38f9f"
+      },
+      "headroom": {
+        "selection": -319747,
+        "outerVsSelection": -777214,
+        "builderHardCap": 5933672,
+        "transactionCap": 7611394,
+        "unusedTxGas": 3422614
+      },
+      "phase6": {
+        "key": "B.hybridGuardian0",
+        "receiptGasUsed": 5722069,
+        "outerGasLimit": 7644887,
+        "signedLimits": {
+          "verification": 3500000,
+          "execution": 4500000,
+          "preVerification": 160000
+        },
+        "delta": {
+          "receiptGasUsed": 21139,
+          "outerGasLimit": 1520935,
+          "verification": 500000,
+          "execution": 0,
+          "preVerification": 115000
+        }
+      }
+    },
+    {
+      "mode": "B",
+      "stage": "guardian-1",
+      "userOpHash": "0x76d917ff5eeae5d9a51f8888a3a3e43cd2a5d905cd682ffbfab7851fd72064fe",
+      "txHash": "0x80add07095b866e33a58fc32962ee9124e0bee5121a3d530df987922bb19deb9",
+      "blockNumber": 48,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 4000000,
+        "callGasLimit": 4500000
+      },
+      "estimate": {
+        "preVerificationGas": 152340,
+        "verificationGasLimit": 3126895,
+        "callGasLimit": 2845672
+      },
+      "actualGasUsed": 6017417,
+      "receiptGasUsed": 5725069,
+      "outerTx": {
+        "gas": 9165721,
+        "gasUsed": 5725069
+      },
+      "proposal": {
+        "gas": 8708259,
+        "timestamp": "2026-12-13T08:05:40.514216Z",
+        "sender": "0x82105154623c1fbc1c830f7c112cd25ce3f8e1fa",
+        "hash": "0x76d917ff5eeae5d9a51f8888a3a3e43cd2a5d905cd682ffbfab7851fd72064fe"
+      },
+      "headroom": {
+        "selection": -319651,
+        "outerVsSelection": -777113,
+        "builderHardCap": 5933773,
+        "transactionCap": 7611495,
+        "unusedTxGas": 3440652
+      },
+      "phase6": {
+        "key": "B.hybridGuardian1",
+        "receiptGasUsed": 5722708,
+        "outerGasLimit": 7646833,
+        "signedLimits": {
+          "verification": 3500000,
+          "execution": 4500000,
+          "preVerification": 160000
+        },
+        "delta": {
+          "receiptGasUsed": 2361,
+          "outerGasLimit": 1518888,
+          "verification": 500000,
+          "execution": 0,
+          "preVerification": 115000
+        }
+      }
+    },
+    {
+      "mode": "B",
+      "stage": "guardian-2",
+      "userOpHash": "0xcf82c474b7448e0d29eedfa21122c8d39da4f66877cc535e36c82f2b42e4ef6c",
+      "txHash": "0x2f5ec23a1471e8f52d9c3ea3796b84368a19562af0a91894f43b4602e67f2e50",
+      "blockNumber": 49,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 4000000,
+        "callGasLimit": 4500000
+      },
+      "estimate": {
+        "preVerificationGas": 152460,
+        "verificationGasLimit": 3126691,
+        "callGasLimit": 2846069
+      },
+      "actualGasUsed": 6017589,
+      "receiptGasUsed": 5725461,
+      "outerTx": {
+        "gas": 9165910,
+        "gasUsed": 5725461
+      },
+      "proposal": {
+        "gas": 8708439,
+        "timestamp": "2026-12-13T08:07:09.995969Z",
+        "sender": "0x82105154623c1fbc1c830f7c112cd25ce3f8e1fa",
+        "hash": "0xcf82c474b7448e0d29eedfa21122c8d39da4f66877cc535e36c82f2b42e4ef6c"
+      },
+      "headroom": {
+        "selection": -319831,
+        "outerVsSelection": -777302,
+        "builderHardCap": 5933584,
+        "transactionCap": 7611306,
+        "unusedTxGas": 3440449
+      },
+      "phase6": {
+        "key": "B.hybridGuardian2",
+        "receiptGasUsed": 5689012,
+        "outerGasLimit": 7646472,
+        "signedLimits": {
+          "verification": 3500000,
+          "execution": 4500000,
+          "preVerification": 160000
+        },
+        "delta": {
+          "receiptGasUsed": 36449,
+          "outerGasLimit": 1519438,
+          "verification": 500000,
+          "execution": 0,
+          "preVerification": 115000
+        }
+      }
+    },
+    {
+      "mode": "B",
+      "stage": "migrate-pq",
+      "userOpHash": "0xb2ab5433d8f206fe39b91521abb37a7d607088cca13ab30f447912a6b8fb6896",
+      "txHash": "0x9c258c4188f7728f21356ae2741af9f8d7aa26e0a4f4c12706b21360415e01ef",
+      "blockNumber": 50,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 4000000,
+        "callGasLimit": 250000
+      },
+      "estimate": {
+        "preVerificationGas": 125061,
+        "verificationGasLimit": 3102370,
+        "callGasLimit": 45797
+      },
+      "actualGasUsed": 3072239,
+      "receiptGasUsed": 2860312,
+      "outerTx": {
+        "gas": 4569791,
+        "gasUsed": 2860312
+      },
+      "proposal": {
+        "gas": 4331182,
+        "timestamp": "2026-12-13T08:08:37.119144Z",
+        "sender": "0x82105154623c1fbc1c830f7c112cd25ce3f8e1fa",
+        "hash": "0xb2ab5433d8f206fe39b91521abb37a7d607088cca13ab30f447912a6b8fb6896"
+      },
+      "headroom": {
+        "selection": 4057426,
+        "outerVsSelection": 3818817,
+        "builderHardCap": 10529703,
+        "transactionCap": 12207425,
+        "unusedTxGas": 1709479
+      },
+      "phase6": {
+        "key": "B.hybridToPQ",
+        "receiptGasUsed": 2862236,
+        "outerGasLimit": 3189364,
+        "signedLimits": {
+          "verification": 3500000,
+          "execution": 250000,
+          "preVerification": 100000
+        },
+        "delta": {
+          "receiptGasUsed": -1924,
+          "outerGasLimit": 1380427,
+          "verification": 500000,
+          "execution": 0,
+          "preVerification": 175000
+        }
+      }
+    },
+    {
+      "mode": "B",
+      "stage": "send-pq",
+      "userOpHash": "0x83327d50c0128d404eab82982f98f783ac78de59f2c772206d5614745ea9f996",
+      "txHash": "0x29916edd4436c05fbb288429b92d58691cbcc0a28cd0d3c48fc5af8b346812ca",
+      "blockNumber": 51,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 4000000,
+        "callGasLimit": 250000
+      },
+      "estimate": {
+        "preVerificationGas": 119578,
+        "verificationGasLimit": 3092496,
+        "callGasLimit": 29626
+      },
+      "actualGasUsed": 3047575,
+      "receiptGasUsed": 2836123,
+      "outerTx": {
+        "gas": 4567233,
+        "gasUsed": 2836123
+      },
+      "proposal": {
+        "gas": 4328746,
+        "timestamp": "2026-12-13T08:10:03.840911Z",
+        "sender": "0x82105154623c1fbc1c830f7c112cd25ce3f8e1fa",
+        "hash": "0x83327d50c0128d404eab82982f98f783ac78de59f2c772206d5614745ea9f996"
+      },
+      "headroom": {
+        "selection": 4059862,
+        "outerVsSelection": 3821375,
+        "builderHardCap": 10532261,
+        "transactionCap": 12209983,
+        "unusedTxGas": 1731110
+      },
+      "phase6": {
+        "key": "B.pqExecute",
+        "receiptGasUsed": 2835346,
+        "outerGasLimit": 3175642,
+        "signedLimits": {
+          "verification": 3500000,
+          "execution": 250000,
+          "preVerification": 100000
+        },
+        "delta": {
+          "receiptGasUsed": 777,
+          "outerGasLimit": 1391591,
+          "verification": 500000,
+          "execution": 0,
+          "preVerification": 175000
+        }
+      }
+    },
+    {
+      "mode": "B",
+      "stage": "rotate",
+      "userOpHash": "0x3f6a75a02498b38077f9251e3a5f5bc768b650ea9cc83dbc8ed677615314ca9c",
+      "txHash": "0x20b382274aa2c9d7f60b4e6126e11f6f9f0aaa574e61931dd87e7fb773f096be",
+      "blockNumber": 52,
+      "status": 1,
+      "userOpSuccess": true,
+      "signedLimits": {
+        "preVerificationGas": 275000,
+        "verificationGasLimit": 4000000,
+        "callGasLimit": 4500000
+      },
+      "estimate": {
+        "preVerificationGas": 151236,
+        "verificationGasLimit": 3118911,
+        "callGasLimit": 3116940
+      },
+      "actualGasUsed": 5943173,
+      "receiptGasUsed": 5642546,
+      "outerTx": {
+        "gas": 9164890,
+        "gasUsed": 5642546
+      },
+      "proposal": {
+        "gas": 8707467,
+        "timestamp": "2026-12-13T08:11:43.006146Z",
+        "sender": "0x82105154623c1fbc1c830f7c112cd25ce3f8e1fa",
+        "hash": "0x3f6a75a02498b38077f9251e3a5f5bc768b650ea9cc83dbc8ed677615314ca9c"
+      },
+      "headroom": {
+        "selection": -318859,
+        "outerVsSelection": -776282,
+        "builderHardCap": 5934604,
+        "transactionCap": 7612326,
+        "unusedTxGas": 3522344
+      },
+      "phase6": {
+        "key": "B.pqMLDSARotate",
+        "receiptGasUsed": 5643502,
+        "outerGasLimit": 7638703,
+        "signedLimits": {
+          "verification": 3500000,
+          "execution": 4500000,
+          "preVerification": 160000
+        },
+        "delta": {
+          "receiptGasUsed": -956,
+          "outerGasLimit": 1526187,
+          "verification": 500000,
+          "execution": 0,
+          "preVerification": 115000
+        }
+      }
+    }
+  ]
+}
