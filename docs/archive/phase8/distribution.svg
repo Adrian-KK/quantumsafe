@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="837" viewBox="0 0 1100 837">
+<title>Which proposals exceed the selection target?</title><desc>Corrected gas per single operation, pooled across modes. Dots show medians. Each row includes ten observations.</desc>
+<rect width="100%" height="100%" fill="#fcfdff"/>
+<g font-family="Segoe UI, Arial, sans-serif" style="font-variant-numeric:tabular-nums">
+<text x="34" y="43" font-size="26" fill="#173247" text-anchor="start" font-weight="700">Which proposals exceed the selection target?</text>
+<text x="34" y="74" font-size="16" fill="#52687a" text-anchor="start" font-weight="400">Corrected gas per single operation, pooled across modes. Dots show medians. Each row includes ten observations.</text>
+<text x="34" y="116" font-size="16" fill="#52687a" text-anchor="start" font-weight="400">Lifecycle step</text>
+<text x="1058" y="116" font-size="16" fill="#52687a" text-anchor="end" font-weight="400">Min   /   median   /   max   (gas)</text>
+<line x1="265" y1="126" x2="265" y2="784" stroke="#cfdae1" stroke-width="1" stroke-dasharray="none"/>
+<text x="265" y="116" font-size="14" fill="#52687a" text-anchor="middle" font-weight="400">0M</text>
+<line x1="357" y1="126" x2="357" y2="784" stroke="#cfdae1" stroke-width="1" stroke-dasharray="none"/>
+<text x="357" y="116" font-size="14" fill="#52687a" text-anchor="middle" font-weight="400">2M</text>
+<line x1="449" y1="126" x2="449" y2="784" stroke="#cfdae1" stroke-width="1" stroke-dasharray="none"/>
+<text x="449" y="116" font-size="14" fill="#52687a" text-anchor="middle" font-weight="400">4M</text>
+<line x1="541" y1="126" x2="541" y2="784" stroke="#cfdae1" stroke-width="1" stroke-dasharray="none"/>
+<text x="541" y="116" font-size="14" fill="#52687a" text-anchor="middle" font-weight="400">6M</text>
+<line x1="633" y1="126" x2="633" y2="784" stroke="#cfdae1" stroke-width="1" stroke-dasharray="none"/>
+<text x="633" y="116" font-size="14" fill="#52687a" text-anchor="middle" font-weight="400">8M</text>
+<text x="34" y="152" font-size="16" fill="#173247" text-anchor="start" font-weight="400">send-legacy</text>
+<line x1="265" y1="147" x2="297.72302" y2="147" stroke="#06776d" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="297.72302" cy="147" r="5" fill="#06776d"/>
+<text x="1058" y="152" font-size="16" fill="#06776d" text-anchor="end" font-weight="600">711,334 / 711,370 / 711,370</text>
+<text x="34" y="185" font-size="16" fill="#173247" text-anchor="start" font-weight="400">register/A</text>
+<line x1="265" y1="180" x2="590.7969780000001" y2="180" stroke="#06776d" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="590.7969780000001" cy="180" r="5" fill="#06776d"/>
+<text x="1058" y="185" font-size="16" fill="#06776d" text-anchor="end" font-weight="600">7,082,489 / 7,082,543 / 7,082,561</text>
+<text x="34" y="218" font-size="16" fill="#173247" text-anchor="start" font-weight="400">register/T</text>
+<line x1="265" y1="213" x2="590.7969780000001" y2="213" stroke="#06776d" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="590.7969780000001" cy="213" r="5" fill="#06776d"/>
+<text x="1058" y="218" font-size="16" fill="#06776d" text-anchor="end" font-weight="600">7,082,489 / 7,082,543 / 7,082,561</text>
+<text x="34" y="251" font-size="16" fill="#173247" text-anchor="start" font-weight="400">register</text>
+<line x1="265" y1="246" x2="499.143634" y2="246" stroke="#06776d" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="499.143634" cy="246" r="5" fill="#06776d"/>
+<text x="1058" y="251" font-size="16" fill="#06776d" text-anchor="end" font-weight="600">5,089,959 / 5,090,079 / 5,090,163</text>
+<text x="34" y="284" font-size="16" fill="#173247" text-anchor="start" font-weight="400">prepare/guardian-0/A</text>
+<line x1="265" y1="279" x2="590.79615" y2="279" stroke="#06776d" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="590.79615" cy="279" r="5" fill="#06776d"/>
+<text x="1058" y="284" font-size="16" fill="#06776d" text-anchor="end" font-weight="600">7,082,477 / 7,082,525 / 7,082,561</text>
+<text x="34" y="317" font-size="16" fill="#173247" text-anchor="start" font-weight="400">prepare/guardian-0/T</text>
+<line x1="265" y1="312" x2="590.79615" y2="312" stroke="#06776d" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="590.79615" cy="312" r="5" fill="#06776d"/>
+<text x="1058" y="317" font-size="16" fill="#06776d" text-anchor="end" font-weight="600">7,082,465 / 7,082,525 / 7,082,561</text>
+<text x="34" y="350" font-size="16" fill="#173247" text-anchor="start" font-weight="400">prepare/guardian-1/A</text>
+<line x1="265" y1="345" x2="590.7969780000001" y2="345" stroke="#06776d" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="590.7969780000001" cy="345" r="5" fill="#06776d"/>
+<text x="1058" y="350" font-size="16" fill="#06776d" text-anchor="end" font-weight="600">7,082,465 / 7,082,543 / 7,082,585</text>
+<text x="34" y="383" font-size="16" fill="#173247" text-anchor="start" font-weight="400">prepare/guardian-1/T</text>
+<line x1="265" y1="378" x2="590.7972540000001" y2="378" stroke="#06776d" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="590.7972540000001" cy="378" r="5" fill="#06776d"/>
+<text x="1058" y="383" font-size="16" fill="#06776d" text-anchor="end" font-weight="600">7,082,465 / 7,082,549 / 7,082,597</text>
+<text x="34" y="416" font-size="16" fill="#173247" text-anchor="start" font-weight="400">prepare/guardian-2/A</text>
+<line x1="265" y1="411" x2="590.796426" y2="411" stroke="#06776d" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="590.796426" cy="411" r="5" fill="#06776d"/>
+<text x="1058" y="416" font-size="16" fill="#06776d" text-anchor="end" font-weight="600">7,082,489 / 7,082,531 / 7,082,573</text>
+<text x="34" y="449" font-size="16" fill="#173247" text-anchor="start" font-weight="400">prepare/guardian-2/T</text>
+<line x1="265" y1="444" x2="590.796702" y2="444" stroke="#06776d" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="590.796702" cy="444" r="5" fill="#06776d"/>
+<text x="1058" y="449" font-size="16" fill="#06776d" text-anchor="end" font-weight="600">7,082,489 / 7,082,537 / 7,082,573</text>
+<text x="34" y="482" font-size="16" fill="#173247" text-anchor="start" font-weight="400">prepare/rotation/A</text>
+<line x1="265" y1="477" x2="590.7969780000001" y2="477" stroke="#06776d" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="590.7969780000001" cy="477" r="5" fill="#06776d"/>
+<text x="1058" y="482" font-size="16" fill="#06776d" text-anchor="end" font-weight="600">7,082,453 / 7,082,543 / 7,082,573</text>
+<text x="34" y="515" font-size="16" fill="#173247" text-anchor="start" font-weight="400">prepare/rotation/T</text>
+<line x1="265" y1="510" x2="590.7969780000001" y2="510" stroke="#06776d" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="590.7969780000001" cy="510" r="5" fill="#06776d"/>
+<text x="1058" y="515" font-size="16" fill="#06776d" text-anchor="end" font-weight="600">7,082,465 / 7,082,543 / 7,082,573</text>
+<text x="34" y="548" font-size="16" fill="#173247" text-anchor="start" font-weight="400">migrate-hybrid</text>
+<line x1="265" y1="543" x2="498.168802" y2="543" stroke="#06776d" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="498.168802" cy="543" r="5" fill="#06776d"/>
+<text x="1058" y="548" font-size="16" fill="#06776d" text-anchor="end" font-weight="600">5,068,815 / 5,068,887 / 5,069,055</text>
+<text x="34" y="581" font-size="16" fill="#173247" text-anchor="start" font-weight="400">send-hybrid</text>
+<line x1="265" y1="576" x2="465.145172" y2="576" stroke="#06776d" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="465.145172" cy="576" r="5" fill="#06776d"/>
+<text x="1058" y="581" font-size="16" fill="#06776d" text-anchor="end" font-weight="600">4,350,778 / 4,350,982 / 4,351,066</text>
+<text x="34" y="614" font-size="16" fill="#173247" text-anchor="start" font-weight="400">guardian-0</text>
+<line x1="265" y1="609" x2="666.5412220000001" y2="609" stroke="#b53e22" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="666.5412220000001" cy="609" r="5" fill="#b53e22"/>
+<text x="1058" y="614" font-size="16" fill="#b53e22" text-anchor="end" font-weight="600">8,728,827 / 8,729,157 / 8,729,223</text>
+<text x="34" y="647" font-size="16" fill="#173247" text-anchor="start" font-weight="400">guardian-1</text>
+<line x1="265" y1="642" x2="666.5450860000001" y2="642" stroke="#b53e22" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="666.5450860000001" cy="642" r="5" fill="#b53e22"/>
+<text x="1058" y="647" font-size="16" fill="#b53e22" text-anchor="end" font-weight="600">8,728,923 / 8,729,241 / 8,729,487</text>
+<text x="34" y="680" font-size="16" fill="#173247" text-anchor="start" font-weight="400">guardian-2</text>
+<line x1="265" y1="675" x2="666.5450860000001" y2="675" stroke="#b53e22" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="666.5450860000001" cy="675" r="5" fill="#b53e22"/>
+<text x="1058" y="680" font-size="16" fill="#b53e22" text-anchor="end" font-weight="600">8,729,055 / 8,729,241 / 8,729,355</text>
+<text x="34" y="713" font-size="16" fill="#173247" text-anchor="start" font-weight="400">migrate-pq</text>
+<line x1="265" y1="708" x2="465.205064" y2="708" stroke="#06776d" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="465.205064" cy="708" r="5" fill="#06776d"/>
+<text x="1058" y="713" font-size="16" fill="#06776d" text-anchor="end" font-weight="600">4,352,014 / 4,352,284 / 4,352,386</text>
+<text x="34" y="746" font-size="16" fill="#173247" text-anchor="start" font-weight="400">send-pq</text>
+<line x1="265" y1="741" x2="465.089696" y2="741" stroke="#06776d" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="465.089696" cy="741" r="5" fill="#06776d"/>
+<text x="1058" y="746" font-size="16" fill="#06776d" text-anchor="end" font-weight="600">4,349,638 / 4,349,776 / 4,349,902</text>
+<text x="34" y="779" font-size="16" fill="#173247" text-anchor="start" font-weight="400">rotate</text>
+<line x1="265" y1="774" x2="666.51583" y2="774" stroke="#b53e22" stroke-width="3" stroke-dasharray="none"/>
+<circle cx="666.51583" cy="774" r="5" fill="#b53e22"/>
+<text x="1058" y="779" font-size="16" fill="#b53e22" text-anchor="end" font-weight="600">8,728,395 / 8,728,605 / 8,728,779</text>
+<line x1="650.8759680000001" y1="125" x2="650.8759680000001" y2="789" stroke="#173247" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="650.8759680000001" y="813" font-size="15" fill="#173247" text-anchor="middle" font-weight="600">Target 8,388,608</text>
+</g></svg>

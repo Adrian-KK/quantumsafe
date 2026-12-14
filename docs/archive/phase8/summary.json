@@ -1,0 +1,7892 @@
+{
+  "sourceRuns": [
+    "control-A-1-0.5.json",
+    "control-A-2-0.5.json",
+    "control-A-3-0.5.json",
+    "control-A-4-0.5.json",
+    "control-A-5-0.5.json",
+    "control-B-1-0.5.json",
+    "control-B-2-0.5.json",
+    "control-B-3-0.5.json",
+    "control-B-4-0.5.json",
+    "control-B-5-0.5.json",
+    "mixed-A-1-0.55.json",
+    "mixed-A-1-0.6.json",
+    "mixed-A-1-0.75.json",
+    "mixed-A-3-0.5.json",
+    "sweep-A-1-0.5.json",
+    "sweep-A-10-0.5.json",
+    "sweep-A-11-0.5.json",
+    "sweep-A-12-0.5.json",
+    "sweep-A-13-0.5.json",
+    "sweep-A-14-0.5.json",
+    "sweep-A-2-0.5.json",
+    "sweep-A-3-0.5.json",
+    "sweep-A-4-0.5.json",
+    "sweep-A-5-0.5.json",
+    "sweep-A-6-0.5.json",
+    "sweep-A-7-0.5.json",
+    "sweep-A-8-0.5.json",
+    "sweep-A-9-0.5.json",
+    "sweep-B-10-0.5.json",
+    "sweep-B-8-0.5.json",
+    "tier-A-1-0.55.json",
+    "tier-A-1-0.6.json",
+    "tier-A-1-0.75.json",
+    "tier-B-1-0.55.json",
+    "tier-B-1-0.6.json",
+    "tier-B-1-0.75.json",
+    "tuned-A-1-0.5.json"
+  ],
+  "excluded": [
+    "mixed-A-1-0.5.json",
+    "mixed-A-2-0.5.json"
+  ],
+  "n": 200,
+  "dual": 40,
+  "above": 40,
+  "peak": {
+    "stage": "guardian-1",
+    "sender": "0x4d52d698f648731cae331bc044de2534891790ce",
+    "userOpHash": "0x30771d1fc636ccc37d611a58f25629a5166833ee8f851a72c07176dd28b50214",
+    "nonce": 15,
+    "signedLimits": {
+      "verificationGasLimit": 4000000,
+      "callGasLimit": 4500000,
+      "preVerificationGas": 275000
+    },
+    "estimate": {
+      "verificationGasLimit": 3128464,
+      "callGasLimit": 2847137,
+      "preVerificationGas": 152436
+    },
+    "callBytes": 4196,
+    "envelopeBytes": 2880,
+    "ecdsaBytes": 65,
+    "mlDsaBytes": 2420,
+    "keyBytes": 1312,
+    "txHash": "0xd51b745015c793d96a5c3fab8eba9b6c85d7031cacc803492b4b4226ac310f97",
+    "blockNumber": 22,
+    "success": true,
+    "proposal": {
+      "count": 1,
+      "gas": 8708487,
+      "timestamp": "2026-12-14T07:05:26.069103Z",
+      "ops": [
+        {
+          "sender": "0x4d52d698f648731cae331bc044de2534891790ce",
+          "hash": "0x30771d1fc636ccc37d611a58f25629a5166833ee8f851a72c07176dd28b50214"
+        }
+      ]
+    },
+    "intrinsicCorrection": 21000,
+    "corrected": 8729487,
+    "rawMargin": -319879,
+    "correctedMargin": -340879,
+    "outerGasLimit": 9165961,
+    "hardCapMargin": 5933533,
+    "receiptGasUsed": 5728189,
+    "actualGasUsed": 6020163,
+    "unusedTxGas": 3437772,
+    "outerBytes": 7652,
+    "zeroBytes": 1272,
+    "floor": 288920,
+    "floorSurcharge": 0,
+    "frames": [
+      {
+        "selector": "0x19822f7c",
+        "gas": 4000000,
+        "gasUsed": 2730728
+      },
+      {
+        "selector": "0x8dd7712f",
+        "gas": 4500000,
+        "gasUsed": 2826312
+      }
+    ],
+    "mode": "B",
+    "round": 3
+  },
+  "peakFrames": {
+    "verification": 2731044,
+    "call": 2962908
+  },
+  "gridMinimum": {
+    "verification": 2900000,
+    "call": 3200000
+  },
+  "smallestRawExcess": 318787,
+  "minimumIncludedCapMargin": 5933533,
+  "floor": {
+    "min": 39160,
+    "median": 93760,
+    "max": 288920
+  },
+  "minFloorGap": 111382,
+  "floorSurcharge": 0,
+  "bOnlyModel": {
+    "key": 1312,
+    "standardMin": 5248,
+    "standardMax": 20992,
+    "floorMin": 13120,
+    "floorMax": 52480
+  },
+  "byStage": {
+    "send-legacy": {
+      "A": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 250000,
+            "median": 250000,
+            "max": 250000
+          },
+          "preVerificationGas": {
+            "min": 100000,
+            "median": 100000,
+            "max": 100000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 98345,
+            "median": 98365,
+            "max": 98365
+          },
+          "callGasLimit": {
+            "min": 52470,
+            "median": 52470,
+            "max": 52470
+          },
+          "preVerificationGas": {
+            "min": 51888,
+            "median": 51900,
+            "max": 51900
+          }
+        },
+        "proposal": {
+          "min": 690334,
+          "median": 690370,
+          "max": 690370
+        },
+        "corrected": {
+          "min": 711334,
+          "median": 711370,
+          "max": 711370
+        },
+        "rawMargin": {
+          "min": 7698238,
+          "median": 7698238,
+          "max": 7698274
+        },
+        "correctedMargin": {
+          "min": 7677238,
+          "median": 7677238,
+          "max": 7677274
+        },
+        "outerGasLimit": {
+          "min": 746900,
+          "median": 746938,
+          "max": 746938
+        },
+        "receiptGasUsed": {
+          "min": 150620,
+          "median": 150632,
+          "max": 150664
+        },
+        "actualGasUsed": {
+          "min": 223950,
+          "median": 223982,
+          "max": 223982
+        },
+        "unusedTxGas": {
+          "min": 596272,
+          "median": 596274,
+          "max": 596318
+        },
+        "hardCapMargin": {
+          "min": 14352556,
+          "median": 14352556,
+          "max": 14352594
+        },
+        "callBytes": {
+          "min": 324,
+          "median": 324,
+          "max": 324
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 1348,
+          "median": 1348,
+          "max": 1348
+        },
+        "floor": {
+          "min": 39160,
+          "median": 39220,
+          "max": 39250
+        },
+        "verificationFrame": {
+          "min": 21933,
+          "median": 21965,
+          "max": 21965
+        },
+        "callFrame": {
+          "min": 46188,
+          "median": 46188,
+          "max": 46188
+        }
+      },
+      "B": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 250000,
+            "median": 250000,
+            "max": 250000
+          },
+          "preVerificationGas": {
+            "min": 100000,
+            "median": 100000,
+            "max": 100000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 98345,
+            "median": 98345,
+            "max": 98365
+          },
+          "callGasLimit": {
+            "min": 52470,
+            "median": 52470,
+            "max": 52470
+          },
+          "preVerificationGas": {
+            "min": 51900,
+            "median": 51900,
+            "max": 51900
+          }
+        },
+        "proposal": {
+          "min": 690358,
+          "median": 690370,
+          "max": 690370
+        },
+        "corrected": {
+          "min": 711358,
+          "median": 711370,
+          "max": 711370
+        },
+        "rawMargin": {
+          "min": 7698238,
+          "median": 7698238,
+          "max": 7698250
+        },
+        "correctedMargin": {
+          "min": 7677238,
+          "median": 7677238,
+          "max": 7677250
+        },
+        "outerGasLimit": {
+          "min": 746925,
+          "median": 746938,
+          "max": 746938
+        },
+        "receiptGasUsed": {
+          "min": 150620,
+          "median": 150632,
+          "max": 150664
+        },
+        "actualGasUsed": {
+          "min": 223950,
+          "median": 223950,
+          "max": 223982
+        },
+        "unusedTxGas": {
+          "min": 596274,
+          "median": 596305,
+          "max": 596306
+        },
+        "hardCapMargin": {
+          "min": 14352556,
+          "median": 14352556,
+          "max": 14352569
+        },
+        "callBytes": {
+          "min": 324,
+          "median": 324,
+          "max": 324
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 1348,
+          "median": 1348,
+          "max": 1348
+        },
+        "floor": {
+          "min": 39220,
+          "median": 39250,
+          "max": 39250
+        },
+        "verificationFrame": {
+          "min": 21933,
+          "median": 21933,
+          "max": 21965
+        },
+        "callFrame": {
+          "min": 46188,
+          "median": 46188,
+          "max": 46188
+        }
+      },
+      "pooled": {
+        "n": 10,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 250000,
+            "median": 250000,
+            "max": 250000
+          },
+          "preVerificationGas": {
+            "min": 100000,
+            "median": 100000,
+            "max": 100000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 98345,
+            "median": 98355,
+            "max": 98365
+          },
+          "callGasLimit": {
+            "min": 52470,
+            "median": 52470,
+            "max": 52470
+          },
+          "preVerificationGas": {
+            "min": 51888,
+            "median": 51900,
+            "max": 51900
+          }
+        },
+        "proposal": {
+          "min": 690334,
+          "median": 690370,
+          "max": 690370
+        },
+        "corrected": {
+          "min": 711334,
+          "median": 711370,
+          "max": 711370
+        },
+        "rawMargin": {
+          "min": 7698238,
+          "median": 7698238,
+          "max": 7698274
+        },
+        "correctedMargin": {
+          "min": 7677238,
+          "median": 7677238,
+          "max": 7677274
+        },
+        "outerGasLimit": {
+          "min": 746900,
+          "median": 746938,
+          "max": 746938
+        },
+        "receiptGasUsed": {
+          "min": 150620,
+          "median": 150632,
+          "max": 150664
+        },
+        "actualGasUsed": {
+          "min": 223950,
+          "median": 223966,
+          "max": 223982
+        },
+        "unusedTxGas": {
+          "min": 596272,
+          "median": 596289.5,
+          "max": 596318
+        },
+        "hardCapMargin": {
+          "min": 14352556,
+          "median": 14352556,
+          "max": 14352594
+        },
+        "callBytes": {
+          "min": 324,
+          "median": 324,
+          "max": 324
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 1348,
+          "median": 1348,
+          "max": 1348
+        },
+        "floor": {
+          "min": 39160,
+          "median": 39250,
+          "max": 39250
+        },
+        "verificationFrame": {
+          "min": 21933,
+          "median": 21949,
+          "max": 21965
+        },
+        "callFrame": {
+          "min": 46188,
+          "median": 46188,
+          "max": 46188
+        }
+      }
+    },
+    "register/A": {
+      "A": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78653,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 6205638,
+            "median": 6208290,
+            "max": 6209755
+          },
+          "preVerificationGas": {
+            "min": 73812,
+            "median": 73860,
+            "max": 73884
+          }
+        },
+        "proposal": {
+          "min": 7061489,
+          "median": 7061525,
+          "max": 7061561
+        },
+        "corrected": {
+          "min": 7082489,
+          "median": 7082525,
+          "max": 7082561
+        },
+        "rawMargin": {
+          "min": 1327047,
+          "median": 1327083,
+          "max": 1327119
+        },
+        "correctedMargin": {
+          "min": 1306047,
+          "median": 1306083,
+          "max": 1306119
+        },
+        "outerGasLimit": {
+          "min": 7436613,
+          "median": 7436651,
+          "max": 7436689
+        },
+        "receiptGasUsed": {
+          "min": 5619906,
+          "median": 5622304,
+          "max": 5623570
+        },
+        "actualGasUsed": {
+          "min": 5924678,
+          "median": 5926768,
+          "max": 5927940
+        },
+        "unusedTxGas": {
+          "min": 1813081,
+          "median": 1814385,
+          "max": 1816723
+        },
+        "hardCapMargin": {
+          "min": 7662805,
+          "median": 7662843,
+          "max": 7662881
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93580,
+          "median": 93670,
+          "max": 93760
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24386,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 5506946,
+          "median": 5509304,
+          "max": 5510606
+        }
+      },
+      "B": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78637,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 6202882,
+            "median": 6207468,
+            "max": 6209735
+          },
+          "preVerificationGas": {
+            "min": 73812,
+            "median": 73872,
+            "max": 73884
+          }
+        },
+        "proposal": {
+          "min": 7061489,
+          "median": 7061549,
+          "max": 7061561
+        },
+        "corrected": {
+          "min": 7082489,
+          "median": 7082549,
+          "max": 7082561
+        },
+        "rawMargin": {
+          "min": 1327047,
+          "median": 1327059,
+          "max": 1327119
+        },
+        "correctedMargin": {
+          "min": 1306047,
+          "median": 1306059,
+          "max": 1306119
+        },
+        "outerGasLimit": {
+          "min": 7436613,
+          "median": 7436676,
+          "max": 7436689
+        },
+        "receiptGasUsed": {
+          "min": 5617425,
+          "median": 5621596,
+          "max": 5623588
+        },
+        "actualGasUsed": {
+          "min": 5922442,
+          "median": 5926142,
+          "max": 5927924
+        },
+        "unusedTxGas": {
+          "min": 1813101,
+          "median": 1815083,
+          "max": 1819188
+        },
+        "hardCapMargin": {
+          "min": 7662805,
+          "median": 7662818,
+          "max": 7662881
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93580,
+          "median": 93730,
+          "max": 93760
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24354,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 5504497,
+          "median": 5508573,
+          "max": 5510588
+        }
+      },
+      "pooled": {
+        "n": 10,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78645,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 6202882,
+            "median": 6207879,
+            "max": 6209755
+          },
+          "preVerificationGas": {
+            "min": 73812,
+            "median": 73872,
+            "max": 73884
+          }
+        },
+        "proposal": {
+          "min": 7061489,
+          "median": 7061543,
+          "max": 7061561
+        },
+        "corrected": {
+          "min": 7082489,
+          "median": 7082543,
+          "max": 7082561
+        },
+        "rawMargin": {
+          "min": 1327047,
+          "median": 1327065,
+          "max": 1327119
+        },
+        "correctedMargin": {
+          "min": 1306047,
+          "median": 1306065,
+          "max": 1306119
+        },
+        "outerGasLimit": {
+          "min": 7436613,
+          "median": 7436669.5,
+          "max": 7436689
+        },
+        "receiptGasUsed": {
+          "min": 5617425,
+          "median": 5621950,
+          "max": 5623588
+        },
+        "actualGasUsed": {
+          "min": 5922442,
+          "median": 5926455,
+          "max": 5927940
+        },
+        "unusedTxGas": {
+          "min": 1813081,
+          "median": 1814734,
+          "max": 1819188
+        },
+        "hardCapMargin": {
+          "min": 7662805,
+          "median": 7662824.5,
+          "max": 7662881
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93580,
+          "median": 93715,
+          "max": 93760
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24370,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 5504497,
+          "median": 5508938.5,
+          "max": 5510606
+        }
+      }
+    },
+    "register/T": {
+      "A": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78653,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 2548164,
+            "median": 2548164,
+            "max": 2548164
+          },
+          "preVerificationGas": {
+            "min": 73812,
+            "median": 73860,
+            "max": 73884
+          }
+        },
+        "proposal": {
+          "min": 7061489,
+          "median": 7061537,
+          "max": 7061561
+        },
+        "corrected": {
+          "min": 7082489,
+          "median": 7082537,
+          "max": 7082561
+        },
+        "rawMargin": {
+          "min": 1327047,
+          "median": 1327071,
+          "max": 1327119
+        },
+        "correctedMargin": {
+          "min": 1306047,
+          "median": 1306071,
+          "max": 1306119
+        },
+        "outerGasLimit": {
+          "min": 7436613,
+          "median": 7436663,
+          "max": 7436689
+        },
+        "receiptGasUsed": {
+          "min": 2368810,
+          "median": 2368834,
+          "max": 2368890
+        },
+        "actualGasUsed": {
+          "min": 2998667,
+          "median": 2998699,
+          "max": 2998699
+        },
+        "unusedTxGas": {
+          "min": 5067795,
+          "median": 5067811,
+          "max": 5067829
+        },
+        "hardCapMargin": {
+          "min": 7662805,
+          "median": 7662831,
+          "max": 7662881
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93580,
+          "median": 93700,
+          "max": 93760
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24386,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 2255858,
+          "median": 2255858,
+          "max": 2255858
+        }
+      },
+      "B": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78653,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 2548164,
+            "median": 2548164,
+            "max": 2548164
+          },
+          "preVerificationGas": {
+            "min": 73812,
+            "median": 73872,
+            "max": 73884
+          }
+        },
+        "proposal": {
+          "min": 7061489,
+          "median": 7061549,
+          "max": 7061561
+        },
+        "corrected": {
+          "min": 7082489,
+          "median": 7082549,
+          "max": 7082561
+        },
+        "rawMargin": {
+          "min": 1327047,
+          "median": 1327059,
+          "max": 1327119
+        },
+        "correctedMargin": {
+          "min": 1306047,
+          "median": 1306059,
+          "max": 1306119
+        },
+        "outerGasLimit": {
+          "min": 7436613,
+          "median": 7436676,
+          "max": 7436689
+        },
+        "receiptGasUsed": {
+          "min": 2368786,
+          "median": 2368866,
+          "max": 2368890
+        },
+        "actualGasUsed": {
+          "min": 2998667,
+          "median": 2998699,
+          "max": 2998699
+        },
+        "unusedTxGas": {
+          "min": 5067797,
+          "median": 5067799,
+          "max": 5067831
+        },
+        "hardCapMargin": {
+          "min": 7662805,
+          "median": 7662818,
+          "max": 7662881
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93580,
+          "median": 93730,
+          "max": 93760
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24386,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 2255858,
+          "median": 2255858,
+          "max": 2255858
+        }
+      },
+      "pooled": {
+        "n": 10,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78653,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 2548164,
+            "median": 2548164,
+            "max": 2548164
+          },
+          "preVerificationGas": {
+            "min": 73812,
+            "median": 73872,
+            "max": 73884
+          }
+        },
+        "proposal": {
+          "min": 7061489,
+          "median": 7061543,
+          "max": 7061561
+        },
+        "corrected": {
+          "min": 7082489,
+          "median": 7082543,
+          "max": 7082561
+        },
+        "rawMargin": {
+          "min": 1327047,
+          "median": 1327065,
+          "max": 1327119
+        },
+        "correctedMargin": {
+          "min": 1306047,
+          "median": 1306065,
+          "max": 1306119
+        },
+        "outerGasLimit": {
+          "min": 7436613,
+          "median": 7436669.5,
+          "max": 7436689
+        },
+        "receiptGasUsed": {
+          "min": 2368786,
+          "median": 2368862,
+          "max": 2368890
+        },
+        "actualGasUsed": {
+          "min": 2998667,
+          "median": 2998699,
+          "max": 2998699
+        },
+        "unusedTxGas": {
+          "min": 5067795,
+          "median": 5067805,
+          "max": 5067831
+        },
+        "hardCapMargin": {
+          "min": 7662805,
+          "median": 7662824.5,
+          "max": 7662881
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93580,
+          "median": 93715,
+          "max": 93760
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24386,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 2255858,
+          "median": 2255858,
+          "max": 2255858
+        }
+      }
+    },
+    "register": {
+      "A": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 4500000,
+            "median": 4500000,
+            "max": 4500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 93446,
+            "median": 93463,
+            "max": 93463
+          },
+          "callGasLimit": {
+            "min": 3770445,
+            "median": 3773166,
+            "max": 3773995
+          },
+          "preVerificationGas": {
+            "min": 113028,
+            "median": 113172,
+            "max": 113184
+          }
+        },
+        "proposal": {
+          "min": 5068959,
+          "median": 5069103,
+          "max": 5069115
+        },
+        "corrected": {
+          "min": 5089959,
+          "median": 5090103,
+          "max": 5090115
+        },
+        "rawMargin": {
+          "min": 3319493,
+          "median": 3319505,
+          "max": 3319649
+        },
+        "correctedMargin": {
+          "min": 3298493,
+          "median": 3298505,
+          "max": 3298649
+        },
+        "outerGasLimit": {
+          "min": 5344456,
+          "median": 5344608,
+          "max": 5344620
+        },
+        "receiptGasUsed": {
+          "min": 3918102,
+          "median": 3920955,
+          "max": 3921764
+        },
+        "actualGasUsed": {
+          "min": 4157803,
+          "median": 4160252,
+          "max": 4160966
+        },
+        "unusedTxGas": {
+          "min": 1422844,
+          "median": 1423653,
+          "max": 1426354
+        },
+        "hardCapMargin": {
+          "min": 9754874,
+          "median": 9754886,
+          "max": 9755038
+        },
+        "callBytes": {
+          "min": 4196,
+          "median": 4196,
+          "max": 4196
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 5220,
+          "median": 5220,
+          "max": 5220
+        },
+        "floor": {
+          "min": 190860,
+          "median": 191190,
+          "max": 191250
+        },
+        "verificationFrame": {
+          "min": 32723,
+          "median": 32755,
+          "max": 32755
+        },
+        "callFrame": {
+          "min": 3755356,
+          "median": 3758077,
+          "max": 3758906
+        }
+      },
+      "B": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 4500000,
+            "median": 4500000,
+            "max": 4500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 93446,
+            "median": 93446,
+            "max": 93463
+          },
+          "callGasLimit": {
+            "min": 2860608,
+            "median": 2863070,
+            "max": 2863876
+          },
+          "preVerificationGas": {
+            "min": 113076,
+            "median": 113124,
+            "max": 113232
+          }
+        },
+        "proposal": {
+          "min": 5068995,
+          "median": 5069055,
+          "max": 5069163
+        },
+        "corrected": {
+          "min": 5089995,
+          "median": 5090055,
+          "max": 5090163
+        },
+        "rawMargin": {
+          "min": 3319445,
+          "median": 3319553,
+          "max": 3319613
+        },
+        "correctedMargin": {
+          "min": 3298445,
+          "median": 3298553,
+          "max": 3298613
+        },
+        "outerGasLimit": {
+          "min": 5344494,
+          "median": 5344557,
+          "max": 5344671
+        },
+        "receiptGasUsed": {
+          "min": 3008325,
+          "median": 3010830,
+          "max": 3011681
+        },
+        "actualGasUsed": {
+          "min": 3338950,
+          "median": 3341134,
+          "max": 3341859
+        },
+        "unusedTxGas": {
+          "min": 2332964,
+          "median": 2333772,
+          "max": 2336194
+        },
+        "hardCapMargin": {
+          "min": 9754823,
+          "median": 9754937,
+          "max": 9755000
+        },
+        "callBytes": {
+          "min": 4196,
+          "median": 4196,
+          "max": 4196
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 5220,
+          "median": 5220,
+          "max": 5220
+        },
+        "floor": {
+          "min": 190950,
+          "median": 191100,
+          "max": 191370
+        },
+        "verificationFrame": {
+          "min": 32723,
+          "median": 32723,
+          "max": 32755
+        },
+        "callFrame": {
+          "min": 2845519,
+          "median": 2847981,
+          "max": 2848787
+        }
+      },
+      "pooled": {
+        "n": 10,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 4500000,
+            "median": 4500000,
+            "max": 4500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 93446,
+            "median": 93454.5,
+            "max": 93463
+          },
+          "callGasLimit": {
+            "min": 2860608,
+            "median": 3317160.5,
+            "max": 3773995
+          },
+          "preVerificationGas": {
+            "min": 113028,
+            "median": 113148,
+            "max": 113232
+          }
+        },
+        "proposal": {
+          "min": 5068959,
+          "median": 5069079,
+          "max": 5069163
+        },
+        "corrected": {
+          "min": 5089959,
+          "median": 5090079,
+          "max": 5090163
+        },
+        "rawMargin": {
+          "min": 3319445,
+          "median": 3319529,
+          "max": 3319649
+        },
+        "correctedMargin": {
+          "min": 3298445,
+          "median": 3298529,
+          "max": 3298649
+        },
+        "outerGasLimit": {
+          "min": 5344456,
+          "median": 5344582.5,
+          "max": 5344671
+        },
+        "receiptGasUsed": {
+          "min": 3008325,
+          "median": 3464891.5,
+          "max": 3921764
+        },
+        "actualGasUsed": {
+          "min": 3338950,
+          "median": 3749831,
+          "max": 4160966
+        },
+        "unusedTxGas": {
+          "min": 1422844,
+          "median": 1879659,
+          "max": 2336194
+        },
+        "hardCapMargin": {
+          "min": 9754823,
+          "median": 9754911.5,
+          "max": 9755038
+        },
+        "callBytes": {
+          "min": 4196,
+          "median": 4196,
+          "max": 4196
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 5220,
+          "median": 5220,
+          "max": 5220
+        },
+        "floor": {
+          "min": 190860,
+          "median": 191145,
+          "max": 191370
+        },
+        "verificationFrame": {
+          "min": 32723,
+          "median": 32739,
+          "max": 32755
+        },
+        "callFrame": {
+          "min": 2845519,
+          "median": 3302071.5,
+          "max": 3758906
+        }
+      }
+    },
+    "prepare/guardian-0/A": {
+      "A": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78653,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 6204255,
+            "median": 6205638,
+            "max": 6209755
+          },
+          "preVerificationGas": {
+            "min": 73812,
+            "median": 73848,
+            "max": 73884
+          }
+        },
+        "proposal": {
+          "min": 7061477,
+          "median": 7061525,
+          "max": 7061561
+        },
+        "corrected": {
+          "min": 7082477,
+          "median": 7082525,
+          "max": 7082561
+        },
+        "rawMargin": {
+          "min": 1327047,
+          "median": 1327083,
+          "max": 1327131
+        },
+        "correctedMargin": {
+          "min": 1306047,
+          "median": 1306083,
+          "max": 1306131
+        },
+        "outerGasLimit": {
+          "min": 7436600,
+          "median": 7436651,
+          "max": 7436689
+        },
+        "receiptGasUsed": {
+          "min": 5618705,
+          "median": 5619966,
+          "max": 5623522
+        },
+        "actualGasUsed": {
+          "min": 5923540,
+          "median": 5924678,
+          "max": 5927940
+        },
+        "unusedTxGas": {
+          "min": 1813078,
+          "median": 1816723,
+          "max": 1817971
+        },
+        "hardCapMargin": {
+          "min": 7662805,
+          "median": 7662843,
+          "max": 7662894
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93550,
+          "median": 93670,
+          "max": 93730
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24386,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 5505717,
+          "median": 5506946,
+          "max": 5510606
+        }
+      },
+      "B": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78653,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 6205638,
+            "median": 6205638,
+            "max": 6209288
+          },
+          "preVerificationGas": {
+            "min": 73836,
+            "median": 73860,
+            "max": 73872
+          }
+        },
+        "proposal": {
+          "min": 7061513,
+          "median": 7061525,
+          "max": 7061549
+        },
+        "corrected": {
+          "min": 7082513,
+          "median": 7082525,
+          "max": 7082549
+        },
+        "rawMargin": {
+          "min": 1327059,
+          "median": 1327083,
+          "max": 1327095
+        },
+        "correctedMargin": {
+          "min": 1306059,
+          "median": 1306083,
+          "max": 1306095
+        },
+        "outerGasLimit": {
+          "min": 7436638,
+          "median": 7436651,
+          "max": 7436676
+        },
+        "receiptGasUsed": {
+          "min": 5619922,
+          "median": 5619942,
+          "max": 5623175
+        },
+        "actualGasUsed": {
+          "min": 5924646,
+          "median": 5924678,
+          "max": 5927599
+        },
+        "unusedTxGas": {
+          "min": 1813463,
+          "median": 1816709,
+          "max": 1816741
+        },
+        "hardCapMargin": {
+          "min": 7662818,
+          "median": 7662843,
+          "max": 7662856
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93640,
+          "median": 93670,
+          "max": 93730
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24386,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 5506946,
+          "median": 5506946,
+          "max": 5510191
+        }
+      },
+      "pooled": {
+        "n": 10,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78653,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 6204255,
+            "median": 6205638,
+            "max": 6209755
+          },
+          "preVerificationGas": {
+            "min": 73812,
+            "median": 73854,
+            "max": 73884
+          }
+        },
+        "proposal": {
+          "min": 7061477,
+          "median": 7061525,
+          "max": 7061561
+        },
+        "corrected": {
+          "min": 7082477,
+          "median": 7082525,
+          "max": 7082561
+        },
+        "rawMargin": {
+          "min": 1327047,
+          "median": 1327083,
+          "max": 1327131
+        },
+        "correctedMargin": {
+          "min": 1306047,
+          "median": 1306083,
+          "max": 1306131
+        },
+        "outerGasLimit": {
+          "min": 7436600,
+          "median": 7436651,
+          "max": 7436689
+        },
+        "receiptGasUsed": {
+          "min": 5618705,
+          "median": 5619954,
+          "max": 5623522
+        },
+        "actualGasUsed": {
+          "min": 5923540,
+          "median": 5924678,
+          "max": 5927940
+        },
+        "unusedTxGas": {
+          "min": 1813078,
+          "median": 1816709.5,
+          "max": 1817971
+        },
+        "hardCapMargin": {
+          "min": 7662805,
+          "median": 7662843,
+          "max": 7662894
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93550,
+          "median": 93670,
+          "max": 93730
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24386,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 5505717,
+          "median": 5506946,
+          "max": 5510606
+        }
+      }
+    },
+    "prepare/guardian-0/T": {
+      "A": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78637,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 2548164,
+            "median": 2548164,
+            "max": 2548164
+          },
+          "preVerificationGas": {
+            "min": 73812,
+            "median": 73848,
+            "max": 73884
+          }
+        },
+        "proposal": {
+          "min": 7061465,
+          "median": 7061525,
+          "max": 7061561
+        },
+        "corrected": {
+          "min": 7082465,
+          "median": 7082525,
+          "max": 7082561
+        },
+        "rawMargin": {
+          "min": 1327047,
+          "median": 1327083,
+          "max": 1327143
+        },
+        "correctedMargin": {
+          "min": 1306047,
+          "median": 1306083,
+          "max": 1306143
+        },
+        "outerGasLimit": {
+          "min": 7436588,
+          "median": 7436651,
+          "max": 7436689
+        },
+        "receiptGasUsed": {
+          "min": 2368762,
+          "median": 2368846,
+          "max": 2368878
+        },
+        "actualGasUsed": {
+          "min": 2998667,
+          "median": 2998667,
+          "max": 2998699
+        },
+        "unusedTxGas": {
+          "min": 5067797,
+          "median": 5067826,
+          "max": 5067843
+        },
+        "hardCapMargin": {
+          "min": 7662805,
+          "median": 7662843,
+          "max": 7662906
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93520,
+          "median": 93670,
+          "max": 93730
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24354,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 2255858,
+          "median": 2255858,
+          "max": 2255858
+        }
+      },
+      "B": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78653,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 2548164,
+            "median": 2548164,
+            "max": 2548164
+          },
+          "preVerificationGas": {
+            "min": 73836,
+            "median": 73860,
+            "max": 73872
+          }
+        },
+        "proposal": {
+          "min": 7061501,
+          "median": 7061525,
+          "max": 7061549
+        },
+        "corrected": {
+          "min": 7082501,
+          "median": 7082525,
+          "max": 7082549
+        },
+        "rawMargin": {
+          "min": 1327059,
+          "median": 1327083,
+          "max": 1327107
+        },
+        "correctedMargin": {
+          "min": 1306059,
+          "median": 1306083,
+          "max": 1306107
+        },
+        "outerGasLimit": {
+          "min": 7436626,
+          "median": 7436651,
+          "max": 7436676
+        },
+        "receiptGasUsed": {
+          "min": 2368822,
+          "median": 2368854,
+          "max": 2368878
+        },
+        "actualGasUsed": {
+          "min": 2998667,
+          "median": 2998699,
+          "max": 2998699
+        },
+        "unusedTxGas": {
+          "min": 5067796,
+          "median": 5067797,
+          "max": 5067829
+        },
+        "hardCapMargin": {
+          "min": 7662818,
+          "median": 7662843,
+          "max": 7662868
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93610,
+          "median": 93670,
+          "max": 93730
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24386,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 2255858,
+          "median": 2255858,
+          "max": 2255858
+        }
+      },
+      "pooled": {
+        "n": 10,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78653,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 2548164,
+            "median": 2548164,
+            "max": 2548164
+          },
+          "preVerificationGas": {
+            "min": 73812,
+            "median": 73854,
+            "max": 73884
+          }
+        },
+        "proposal": {
+          "min": 7061465,
+          "median": 7061525,
+          "max": 7061561
+        },
+        "corrected": {
+          "min": 7082465,
+          "median": 7082525,
+          "max": 7082561
+        },
+        "rawMargin": {
+          "min": 1327047,
+          "median": 1327083,
+          "max": 1327143
+        },
+        "correctedMargin": {
+          "min": 1306047,
+          "median": 1306083,
+          "max": 1306143
+        },
+        "outerGasLimit": {
+          "min": 7436588,
+          "median": 7436651,
+          "max": 7436689
+        },
+        "receiptGasUsed": {
+          "min": 2368762,
+          "median": 2368850,
+          "max": 2368878
+        },
+        "actualGasUsed": {
+          "min": 2998667,
+          "median": 2998699,
+          "max": 2998699
+        },
+        "unusedTxGas": {
+          "min": 5067796,
+          "median": 5067798,
+          "max": 5067843
+        },
+        "hardCapMargin": {
+          "min": 7662805,
+          "median": 7662843,
+          "max": 7662906
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93520,
+          "median": 93670,
+          "max": 93730
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24386,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 2255858,
+          "median": 2255858,
+          "max": 2255858
+        }
+      }
+    },
+    "prepare/guardian-1/A": {
+      "A": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78653,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 6204255,
+            "median": 6205638,
+            "max": 6208820
+          },
+          "preVerificationGas": {
+            "min": 73836,
+            "median": 73872,
+            "max": 73920
+          }
+        },
+        "proposal": {
+          "min": 7061513,
+          "median": 7061549,
+          "max": 7061585
+        },
+        "corrected": {
+          "min": 7082513,
+          "median": 7082549,
+          "max": 7082585
+        },
+        "rawMargin": {
+          "min": 1327023,
+          "median": 1327059,
+          "max": 1327095
+        },
+        "correctedMargin": {
+          "min": 1306023,
+          "median": 1306059,
+          "max": 1306095
+        },
+        "outerGasLimit": {
+          "min": 7436638,
+          "median": 7436676,
+          "max": 7436714
+        },
+        "receiptGasUsed": {
+          "min": 5618737,
+          "median": 5620002,
+          "max": 5622715
+        },
+        "actualGasUsed": {
+          "min": 5923572,
+          "median": 5924678,
+          "max": 5927192
+        },
+        "unusedTxGas": {
+          "min": 1813923,
+          "median": 1816712,
+          "max": 1817939
+        },
+        "hardCapMargin": {
+          "min": 7662780,
+          "median": 7662818,
+          "max": 7662856
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93610,
+          "median": 93730,
+          "max": 93820
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24386,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 5505717,
+          "median": 5506946,
+          "max": 5509775
+        }
+      },
+      "B": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78653,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 6206918,
+            "median": 6208383,
+            "max": 6210651
+          },
+          "preVerificationGas": {
+            "min": 73788,
+            "median": 73872,
+            "max": 73896
+          }
+        },
+        "proposal": {
+          "min": 7061465,
+          "median": 7061537,
+          "max": 7061573
+        },
+        "corrected": {
+          "min": 7082465,
+          "median": 7082537,
+          "max": 7082573
+        },
+        "rawMargin": {
+          "min": 1327035,
+          "median": 1327071,
+          "max": 1327143
+        },
+        "correctedMargin": {
+          "min": 1306035,
+          "median": 1306071,
+          "max": 1306143
+        },
+        "outerGasLimit": {
+          "min": 7436588,
+          "median": 7436663,
+          "max": 7436701
+        },
+        "receiptGasUsed": {
+          "min": 5621000,
+          "median": 5622394,
+          "max": 5624306
+        },
+        "actualGasUsed": {
+          "min": 5925670,
+          "median": 5926874,
+          "max": 5928657
+        },
+        "unusedTxGas": {
+          "min": 1812282,
+          "median": 1814269,
+          "max": 1815600
+        },
+        "hardCapMargin": {
+          "min": 7662793,
+          "median": 7662831,
+          "max": 7662906
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93520,
+          "median": 93700,
+          "max": 93790
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24386,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 5508084,
+          "median": 5509386,
+          "max": 5511402
+        }
+      },
+      "pooled": {
+        "n": 10,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78653,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 6204255,
+            "median": 6206964,
+            "max": 6210651
+          },
+          "preVerificationGas": {
+            "min": 73788,
+            "median": 73872,
+            "max": 73920
+          }
+        },
+        "proposal": {
+          "min": 7061465,
+          "median": 7061543,
+          "max": 7061585
+        },
+        "corrected": {
+          "min": 7082465,
+          "median": 7082543,
+          "max": 7082585
+        },
+        "rawMargin": {
+          "min": 1327023,
+          "median": 1327065,
+          "max": 1327143
+        },
+        "correctedMargin": {
+          "min": 1306023,
+          "median": 1306065,
+          "max": 1306143
+        },
+        "outerGasLimit": {
+          "min": 7436588,
+          "median": 7436669.5,
+          "max": 7436714
+        },
+        "receiptGasUsed": {
+          "min": 5618737,
+          "median": 5621093,
+          "max": 5624306
+        },
+        "actualGasUsed": {
+          "min": 5923572,
+          "median": 5925723,
+          "max": 5928657
+        },
+        "unusedTxGas": {
+          "min": 1812282,
+          "median": 1815545,
+          "max": 1817939
+        },
+        "hardCapMargin": {
+          "min": 7662780,
+          "median": 7662824.5,
+          "max": 7662906
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93520,
+          "median": 93715,
+          "max": 93820
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24386,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 5505717,
+          "median": 5508125,
+          "max": 5511402
+        }
+      }
+    },
+    "prepare/guardian-1/T": {
+      "A": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78653,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 2548164,
+            "median": 2548164,
+            "max": 2548164
+          },
+          "preVerificationGas": {
+            "min": 73836,
+            "median": 73872,
+            "max": 73920
+          }
+        },
+        "proposal": {
+          "min": 7061513,
+          "median": 7061549,
+          "max": 7061597
+        },
+        "corrected": {
+          "min": 7082513,
+          "median": 7082549,
+          "max": 7082597
+        },
+        "rawMargin": {
+          "min": 1327011,
+          "median": 1327059,
+          "max": 1327095
+        },
+        "correctedMargin": {
+          "min": 1306011,
+          "median": 1306059,
+          "max": 1306095
+        },
+        "outerGasLimit": {
+          "min": 7436638,
+          "median": 7436676,
+          "max": 7436726
+        },
+        "receiptGasUsed": {
+          "min": 2368830,
+          "median": 2368854,
+          "max": 2368894
+        },
+        "actualGasUsed": {
+          "min": 2998667,
+          "median": 2998699,
+          "max": 2998699
+        },
+        "unusedTxGas": {
+          "min": 5067797,
+          "median": 5067808,
+          "max": 5067832
+        },
+        "hardCapMargin": {
+          "min": 7662768,
+          "median": 7662818,
+          "max": 7662856
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93610,
+          "median": 93730,
+          "max": 93850
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24386,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 2255858,
+          "median": 2255858,
+          "max": 2255858
+        }
+      },
+      "B": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78637,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 2548164,
+            "median": 2548164,
+            "max": 2548164
+          },
+          "preVerificationGas": {
+            "min": 73788,
+            "median": 73872,
+            "max": 73896
+          }
+        },
+        "proposal": {
+          "min": 7061465,
+          "median": 7061549,
+          "max": 7061549
+        },
+        "corrected": {
+          "min": 7082465,
+          "median": 7082549,
+          "max": 7082549
+        },
+        "rawMargin": {
+          "min": 1327059,
+          "median": 1327059,
+          "max": 1327143
+        },
+        "correctedMargin": {
+          "min": 1306059,
+          "median": 1306059,
+          "max": 1306143
+        },
+        "outerGasLimit": {
+          "min": 7436588,
+          "median": 7436676,
+          "max": 7436676
+        },
+        "receiptGasUsed": {
+          "min": 2368762,
+          "median": 2368846,
+          "max": 2368878
+        },
+        "actualGasUsed": {
+          "min": 2998667,
+          "median": 2998667,
+          "max": 2998699
+        },
+        "unusedTxGas": {
+          "min": 5067798,
+          "median": 5067827,
+          "max": 5067830
+        },
+        "hardCapMargin": {
+          "min": 7662818,
+          "median": 7662818,
+          "max": 7662906
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93520,
+          "median": 93730,
+          "max": 93730
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24354,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 2255858,
+          "median": 2255858,
+          "max": 2255858
+        }
+      },
+      "pooled": {
+        "n": 10,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78637,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 2548164,
+            "median": 2548164,
+            "max": 2548164
+          },
+          "preVerificationGas": {
+            "min": 73788,
+            "median": 73872,
+            "max": 73920
+          }
+        },
+        "proposal": {
+          "min": 7061465,
+          "median": 7061549,
+          "max": 7061597
+        },
+        "corrected": {
+          "min": 7082465,
+          "median": 7082549,
+          "max": 7082597
+        },
+        "rawMargin": {
+          "min": 1327011,
+          "median": 1327059,
+          "max": 1327143
+        },
+        "correctedMargin": {
+          "min": 1306011,
+          "median": 1306059,
+          "max": 1306143
+        },
+        "outerGasLimit": {
+          "min": 7436588,
+          "median": 7436676,
+          "max": 7436726
+        },
+        "receiptGasUsed": {
+          "min": 2368762,
+          "median": 2368846,
+          "max": 2368894
+        },
+        "actualGasUsed": {
+          "min": 2998667,
+          "median": 2998667,
+          "max": 2998699
+        },
+        "unusedTxGas": {
+          "min": 5067797,
+          "median": 5067826.5,
+          "max": 5067832
+        },
+        "hardCapMargin": {
+          "min": 7662768,
+          "median": 7662818,
+          "max": 7662906
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93520,
+          "median": 93730,
+          "max": 93850
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24354,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 2255858,
+          "median": 2255858,
+          "max": 2255858
+        }
+      }
+    },
+    "prepare/guardian-2/A": {
+      "A": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78653,
+            "median": 78653,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 6205627,
+            "median": 6207458,
+            "max": 6211128
+          },
+          "preVerificationGas": {
+            "min": 73836,
+            "median": 73860,
+            "max": 73872
+          }
+        },
+        "proposal": {
+          "min": 7061513,
+          "median": 7061525,
+          "max": 7061549
+        },
+        "corrected": {
+          "min": 7082513,
+          "median": 7082525,
+          "max": 7082549
+        },
+        "rawMargin": {
+          "min": 1327059,
+          "median": 1327083,
+          "max": 1327095
+        },
+        "correctedMargin": {
+          "min": 1306059,
+          "median": 1306083,
+          "max": 1306095
+        },
+        "outerGasLimit": {
+          "min": 7436638,
+          "median": 7436651,
+          "max": 7436676
+        },
+        "receiptGasUsed": {
+          "min": 5619933,
+          "median": 5621548,
+          "max": 5624834
+        },
+        "actualGasUsed": {
+          "min": 5924670,
+          "median": 5926134,
+          "max": 5929070
+        },
+        "unusedTxGas": {
+          "min": 1811829,
+          "median": 1815090,
+          "max": 1816718
+        },
+        "hardCapMargin": {
+          "min": 7662818,
+          "median": 7662843,
+          "max": 7662856
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93640,
+          "median": 93670,
+          "max": 93730
+        },
+        "verificationFrame": {
+          "min": 24386,
+          "median": 24386,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 5506937,
+          "median": 5508564,
+          "max": 5511826
+        }
+      },
+      "B": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78637,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 6204255,
+            "median": 6207000,
+            "max": 6208820
+          },
+          "preVerificationGas": {
+            "min": 73812,
+            "median": 73860,
+            "max": 73896
+          }
+        },
+        "proposal": {
+          "min": 7061489,
+          "median": 7061537,
+          "max": 7061573
+        },
+        "corrected": {
+          "min": 7082489,
+          "median": 7082537,
+          "max": 7082573
+        },
+        "rawMargin": {
+          "min": 1327035,
+          "median": 1327071,
+          "max": 1327119
+        },
+        "correctedMargin": {
+          "min": 1306035,
+          "median": 1306071,
+          "max": 1306119
+        },
+        "outerGasLimit": {
+          "min": 7436613,
+          "median": 7436663,
+          "max": 7436701
+        },
+        "receiptGasUsed": {
+          "min": 5618725,
+          "median": 5621169,
+          "max": 5622703
+        },
+        "actualGasUsed": {
+          "min": 5923572,
+          "median": 5925736,
+          "max": 5927192
+        },
+        "unusedTxGas": {
+          "min": 1813910,
+          "median": 1815532,
+          "max": 1817938
+        },
+        "hardCapMargin": {
+          "min": 7662793,
+          "median": 7662831,
+          "max": 7662881
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93580,
+          "median": 93700,
+          "max": 93790
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24354,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 5505717,
+          "median": 5508157,
+          "max": 5509775
+        }
+      },
+      "pooled": {
+        "n": 10,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78653,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 6204255,
+            "median": 6207458,
+            "max": 6211128
+          },
+          "preVerificationGas": {
+            "min": 73812,
+            "median": 73860,
+            "max": 73896
+          }
+        },
+        "proposal": {
+          "min": 7061489,
+          "median": 7061531,
+          "max": 7061573
+        },
+        "corrected": {
+          "min": 7082489,
+          "median": 7082531,
+          "max": 7082573
+        },
+        "rawMargin": {
+          "min": 1327035,
+          "median": 1327077,
+          "max": 1327119
+        },
+        "correctedMargin": {
+          "min": 1306035,
+          "median": 1306077,
+          "max": 1306119
+        },
+        "outerGasLimit": {
+          "min": 7436613,
+          "median": 7436657,
+          "max": 7436701
+        },
+        "receiptGasUsed": {
+          "min": 5618725,
+          "median": 5621548,
+          "max": 5624834
+        },
+        "actualGasUsed": {
+          "min": 5923572,
+          "median": 5926118,
+          "max": 5929070
+        },
+        "unusedTxGas": {
+          "min": 1811829,
+          "median": 1815114,
+          "max": 1817938
+        },
+        "hardCapMargin": {
+          "min": 7662793,
+          "median": 7662837,
+          "max": 7662881
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93580,
+          "median": 93685,
+          "max": 93790
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24386,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 5505717,
+          "median": 5508564,
+          "max": 5511826
+        }
+      }
+    },
+    "prepare/guardian-2/T": {
+      "A": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78653,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 2548164,
+            "median": 2548164,
+            "max": 2548164
+          },
+          "preVerificationGas": {
+            "min": 73836,
+            "median": 73860,
+            "max": 73872
+          }
+        },
+        "proposal": {
+          "min": 7061513,
+          "median": 7061537,
+          "max": 7061549
+        },
+        "corrected": {
+          "min": 7082513,
+          "median": 7082537,
+          "max": 7082549
+        },
+        "rawMargin": {
+          "min": 1327059,
+          "median": 1327071,
+          "max": 1327095
+        },
+        "correctedMargin": {
+          "min": 1306059,
+          "median": 1306071,
+          "max": 1306095
+        },
+        "outerGasLimit": {
+          "min": 7436638,
+          "median": 7436663,
+          "max": 7436676
+        },
+        "receiptGasUsed": {
+          "min": 2368810,
+          "median": 2368842,
+          "max": 2368878
+        },
+        "actualGasUsed": {
+          "min": 2998667,
+          "median": 2998699,
+          "max": 2998699
+        },
+        "unusedTxGas": {
+          "min": 5067796,
+          "median": 5067810,
+          "max": 5067829
+        },
+        "hardCapMargin": {
+          "min": 7662818,
+          "median": 7662831,
+          "max": 7662856
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93640,
+          "median": 93700,
+          "max": 93730
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24386,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 2255858,
+          "median": 2255858,
+          "max": 2255858
+        }
+      },
+      "B": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78653,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 2548164,
+            "median": 2548164,
+            "max": 2548164
+          },
+          "preVerificationGas": {
+            "min": 73812,
+            "median": 73860,
+            "max": 73896
+          }
+        },
+        "proposal": {
+          "min": 7061489,
+          "median": 7061537,
+          "max": 7061573
+        },
+        "corrected": {
+          "min": 7082489,
+          "median": 7082537,
+          "max": 7082573
+        },
+        "rawMargin": {
+          "min": 1327035,
+          "median": 1327071,
+          "max": 1327119
+        },
+        "correctedMargin": {
+          "min": 1306035,
+          "median": 1306071,
+          "max": 1306119
+        },
+        "outerGasLimit": {
+          "min": 7436613,
+          "median": 7436663,
+          "max": 7436701
+        },
+        "receiptGasUsed": {
+          "min": 2368798,
+          "median": 2368866,
+          "max": 2368890
+        },
+        "actualGasUsed": {
+          "min": 2998667,
+          "median": 2998699,
+          "max": 2998699
+        },
+        "unusedTxGas": {
+          "min": 5067795,
+          "median": 5067799,
+          "max": 5067831
+        },
+        "hardCapMargin": {
+          "min": 7662793,
+          "median": 7662831,
+          "max": 7662881
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93580,
+          "median": 93700,
+          "max": 93790
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24386,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 2255858,
+          "median": 2255858,
+          "max": 2255858
+        }
+      },
+      "pooled": {
+        "n": 10,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78653,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 2548164,
+            "median": 2548164,
+            "max": 2548164
+          },
+          "preVerificationGas": {
+            "min": 73812,
+            "median": 73860,
+            "max": 73896
+          }
+        },
+        "proposal": {
+          "min": 7061489,
+          "median": 7061537,
+          "max": 7061573
+        },
+        "corrected": {
+          "min": 7082489,
+          "median": 7082537,
+          "max": 7082573
+        },
+        "rawMargin": {
+          "min": 1327035,
+          "median": 1327071,
+          "max": 1327119
+        },
+        "correctedMargin": {
+          "min": 1306035,
+          "median": 1306071,
+          "max": 1306119
+        },
+        "outerGasLimit": {
+          "min": 7436613,
+          "median": 7436663,
+          "max": 7436701
+        },
+        "receiptGasUsed": {
+          "min": 2368798,
+          "median": 2368854,
+          "max": 2368890
+        },
+        "actualGasUsed": {
+          "min": 2998667,
+          "median": 2998699,
+          "max": 2998699
+        },
+        "unusedTxGas": {
+          "min": 5067795,
+          "median": 5067804.5,
+          "max": 5067831
+        },
+        "hardCapMargin": {
+          "min": 7662793,
+          "median": 7662831,
+          "max": 7662881
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93580,
+          "median": 93700,
+          "max": 93790
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24386,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 2255858,
+          "median": 2255858,
+          "max": 2255858
+        }
+      }
+    },
+    "prepare/rotation/A": {
+      "A": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78637,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 6203350,
+            "median": 6205638,
+            "max": 6208383
+          },
+          "preVerificationGas": {
+            "min": 73788,
+            "median": 73872,
+            "max": 73896
+          }
+        },
+        "proposal": {
+          "min": 7061453,
+          "median": 7061549,
+          "max": 7061573
+        },
+        "corrected": {
+          "min": 7082453,
+          "median": 7082549,
+          "max": 7082573
+        },
+        "rawMargin": {
+          "min": 1327035,
+          "median": 1327059,
+          "max": 1327155
+        },
+        "correctedMargin": {
+          "min": 1306035,
+          "median": 1306059,
+          "max": 1306155
+        },
+        "outerGasLimit": {
+          "min": 7436575,
+          "median": 7436676,
+          "max": 7436701
+        },
+        "receiptGasUsed": {
+          "min": 5617853,
+          "median": 5619946,
+          "max": 5622406
+        },
+        "actualGasUsed": {
+          "min": 5922816,
+          "median": 5924646,
+          "max": 5926874
+        },
+        "unusedTxGas": {
+          "min": 1814270,
+          "median": 1816737,
+          "max": 1818785
+        },
+        "hardCapMargin": {
+          "min": 7662793,
+          "median": 7662818,
+          "max": 7662919
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93490,
+          "median": 93730,
+          "max": 93790
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24354,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 5504913,
+          "median": 5506946,
+          "max": 5509386
+        }
+      },
+      "B": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78637,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 6203350,
+            "median": 6207448,
+            "max": 6211128
+          },
+          "preVerificationGas": {
+            "min": 73836,
+            "median": 73860,
+            "max": 73872
+          }
+        },
+        "proposal": {
+          "min": 7061513,
+          "median": 7061537,
+          "max": 7061549
+        },
+        "corrected": {
+          "min": 7082513,
+          "median": 7082537,
+          "max": 7082549
+        },
+        "rawMargin": {
+          "min": 1327059,
+          "median": 1327071,
+          "max": 1327095
+        },
+        "correctedMargin": {
+          "min": 1306059,
+          "median": 1306071,
+          "max": 1306095
+        },
+        "outerGasLimit": {
+          "min": 7436638,
+          "median": 7436663,
+          "max": 7436676
+        },
+        "receiptGasUsed": {
+          "min": 5617933,
+          "median": 5621539,
+          "max": 5624802
+        },
+        "actualGasUsed": {
+          "min": 5922848,
+          "median": 5926126,
+          "max": 5929038
+        },
+        "unusedTxGas": {
+          "min": 1811861,
+          "median": 1815099,
+          "max": 1818743
+        },
+        "hardCapMargin": {
+          "min": 7662818,
+          "median": 7662831,
+          "max": 7662856
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93640,
+          "median": 93700,
+          "max": 93730
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24354,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 5504913,
+          "median": 5508555,
+          "max": 5511826
+        }
+      },
+      "pooled": {
+        "n": 10,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78637,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 6203350,
+            "median": 6206324,
+            "max": 6211128
+          },
+          "preVerificationGas": {
+            "min": 73788,
+            "median": 73866,
+            "max": 73896
+          }
+        },
+        "proposal": {
+          "min": 7061453,
+          "median": 7061543,
+          "max": 7061573
+        },
+        "corrected": {
+          "min": 7082453,
+          "median": 7082543,
+          "max": 7082573
+        },
+        "rawMargin": {
+          "min": 1327035,
+          "median": 1327065,
+          "max": 1327155
+        },
+        "correctedMargin": {
+          "min": 1306035,
+          "median": 1306065,
+          "max": 1306155
+        },
+        "outerGasLimit": {
+          "min": 7436575,
+          "median": 7436669.5,
+          "max": 7436701
+        },
+        "receiptGasUsed": {
+          "min": 5617853,
+          "median": 5620578,
+          "max": 5624802
+        },
+        "actualGasUsed": {
+          "min": 5922816,
+          "median": 5925211,
+          "max": 5929038
+        },
+        "unusedTxGas": {
+          "min": 1811861,
+          "median": 1816114,
+          "max": 1818785
+        },
+        "hardCapMargin": {
+          "min": 7662793,
+          "median": 7662824.5,
+          "max": 7662919
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93490,
+          "median": 93715,
+          "max": 93790
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24354,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 5504913,
+          "median": 5507556,
+          "max": 5511826
+        }
+      }
+    },
+    "prepare/rotation/T": {
+      "A": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78653,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 2548164,
+            "median": 2548164,
+            "max": 2548164
+          },
+          "preVerificationGas": {
+            "min": 73788,
+            "median": 73872,
+            "max": 73896
+          }
+        },
+        "proposal": {
+          "min": 7061465,
+          "median": 7061549,
+          "max": 7061573
+        },
+        "corrected": {
+          "min": 7082465,
+          "median": 7082549,
+          "max": 7082573
+        },
+        "rawMargin": {
+          "min": 1327035,
+          "median": 1327059,
+          "max": 1327143
+        },
+        "correctedMargin": {
+          "min": 1306035,
+          "median": 1306059,
+          "max": 1306143
+        },
+        "outerGasLimit": {
+          "min": 7436588,
+          "median": 7436676,
+          "max": 7436701
+        },
+        "receiptGasUsed": {
+          "min": 2368794,
+          "median": 2368858,
+          "max": 2368902
+        },
+        "actualGasUsed": {
+          "min": 2998667,
+          "median": 2998699,
+          "max": 2998699
+        },
+        "unusedTxGas": {
+          "min": 5067794,
+          "median": 5067799,
+          "max": 5067831
+        },
+        "hardCapMargin": {
+          "min": 7662793,
+          "median": 7662818,
+          "max": 7662906
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93520,
+          "median": 93730,
+          "max": 93790
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24386,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 2255858,
+          "median": 2255858,
+          "max": 2255858
+        }
+      },
+      "B": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78653,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 2548164,
+            "median": 2548164,
+            "max": 2548164
+          },
+          "preVerificationGas": {
+            "min": 73836,
+            "median": 73860,
+            "max": 73872
+          }
+        },
+        "proposal": {
+          "min": 7061513,
+          "median": 7061537,
+          "max": 7061549
+        },
+        "corrected": {
+          "min": 7082513,
+          "median": 7082537,
+          "max": 7082549
+        },
+        "rawMargin": {
+          "min": 1327059,
+          "median": 1327071,
+          "max": 1327095
+        },
+        "correctedMargin": {
+          "min": 1306059,
+          "median": 1306071,
+          "max": 1306095
+        },
+        "outerGasLimit": {
+          "min": 7436638,
+          "median": 7436663,
+          "max": 7436676
+        },
+        "receiptGasUsed": {
+          "min": 2368842,
+          "median": 2368846,
+          "max": 2368866
+        },
+        "actualGasUsed": {
+          "min": 2998667,
+          "median": 2998699,
+          "max": 2998699
+        },
+        "unusedTxGas": {
+          "min": 5067796,
+          "median": 5067797,
+          "max": 5067830
+        },
+        "hardCapMargin": {
+          "min": 7662818,
+          "median": 7662831,
+          "max": 7662856
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93640,
+          "median": 93700,
+          "max": 93730
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24386,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 2255858,
+          "median": 2255858,
+          "max": 2255858
+        }
+      },
+      "pooled": {
+        "n": 10,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 6500000,
+            "median": 6500000,
+            "max": 6500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 78637,
+            "median": 78653,
+            "max": 78653
+          },
+          "callGasLimit": {
+            "min": 2548164,
+            "median": 2548164,
+            "max": 2548164
+          },
+          "preVerificationGas": {
+            "min": 73788,
+            "median": 73866,
+            "max": 73896
+          }
+        },
+        "proposal": {
+          "min": 7061465,
+          "median": 7061543,
+          "max": 7061573
+        },
+        "corrected": {
+          "min": 7082465,
+          "median": 7082543,
+          "max": 7082573
+        },
+        "rawMargin": {
+          "min": 1327035,
+          "median": 1327065,
+          "max": 1327143
+        },
+        "correctedMargin": {
+          "min": 1306035,
+          "median": 1306065,
+          "max": 1306143
+        },
+        "outerGasLimit": {
+          "min": 7436588,
+          "median": 7436669.5,
+          "max": 7436701
+        },
+        "receiptGasUsed": {
+          "min": 2368794,
+          "median": 2368846,
+          "max": 2368902
+        },
+        "actualGasUsed": {
+          "min": 2998667,
+          "median": 2998699,
+          "max": 2998699
+        },
+        "unusedTxGas": {
+          "min": 5067794,
+          "median": 5067798.5,
+          "max": 5067831
+        },
+        "hardCapMargin": {
+          "min": 7662793,
+          "median": 7662824.5,
+          "max": 7662906
+        },
+        "callBytes": {
+          "min": 1764,
+          "median": 1764,
+          "max": 1764
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 2788,
+          "median": 2788,
+          "max": 2788
+        },
+        "floor": {
+          "min": 93520,
+          "median": 93715,
+          "max": 93790
+        },
+        "verificationFrame": {
+          "min": 24354,
+          "median": 24386,
+          "max": 24386
+        },
+        "callFrame": {
+          "min": 2255858,
+          "median": 2255858,
+          "max": 2255858
+        }
+      }
+    },
+    "migrate-hybrid": {
+      "A": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 4500000,
+            "median": 4500000,
+            "max": 4500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 89322,
+            "median": 89322,
+            "max": 89339
+          },
+          "callGasLimit": {
+            "min": 3076923,
+            "median": 3077973,
+            "max": 3079011
+          },
+          "preVerificationGas": {
+            "min": 91908,
+            "median": 91956,
+            "max": 92004
+          }
+        },
+        "proposal": {
+          "min": 5047827,
+          "median": 5047887,
+          "max": 5047923
+        },
+        "corrected": {
+          "min": 5068827,
+          "median": 5068887,
+          "max": 5068923
+        },
+        "rawMargin": {
+          "min": 3340685,
+          "median": 3340721,
+          "max": 3340781
+        },
+        "correctedMargin": {
+          "min": 3319685,
+          "median": 3319721,
+          "max": 3319781
+        },
+        "outerGasLimit": {
+          "min": 5322268,
+          "median": 5322331,
+          "max": 5322369
+        },
+        "receiptGasUsed": {
+          "min": 2859816,
+          "median": 2860854,
+          "max": 2861780
+        },
+        "actualGasUsed": {
+          "min": 3224424,
+          "median": 3225297,
+          "max": 3226095
+        },
+        "unusedTxGas": {
+          "min": 2460589,
+          "median": 2461477,
+          "max": 2462452
+        },
+        "hardCapMargin": {
+          "min": 9777125,
+          "median": 9777163,
+          "max": 9777226
+        },
+        "callBytes": {
+          "min": 2884,
+          "median": 2884,
+          "max": 2884
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 3908,
+          "median": 3908,
+          "max": 3908
+        },
+        "floor": {
+          "min": 138410,
+          "median": 138590,
+          "max": 138680
+        },
+        "verificationFrame": {
+          "min": 28856,
+          "median": 28856,
+          "max": 28888
+        },
+        "callFrame": {
+          "min": 2723315,
+          "median": 2724249,
+          "max": 2725171
+        }
+      },
+      "B": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 4500000,
+            "median": 4500000,
+            "max": 4500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 89322,
+            "median": 89322,
+            "max": 89339
+          },
+          "callGasLimit": {
+            "min": 3077493,
+            "median": 3078557,
+            "max": 3081444
+          },
+          "preVerificationGas": {
+            "min": 91884,
+            "median": 91932,
+            "max": 92124
+          }
+        },
+        "proposal": {
+          "min": 5047815,
+          "median": 5047863,
+          "max": 5048055
+        },
+        "corrected": {
+          "min": 5068815,
+          "median": 5068863,
+          "max": 5069055
+        },
+        "rawMargin": {
+          "min": 3340553,
+          "median": 3340745,
+          "max": 3340793
+        },
+        "correctedMargin": {
+          "min": 3319553,
+          "median": 3319745,
+          "max": 3319793
+        },
+        "outerGasLimit": {
+          "min": 5322255,
+          "median": 5322306,
+          "max": 5322507
+        },
+        "receiptGasUsed": {
+          "min": 2860359,
+          "median": 2861317,
+          "max": 2864075
+        },
+        "actualGasUsed": {
+          "min": 3224881,
+          "median": 3225732,
+          "max": 3228041
+        },
+        "unusedTxGas": {
+          "min": 2458432,
+          "median": 2460989,
+          "max": 2461935
+        },
+        "hardCapMargin": {
+          "min": 9776987,
+          "median": 9777188,
+          "max": 9777239
+        },
+        "callBytes": {
+          "min": 2884,
+          "median": 2884,
+          "max": 2884
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 3908,
+          "median": 3908,
+          "max": 3908
+        },
+        "floor": {
+          "min": 138410,
+          "median": 138530,
+          "max": 139010
+        },
+        "verificationFrame": {
+          "min": 28856,
+          "median": 28856,
+          "max": 28888
+        },
+        "callFrame": {
+          "min": 2723822,
+          "median": 2724768,
+          "max": 2727334
+        }
+      },
+      "pooled": {
+        "n": 10,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 400000,
+            "median": 400000,
+            "max": 400000
+          },
+          "callGasLimit": {
+            "min": 4500000,
+            "median": 4500000,
+            "max": 4500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 89322,
+            "median": 89322,
+            "max": 89339
+          },
+          "callGasLimit": {
+            "min": 3076923,
+            "median": 3078084,
+            "max": 3081444
+          },
+          "preVerificationGas": {
+            "min": 91884,
+            "median": 91956,
+            "max": 92124
+          }
+        },
+        "proposal": {
+          "min": 5047815,
+          "median": 5047887,
+          "max": 5048055
+        },
+        "corrected": {
+          "min": 5068815,
+          "median": 5068887,
+          "max": 5069055
+        },
+        "rawMargin": {
+          "min": 3340553,
+          "median": 3340721,
+          "max": 3340793
+        },
+        "correctedMargin": {
+          "min": 3319553,
+          "median": 3319721,
+          "max": 3319793
+        },
+        "outerGasLimit": {
+          "min": 5322255,
+          "median": 5322331,
+          "max": 5322507
+        },
+        "receiptGasUsed": {
+          "min": 2859816,
+          "median": 2860936.5,
+          "max": 2864075
+        },
+        "actualGasUsed": {
+          "min": 3224424,
+          "median": 3225369.5,
+          "max": 3228041
+        },
+        "unusedTxGas": {
+          "min": 2458432,
+          "median": 2461394.5,
+          "max": 2462452
+        },
+        "hardCapMargin": {
+          "min": 9776987,
+          "median": 9777163,
+          "max": 9777239
+        },
+        "callBytes": {
+          "min": 2884,
+          "median": 2884,
+          "max": 2884
+        },
+        "envelopeBytes": {
+          "min": 448,
+          "median": 448,
+          "max": 448
+        },
+        "outerBytes": {
+          "min": 3908,
+          "median": 3908,
+          "max": 3908
+        },
+        "floor": {
+          "min": 138410,
+          "median": 138590,
+          "max": 139010
+        },
+        "verificationFrame": {
+          "min": 28856,
+          "median": 28856,
+          "max": 28888
+        },
+        "callFrame": {
+          "min": 2723315,
+          "median": 2724347.5,
+          "max": 2727334
+        }
+      }
+    },
+    "send-hybrid": {
+      "A": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 4000000,
+            "median": 4000000,
+            "max": 4000000
+          },
+          "callGasLimit": {
+            "min": 250000,
+            "median": 250000,
+            "max": 250000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 3098668,
+            "median": 3101645,
+            "max": 3102731
+          },
+          "callGasLimit": {
+            "min": 29795,
+            "median": 29795,
+            "max": 29795
+          },
+          "preVerificationGas": {
+            "min": 123371,
+            "median": 123401,
+            "max": 123401
+          }
+        },
+        "proposal": {
+          "min": 4329826,
+          "median": 4330030,
+          "max": 4330066
+        },
+        "corrected": {
+          "min": 4350826,
+          "median": 4351030,
+          "max": 4351066
+        },
+        "rawMargin": {
+          "min": 4058542,
+          "median": 4058578,
+          "max": 4058782
+        },
+        "correctedMargin": {
+          "min": 4037542,
+          "median": 4037578,
+          "max": 4037782
+        },
+        "outerGasLimit": {
+          "min": 4568367,
+          "median": 4568581,
+          "max": 4568619
+        },
+        "receiptGasUsed": {
+          "min": 2842632,
+          "median": 2845531,
+          "max": 2846566
+        },
+        "actualGasUsed": {
+          "min": 3052966,
+          "median": 3055673,
+          "max": 3056660
+        },
+        "unusedTxGas": {
+          "min": 1722053,
+          "median": 1723050,
+          "max": 1725735
+        },
+        "hardCapMargin": {
+          "min": 10530875,
+          "median": 10530913,
+          "max": 10531127
+        },
+        "callBytes": {
+          "min": 324,
+          "median": 324,
+          "max": 324
+        },
+        "envelopeBytes": {
+          "min": 2880,
+          "median": 2880,
+          "max": 2880
+        },
+        "outerBytes": {
+          "min": 3780,
+          "median": 3780,
+          "max": 3780
+        },
+        "floor": {
+          "min": 137130,
+          "median": 137610,
+          "max": 137730
+        },
+        "verificationFrame": {
+          "min": 2714458,
+          "median": 2717165,
+          "max": 2718152
+        },
+        "callFrame": {
+          "min": 21856,
+          "median": 21856,
+          "max": 21856
+        }
+      },
+      "B": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 4000000,
+            "median": 4000000,
+            "max": 4000000
+          },
+          "callGasLimit": {
+            "min": 250000,
+            "median": 250000,
+            "max": 250000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 3097223,
+            "median": 3099851,
+            "max": 3101052
+          },
+          "callGasLimit": {
+            "min": 29795,
+            "median": 29795,
+            "max": 29795
+          },
+          "preVerificationGas": {
+            "min": 123401,
+            "median": 123401,
+            "max": 123401
+          }
+        },
+        "proposal": {
+          "min": 4329778,
+          "median": 4329970,
+          "max": 4330006
+        },
+        "corrected": {
+          "min": 4350778,
+          "median": 4350970,
+          "max": 4351006
+        },
+        "rawMargin": {
+          "min": 4058602,
+          "median": 4058638,
+          "max": 4058830
+        },
+        "correctedMargin": {
+          "min": 4037602,
+          "median": 4037638,
+          "max": 4037830
+        },
+        "outerGasLimit": {
+          "min": 4568316,
+          "median": 4568518,
+          "max": 4568556
+        },
+        "receiptGasUsed": {
+          "min": 2841271,
+          "median": 2843852,
+          "max": 2844968
+        },
+        "actualGasUsed": {
+          "min": 3051653,
+          "median": 3054042,
+          "max": 3055134
+        },
+        "unusedTxGas": {
+          "min": 1723575,
+          "median": 1724666,
+          "max": 1727045
+        },
+        "hardCapMargin": {
+          "min": 10530938,
+          "median": 10530976,
+          "max": 10531178
+        },
+        "callBytes": {
+          "min": 324,
+          "median": 324,
+          "max": 324
+        },
+        "envelopeBytes": {
+          "min": 2880,
+          "median": 2880,
+          "max": 2880
+        },
+        "outerBytes": {
+          "min": 3780,
+          "median": 3780,
+          "max": 3780
+        },
+        "floor": {
+          "min": 137010,
+          "median": 137490,
+          "max": 137580
+        },
+        "verificationFrame": {
+          "min": 2713145,
+          "median": 2715534,
+          "max": 2716626
+        },
+        "callFrame": {
+          "min": 21856,
+          "median": 21856,
+          "max": 21856
+        }
+      },
+      "pooled": {
+        "n": 10,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 4000000,
+            "median": 4000000,
+            "max": 4000000
+          },
+          "callGasLimit": {
+            "min": 250000,
+            "median": 250000,
+            "max": 250000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 3097223,
+            "median": 3100385,
+            "max": 3102731
+          },
+          "callGasLimit": {
+            "min": 29795,
+            "median": 29795,
+            "max": 29795
+          },
+          "preVerificationGas": {
+            "min": 123371,
+            "median": 123401,
+            "max": 123401
+          }
+        },
+        "proposal": {
+          "min": 4329778,
+          "median": 4329982,
+          "max": 4330066
+        },
+        "corrected": {
+          "min": 4350778,
+          "median": 4350982,
+          "max": 4351066
+        },
+        "rawMargin": {
+          "min": 4058542,
+          "median": 4058626,
+          "max": 4058830
+        },
+        "correctedMargin": {
+          "min": 4037542,
+          "median": 4037626,
+          "max": 4037830
+        },
+        "outerGasLimit": {
+          "min": 4568316,
+          "median": 4568530.5,
+          "max": 4568619
+        },
+        "receiptGasUsed": {
+          "min": 2841271,
+          "median": 2844355.5,
+          "max": 2846566
+        },
+        "actualGasUsed": {
+          "min": 3051653,
+          "median": 3054527.5,
+          "max": 3056660
+        },
+        "unusedTxGas": {
+          "min": 1722053,
+          "median": 1724181.5,
+          "max": 1727045
+        },
+        "hardCapMargin": {
+          "min": 10530875,
+          "median": 10530963.5,
+          "max": 10531178
+        },
+        "callBytes": {
+          "min": 324,
+          "median": 324,
+          "max": 324
+        },
+        "envelopeBytes": {
+          "min": 2880,
+          "median": 2880,
+          "max": 2880
+        },
+        "outerBytes": {
+          "min": 3780,
+          "median": 3780,
+          "max": 3780
+        },
+        "floor": {
+          "min": 137010,
+          "median": 137520,
+          "max": 137730
+        },
+        "verificationFrame": {
+          "min": 2713145,
+          "median": 2716019.5,
+          "max": 2718152
+        },
+        "callFrame": {
+          "min": 21856,
+          "median": 21856,
+          "max": 21856
+        }
+      }
+    },
+    "guardian-0": {
+      "A": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 4000000,
+            "median": 4000000,
+            "max": 4000000
+          },
+          "callGasLimit": {
+            "min": 4500000,
+            "median": 4500000,
+            "max": 4500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 3123747,
+            "median": 3124587,
+            "max": 3125320
+          },
+          "callGasLimit": {
+            "min": 2861417,
+            "median": 2862733,
+            "max": 2863378
+          },
+          "preVerificationGas": {
+            "min": 152220,
+            "median": 152316,
+            "max": 152388
+          }
+        },
+        "proposal": {
+          "min": 8708103,
+          "median": 8708163,
+          "max": 8708211
+        },
+        "corrected": {
+          "min": 8729103,
+          "median": 8729163,
+          "max": 8729211
+        },
+        "rawMargin": {
+          "min": -319603,
+          "median": -319555,
+          "max": -319495
+        },
+        "correctedMargin": {
+          "min": -340603,
+          "median": -340555,
+          "max": -340495
+        },
+        "outerGasLimit": {
+          "min": 9165558,
+          "median": 9165621,
+          "max": 9165671
+        },
+        "receiptGasUsed": {
+          "min": 5739292,
+          "median": 5739757,
+          "max": 5740587
+        },
+        "actualGasUsed": {
+          "min": 6030070,
+          "median": 6030490,
+          "max": 6031274
+        },
+        "unusedTxGas": {
+          "min": 3425084,
+          "median": 3425801,
+          "max": 3426335
+        },
+        "hardCapMargin": {
+          "min": 5933823,
+          "median": 5933873,
+          "max": 5933936
+        },
+        "callBytes": {
+          "min": 4196,
+          "median": 4196,
+          "max": 4196
+        },
+        "envelopeBytes": {
+          "min": 2880,
+          "median": 2880,
+          "max": 2880
+        },
+        "outerBytes": {
+          "min": 7652,
+          "median": 7652,
+          "max": 7652
+        },
+        "floor": {
+          "min": 287960,
+          "median": 288110,
+          "max": 288230
+        },
+        "verificationFrame": {
+          "min": 2726439,
+          "median": 2727203,
+          "max": 2727869
+        },
+        "callFrame": {
+          "min": 2840592,
+          "median": 2841908,
+          "max": 2842553
+        }
+      },
+      "B": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 4000000,
+            "median": 4000000,
+            "max": 4000000
+          },
+          "callGasLimit": {
+            "min": 4500000,
+            "median": 4500000,
+            "max": 4500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 3123252,
+            "median": 3124811,
+            "max": 3125884
+          },
+          "callGasLimit": {
+            "min": 2859707,
+            "median": 2862050,
+            "max": 2863762
+          },
+          "preVerificationGas": {
+            "min": 152052,
+            "median": 152280,
+            "max": 152376
+          }
+        },
+        "proposal": {
+          "min": 8707827,
+          "median": 8708115,
+          "max": 8708223
+        },
+        "corrected": {
+          "min": 8728827,
+          "median": 8729115,
+          "max": 8729223
+        },
+        "rawMargin": {
+          "min": -319615,
+          "median": -319507,
+          "max": -319219
+        },
+        "correctedMargin": {
+          "min": -340615,
+          "median": -340507,
+          "max": -340219
+        },
+        "outerGasLimit": {
+          "min": 9165268,
+          "median": 9165570,
+          "max": 9165684
+        },
+        "receiptGasUsed": {
+          "min": 5735360,
+          "median": 5739665,
+          "max": 5741229
+        },
+        "actualGasUsed": {
+          "min": 6026737,
+          "median": 6030354,
+          "max": 6031804
+        },
+        "unusedTxGas": {
+          "min": 3424455,
+          "median": 3425993,
+          "max": 3429908
+        },
+        "hardCapMargin": {
+          "min": 5933810,
+          "median": 5933924,
+          "max": 5934226
+        },
+        "callBytes": {
+          "min": 4196,
+          "median": 4196,
+          "max": 4196
+        },
+        "envelopeBytes": {
+          "min": 2880,
+          "median": 2880,
+          "max": 2880
+        },
+        "outerBytes": {
+          "min": 7652,
+          "median": 7652,
+          "max": 7652
+        },
+        "floor": {
+          "min": 287270,
+          "median": 287990,
+          "max": 288260
+        },
+        "verificationFrame": {
+          "min": 2725989,
+          "median": 2727407,
+          "max": 2728382
+        },
+        "callFrame": {
+          "min": 2838882,
+          "median": 2841225,
+          "max": 2842937
+        }
+      },
+      "pooled": {
+        "n": 10,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 4000000,
+            "median": 4000000,
+            "max": 4000000
+          },
+          "callGasLimit": {
+            "min": 4500000,
+            "median": 4500000,
+            "max": 4500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 3123252,
+            "median": 3124699,
+            "max": 3125884
+          },
+          "callGasLimit": {
+            "min": 2859707,
+            "median": 2862651,
+            "max": 2863762
+          },
+          "preVerificationGas": {
+            "min": 152052,
+            "median": 152298,
+            "max": 152388
+          }
+        },
+        "proposal": {
+          "min": 8707827,
+          "median": 8708157,
+          "max": 8708223
+        },
+        "corrected": {
+          "min": 8728827,
+          "median": 8729157,
+          "max": 8729223
+        },
+        "rawMargin": {
+          "min": -319615,
+          "median": -319549,
+          "max": -319219
+        },
+        "correctedMargin": {
+          "min": -340615,
+          "median": -340549,
+          "max": -340219
+        },
+        "outerGasLimit": {
+          "min": 9165268,
+          "median": 9165614.5,
+          "max": 9165684
+        },
+        "receiptGasUsed": {
+          "min": 5735360,
+          "median": 5739711,
+          "max": 5741229
+        },
+        "actualGasUsed": {
+          "min": 6026737,
+          "median": 6030422,
+          "max": 6031804
+        },
+        "unusedTxGas": {
+          "min": 3424455,
+          "median": 3425897,
+          "max": 3429908
+        },
+        "hardCapMargin": {
+          "min": 5933810,
+          "median": 5933879.5,
+          "max": 5934226
+        },
+        "callBytes": {
+          "min": 4196,
+          "median": 4196,
+          "max": 4196
+        },
+        "envelopeBytes": {
+          "min": 2880,
+          "median": 2880,
+          "max": 2880
+        },
+        "outerBytes": {
+          "min": 7652,
+          "median": 7652,
+          "max": 7652
+        },
+        "floor": {
+          "min": 287270,
+          "median": 288080,
+          "max": 288260
+        },
+        "verificationFrame": {
+          "min": 2725989,
+          "median": 2727305,
+          "max": 2728382
+        },
+        "callFrame": {
+          "min": 2838882,
+          "median": 2841826,
+          "max": 2842937
+        }
+      }
+    },
+    "guardian-1": {
+      "A": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 4000000,
+            "median": 4000000,
+            "max": 4000000
+          },
+          "callGasLimit": {
+            "min": 4500000,
+            "median": 4500000,
+            "max": 4500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 3122523,
+            "median": 3125428,
+            "max": 3126179
+          },
+          "callGasLimit": {
+            "min": 2844678,
+            "median": 2845152,
+            "max": 2847364
+          },
+          "preVerificationGas": {
+            "min": 152232,
+            "median": 152352,
+            "max": 152448
+          }
+        },
+        "proposal": {
+          "min": 8708079,
+          "median": 8708223,
+          "max": 8708247
+        },
+        "corrected": {
+          "min": 8729079,
+          "median": 8729223,
+          "max": 8729247
+        },
+        "rawMargin": {
+          "min": -319639,
+          "median": -319615,
+          "max": -319471
+        },
+        "correctedMargin": {
+          "min": -340639,
+          "median": -340615,
+          "max": -340471
+        },
+        "outerGasLimit": {
+          "min": 9165532,
+          "median": 9165684,
+          "max": 9165709
+        },
+        "receiptGasUsed": {
+          "min": 5722254,
+          "median": 5722751,
+          "max": 5724513
+        },
+        "actualGasUsed": {
+          "min": 6014834,
+          "median": 6015189,
+          "max": 6016810
+        },
+        "unusedTxGas": {
+          "min": 3441196,
+          "median": 3442933,
+          "max": 3443278
+        },
+        "hardCapMargin": {
+          "min": 5933785,
+          "median": 5933810,
+          "max": 5933962
+        },
+        "callBytes": {
+          "min": 4196,
+          "median": 4196,
+          "max": 4196
+        },
+        "envelopeBytes": {
+          "min": 2880,
+          "median": 2880,
+          "max": 2880
+        },
+        "outerBytes": {
+          "min": 7652,
+          "median": 7652,
+          "max": 7652
+        },
+        "floor": {
+          "min": 287900,
+          "median": 288260,
+          "max": 288320
+        },
+        "verificationFrame": {
+          "min": 2725327,
+          "median": 2727968,
+          "max": 2728650
+        },
+        "callFrame": {
+          "min": 2823853,
+          "median": 2824327,
+          "max": 2826539
+        }
+      },
+      "B": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 4000000,
+            "median": 4000000,
+            "max": 4000000
+          },
+          "callGasLimit": {
+            "min": 4500000,
+            "median": 4500000,
+            "max": 4500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 3121465,
+            "median": 3127457,
+            "max": 3128464
+          },
+          "callGasLimit": {
+            "min": 2845335,
+            "median": 2847137,
+            "max": 2848062
+          },
+          "preVerificationGas": {
+            "min": 152352,
+            "median": 152424,
+            "max": 152484
+          }
+        },
+        "proposal": {
+          "min": 8707923,
+          "median": 8708427,
+          "max": 8708487
+        },
+        "corrected": {
+          "min": 8728923,
+          "median": 8729427,
+          "max": 8729487
+        },
+        "rawMargin": {
+          "min": -319879,
+          "median": -319819,
+          "max": -319315
+        },
+        "correctedMargin": {
+          "min": -340879,
+          "median": -340819,
+          "max": -340315
+        },
+        "outerGasLimit": {
+          "min": 9165369,
+          "median": 9165898,
+          "max": 9165961
+        },
+        "receiptGasUsed": {
+          "min": 5719600,
+          "median": 5725545,
+          "max": 5728189
+        },
+        "actualGasUsed": {
+          "min": 6012304,
+          "median": 6017759,
+          "max": 6020163
+        },
+        "unusedTxGas": {
+          "min": 3437772,
+          "median": 3440353,
+          "max": 3445769
+        },
+        "hardCapMargin": {
+          "min": 5933533,
+          "median": 5933596,
+          "max": 5934125
+        },
+        "callBytes": {
+          "min": 4196,
+          "median": 4196,
+          "max": 4196
+        },
+        "envelopeBytes": {
+          "min": 2880,
+          "median": 2880,
+          "max": 2880
+        },
+        "outerBytes": {
+          "min": 7652,
+          "median": 7652,
+          "max": 7652
+        },
+        "floor": {
+          "min": 287510,
+          "median": 288770,
+          "max": 288920
+        },
+        "verificationFrame": {
+          "min": 2724365,
+          "median": 2729812,
+          "max": 2730728
+        },
+        "callFrame": {
+          "min": 2824510,
+          "median": 2826312,
+          "max": 2827237
+        }
+      },
+      "pooled": {
+        "n": 10,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 4000000,
+            "median": 4000000,
+            "max": 4000000
+          },
+          "callGasLimit": {
+            "min": 4500000,
+            "median": 4500000,
+            "max": 4500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 3121465,
+            "median": 3125518,
+            "max": 3128464
+          },
+          "callGasLimit": {
+            "min": 2844678,
+            "median": 2845886.5,
+            "max": 2848062
+          },
+          "preVerificationGas": {
+            "min": 152232,
+            "median": 152364,
+            "max": 152484
+          }
+        },
+        "proposal": {
+          "min": 8707923,
+          "median": 8708241,
+          "max": 8708487
+        },
+        "corrected": {
+          "min": 8728923,
+          "median": 8729241,
+          "max": 8729487
+        },
+        "rawMargin": {
+          "min": -319879,
+          "median": -319633,
+          "max": -319315
+        },
+        "correctedMargin": {
+          "min": -340879,
+          "median": -340633,
+          "max": -340315
+        },
+        "outerGasLimit": {
+          "min": 9165369,
+          "median": 9165702.5,
+          "max": 9165961
+        },
+        "receiptGasUsed": {
+          "min": 5719600,
+          "median": 5724077,
+          "max": 5728189
+        },
+        "actualGasUsed": {
+          "min": 6012304,
+          "median": 6016519.5,
+          "max": 6020163
+        },
+        "unusedTxGas": {
+          "min": 3437772,
+          "median": 3441550,
+          "max": 3445769
+        },
+        "hardCapMargin": {
+          "min": 5933533,
+          "median": 5933791.5,
+          "max": 5934125
+        },
+        "callBytes": {
+          "min": 4196,
+          "median": 4196,
+          "max": 4196
+        },
+        "envelopeBytes": {
+          "min": 2880,
+          "median": 2880,
+          "max": 2880
+        },
+        "outerBytes": {
+          "min": 7652,
+          "median": 7652,
+          "max": 7652
+        },
+        "floor": {
+          "min": 287510,
+          "median": 288305,
+          "max": 288920
+        },
+        "verificationFrame": {
+          "min": 2724365,
+          "median": 2728049.5,
+          "max": 2730728
+        },
+        "callFrame": {
+          "min": 2823853,
+          "median": 2825061.5,
+          "max": 2827237
+        }
+      }
+    },
+    "guardian-2": {
+      "A": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 4000000,
+            "median": 4000000,
+            "max": 4000000
+          },
+          "callGasLimit": {
+            "min": 4500000,
+            "median": 4500000,
+            "max": 4500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 3123556,
+            "median": 3126082,
+            "max": 3126902
+          },
+          "callGasLimit": {
+            "min": 2845134,
+            "median": 2846137,
+            "max": 2847316
+          },
+          "preVerificationGas": {
+            "min": 152292,
+            "median": 152352,
+            "max": 152448
+          }
+        },
+        "proposal": {
+          "min": 8708055,
+          "median": 8708283,
+          "max": 8708355
+        },
+        "corrected": {
+          "min": 8729055,
+          "median": 8729283,
+          "max": 8729355
+        },
+        "rawMargin": {
+          "min": -319747,
+          "median": -319675,
+          "max": -319447
+        },
+        "correctedMargin": {
+          "min": -340747,
+          "median": -340675,
+          "max": -340447
+        },
+        "outerGasLimit": {
+          "min": 9165507,
+          "median": 9165747,
+          "max": 9165822
+        },
+        "receiptGasUsed": {
+          "min": 5722295,
+          "median": 5724170,
+          "max": 5726010
+        },
+        "actualGasUsed": {
+          "min": 6014801,
+          "median": 6016596,
+          "max": 6018158
+        },
+        "unusedTxGas": {
+          "min": 3439749,
+          "median": 3441539,
+          "max": 3443212
+        },
+        "hardCapMargin": {
+          "min": 5933672,
+          "median": 5933747,
+          "max": 5933987
+        },
+        "callBytes": {
+          "min": 4196,
+          "median": 4196,
+          "max": 4196
+        },
+        "envelopeBytes": {
+          "min": 2880,
+          "median": 2880,
+          "max": 2880
+        },
+        "outerBytes": {
+          "min": 7652,
+          "median": 7652,
+          "max": 7652
+        },
+        "floor": {
+          "min": 287840,
+          "median": 288410,
+          "max": 288590
+        },
+        "verificationFrame": {
+          "min": 2726266,
+          "median": 2728562,
+          "max": 2729308
+        },
+        "callFrame": {
+          "min": 2824309,
+          "median": 2825312,
+          "max": 2826491
+        }
+      },
+      "B": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 4000000,
+            "median": 4000000,
+            "max": 4000000
+          },
+          "callGasLimit": {
+            "min": 4500000,
+            "median": 4500000,
+            "max": 4500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 3124194,
+            "median": 3126143,
+            "max": 3128812
+          },
+          "callGasLimit": {
+            "min": 2842747,
+            "median": 2845126,
+            "max": 2847077
+          },
+          "preVerificationGas": {
+            "min": 152136,
+            "median": 152328,
+            "max": 152484
+          }
+        },
+        "proposal": {
+          "min": 8708151,
+          "median": 8708223,
+          "max": 8708343
+        },
+        "corrected": {
+          "min": 8729151,
+          "median": 8729223,
+          "max": 8729343
+        },
+        "rawMargin": {
+          "min": -319735,
+          "median": -319615,
+          "max": -319543
+        },
+        "correctedMargin": {
+          "min": -340735,
+          "median": -340615,
+          "max": -340543
+        },
+        "outerGasLimit": {
+          "min": 9165608,
+          "median": 9165684,
+          "max": 9165810
+        },
+        "receiptGasUsed": {
+          "min": 5722008,
+          "median": 5723851,
+          "max": 5725818
+        },
+        "actualGasUsed": {
+          "min": 6014471,
+          "median": 6016283,
+          "max": 6017942
+        },
+        "unusedTxGas": {
+          "min": 3439992,
+          "median": 3441835,
+          "max": 3443650
+        },
+        "hardCapMargin": {
+          "min": 5933684,
+          "median": 5933810,
+          "max": 5933886
+        },
+        "callBytes": {
+          "min": 4196,
+          "median": 4196,
+          "max": 4196
+        },
+        "envelopeBytes": {
+          "min": 2880,
+          "median": 2880,
+          "max": 2880
+        },
+        "outerBytes": {
+          "min": 7652,
+          "median": 7652,
+          "max": 7652
+        },
+        "floor": {
+          "min": 288080,
+          "median": 288260,
+          "max": 288560
+        },
+        "verificationFrame": {
+          "min": 2726846,
+          "median": 2728618,
+          "max": 2731044
+        },
+        "callFrame": {
+          "min": 2821922,
+          "median": 2824301,
+          "max": 2826252
+        }
+      },
+      "pooled": {
+        "n": 10,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 4000000,
+            "median": 4000000,
+            "max": 4000000
+          },
+          "callGasLimit": {
+            "min": 4500000,
+            "median": 4500000,
+            "max": 4500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 3123556,
+            "median": 3126112.5,
+            "max": 3128812
+          },
+          "callGasLimit": {
+            "min": 2842747,
+            "median": 2845475,
+            "max": 2847316
+          },
+          "preVerificationGas": {
+            "min": 152136,
+            "median": 152346,
+            "max": 152484
+          }
+        },
+        "proposal": {
+          "min": 8708055,
+          "median": 8708241,
+          "max": 8708355
+        },
+        "corrected": {
+          "min": 8729055,
+          "median": 8729241,
+          "max": 8729355
+        },
+        "rawMargin": {
+          "min": -319747,
+          "median": -319633,
+          "max": -319447
+        },
+        "correctedMargin": {
+          "min": -340747,
+          "median": -340633,
+          "max": -340447
+        },
+        "outerGasLimit": {
+          "min": 9165507,
+          "median": 9165702.5,
+          "max": 9165822
+        },
+        "receiptGasUsed": {
+          "min": 5722008,
+          "median": 5723856,
+          "max": 5726010
+        },
+        "actualGasUsed": {
+          "min": 6014471,
+          "median": 6016405.5,
+          "max": 6018158
+        },
+        "unusedTxGas": {
+          "min": 3439749,
+          "median": 3441834,
+          "max": 3443650
+        },
+        "hardCapMargin": {
+          "min": 5933672,
+          "median": 5933791.5,
+          "max": 5933987
+        },
+        "callBytes": {
+          "min": 4196,
+          "median": 4196,
+          "max": 4196
+        },
+        "envelopeBytes": {
+          "min": 2880,
+          "median": 2880,
+          "max": 2880
+        },
+        "outerBytes": {
+          "min": 7652,
+          "median": 7652,
+          "max": 7652
+        },
+        "floor": {
+          "min": 287840,
+          "median": 288290,
+          "max": 288590
+        },
+        "verificationFrame": {
+          "min": 2726266,
+          "median": 2728590,
+          "max": 2731044
+        },
+        "callFrame": {
+          "min": 2821922,
+          "median": 2824650,
+          "max": 2826491
+        }
+      }
+    },
+    "migrate-pq": {
+      "A": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 4000000,
+            "median": 4000000,
+            "max": 4000000
+          },
+          "callGasLimit": {
+            "min": 250000,
+            "median": 250000,
+            "max": 250000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 3102039,
+            "median": 3102294,
+            "max": 3105147
+          },
+          "callGasLimit": {
+            "min": 45797,
+            "median": 45797,
+            "max": 45797
+          },
+          "preVerificationGas": {
+            "min": 125001,
+            "median": 125061,
+            "max": 125061
+          }
+        },
+        "proposal": {
+          "min": 4331158,
+          "median": 4331206,
+          "max": 4331386
+        },
+        "corrected": {
+          "min": 4352158,
+          "median": 4352206,
+          "max": 4352386
+        },
+        "rawMargin": {
+          "min": 4057222,
+          "median": 4057402,
+          "max": 4057450
+        },
+        "correctedMargin": {
+          "min": 4036222,
+          "median": 4036402,
+          "max": 4036450
+        },
+        "outerGasLimit": {
+          "min": 4569765,
+          "median": 4569816,
+          "max": 4570005
+        },
+        "receiptGasUsed": {
+          "min": 2859975,
+          "median": 2860255,
+          "max": 2863040
+        },
+        "actualGasUsed": {
+          "min": 3071938,
+          "median": 3072170,
+          "max": 3074763
+        },
+        "unusedTxGas": {
+          "min": 1706965,
+          "median": 1709548,
+          "max": 1709790
+        },
+        "hardCapMargin": {
+          "min": 10529489,
+          "median": 10529678,
+          "max": 10529729
+        },
+        "callBytes": {
+          "min": 452,
+          "median": 452,
+          "max": 452
+        },
+        "envelopeBytes": {
+          "min": 2880,
+          "median": 2880,
+          "max": 2880
+        },
+        "outerBytes": {
+          "min": 3908,
+          "median": 3908,
+          "max": 3908
+        },
+        "floor": {
+          "min": 140390,
+          "median": 140540,
+          "max": 140990
+        },
+        "verificationFrame": {
+          "min": 2717172,
+          "median": 2717404,
+          "max": 2719997
+        },
+        "callFrame": {
+          "min": 39850,
+          "median": 39850,
+          "max": 39850
+        }
+      },
+      "B": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 4000000,
+            "median": 4000000,
+            "max": 4000000
+          },
+          "callGasLimit": {
+            "min": 250000,
+            "median": 250000,
+            "max": 250000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 3100610,
+            "median": 3104506,
+            "max": 3104731
+          },
+          "callGasLimit": {
+            "min": 45797,
+            "median": 45797,
+            "max": 45797
+          },
+          "preVerificationGas": {
+            "min": 125061,
+            "median": 125061,
+            "max": 125061
+          }
+        },
+        "proposal": {
+          "min": 4331014,
+          "median": 4331290,
+          "max": 4331374
+        },
+        "corrected": {
+          "min": 4352014,
+          "median": 4352290,
+          "max": 4352374
+        },
+        "rawMargin": {
+          "min": 4057234,
+          "median": 4057318,
+          "max": 4057594
+        },
+        "correctedMargin": {
+          "min": 4036234,
+          "median": 4036318,
+          "max": 4036594
+        },
+        "outerGasLimit": {
+          "min": 4569614,
+          "median": 4569904,
+          "max": 4569992
+        },
+        "receiptGasUsed": {
+          "min": 2858544,
+          "median": 2862350,
+          "max": 2862631
+        },
+        "actualGasUsed": {
+          "min": 3070639,
+          "median": 3074181,
+          "max": 3074385
+        },
+        "unusedTxGas": {
+          "min": 1707340,
+          "median": 1707541,
+          "max": 1711070
+        },
+        "hardCapMargin": {
+          "min": 10529502,
+          "median": 10529590,
+          "max": 10529880
+        },
+        "callBytes": {
+          "min": 452,
+          "median": 452,
+          "max": 452
+        },
+        "envelopeBytes": {
+          "min": 2880,
+          "median": 2880,
+          "max": 2880
+        },
+        "outerBytes": {
+          "min": 3908,
+          "median": 3908,
+          "max": 3908
+        },
+        "floor": {
+          "min": 140060,
+          "median": 140750,
+          "max": 140960
+        },
+        "verificationFrame": {
+          "min": 2715873,
+          "median": 2719415,
+          "max": 2719619
+        },
+        "callFrame": {
+          "min": 39850,
+          "median": 39850,
+          "max": 39850
+        }
+      },
+      "pooled": {
+        "n": 10,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 4000000,
+            "median": 4000000,
+            "max": 4000000
+          },
+          "callGasLimit": {
+            "min": 250000,
+            "median": 250000,
+            "max": 250000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 3100610,
+            "median": 3103935.5,
+            "max": 3105147
+          },
+          "callGasLimit": {
+            "min": 45797,
+            "median": 45797,
+            "max": 45797
+          },
+          "preVerificationGas": {
+            "min": 125001,
+            "median": 125061,
+            "max": 125061
+          }
+        },
+        "proposal": {
+          "min": 4331014,
+          "median": 4331284,
+          "max": 4331386
+        },
+        "corrected": {
+          "min": 4352014,
+          "median": 4352284,
+          "max": 4352386
+        },
+        "rawMargin": {
+          "min": 4057222,
+          "median": 4057324,
+          "max": 4057594
+        },
+        "correctedMargin": {
+          "min": 4036222,
+          "median": 4036324,
+          "max": 4036594
+        },
+        "outerGasLimit": {
+          "min": 4569614,
+          "median": 4569897.5,
+          "max": 4570005
+        },
+        "receiptGasUsed": {
+          "min": 2858544,
+          "median": 2861837,
+          "max": 2863040
+        },
+        "actualGasUsed": {
+          "min": 3070639,
+          "median": 3073662,
+          "max": 3074763
+        },
+        "unusedTxGas": {
+          "min": 1706965,
+          "median": 1708060.5,
+          "max": 1711070
+        },
+        "hardCapMargin": {
+          "min": 10529489,
+          "median": 10529596.5,
+          "max": 10529880
+        },
+        "callBytes": {
+          "min": 452,
+          "median": 452,
+          "max": 452
+        },
+        "envelopeBytes": {
+          "min": 2880,
+          "median": 2880,
+          "max": 2880
+        },
+        "outerBytes": {
+          "min": 3908,
+          "median": 3908,
+          "max": 3908
+        },
+        "floor": {
+          "min": 140060,
+          "median": 140735,
+          "max": 140990
+        },
+        "verificationFrame": {
+          "min": 2715873,
+          "median": 2718896,
+          "max": 2719997
+        },
+        "callFrame": {
+          "min": 39850,
+          "median": 39850,
+          "max": 39850
+        }
+      }
+    },
+    "send-pq": {
+      "A": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 4000000,
+            "median": 4000000,
+            "max": 4000000
+          },
+          "callGasLimit": {
+            "min": 250000,
+            "median": 250000,
+            "max": 250000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 3091596,
+            "median": 3093240,
+            "max": 3095085
+          },
+          "callGasLimit": {
+            "min": 29626,
+            "median": 29626,
+            "max": 29626
+          },
+          "preVerificationGas": {
+            "min": 119548,
+            "median": 119578,
+            "max": 119578
+          }
+        },
+        "proposal": {
+          "min": 4328710,
+          "median": 4328758,
+          "max": 4328866
+        },
+        "corrected": {
+          "min": 4349710,
+          "median": 4349758,
+          "max": 4349866
+        },
+        "rawMargin": {
+          "min": 4059742,
+          "median": 4059850,
+          "max": 4059898
+        },
+        "correctedMargin": {
+          "min": 4038742,
+          "median": 4038850,
+          "max": 4038898
+        },
+        "outerGasLimit": {
+          "min": 4567195,
+          "median": 4567245,
+          "max": 4567359
+        },
+        "receiptGasUsed": {
+          "min": 2835269,
+          "median": 2836764,
+          "max": 2838537
+        },
+        "actualGasUsed": {
+          "min": 3046757,
+          "median": 3048252,
+          "max": 3049929
+        },
+        "unusedTxGas": {
+          "min": 1728759,
+          "median": 1730431,
+          "max": 1731926
+        },
+        "hardCapMargin": {
+          "min": 10532135,
+          "median": 10532249,
+          "max": 10532299
+        },
+        "callBytes": {
+          "min": 324,
+          "median": 324,
+          "max": 324
+        },
+        "envelopeBytes": {
+          "min": 2784,
+          "median": 2784,
+          "max": 2784
+        },
+        "outerBytes": {
+          "min": 3684,
+          "median": 3684,
+          "max": 3684
+        },
+        "floor": {
+          "min": 134370,
+          "median": 134460,
+          "max": 134760
+        },
+        "verificationFrame": {
+          "min": 2708245,
+          "median": 2709740,
+          "max": 2711417
+        },
+        "callFrame": {
+          "min": 21882,
+          "median": 21882,
+          "max": 21882
+        }
+      },
+      "B": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 4000000,
+            "median": 4000000,
+            "max": 4000000
+          },
+          "callGasLimit": {
+            "min": 250000,
+            "median": 250000,
+            "max": 250000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 3091255,
+            "median": 3092922,
+            "max": 3094356
+          },
+          "callGasLimit": {
+            "min": 29626,
+            "median": 29626,
+            "max": 29626
+          },
+          "preVerificationGas": {
+            "min": 119578,
+            "median": 119578,
+            "max": 119578
+          }
+        },
+        "proposal": {
+          "min": 4328638,
+          "median": 4328794,
+          "max": 4328902
+        },
+        "corrected": {
+          "min": 4349638,
+          "median": 4349794,
+          "max": 4349902
+        },
+        "rawMargin": {
+          "min": 4059706,
+          "median": 4059814,
+          "max": 4059970
+        },
+        "correctedMargin": {
+          "min": 4038706,
+          "median": 4038814,
+          "max": 4038970
+        },
+        "outerGasLimit": {
+          "min": 4567119,
+          "median": 4567283,
+          "max": 4567397
+        },
+        "receiptGasUsed": {
+          "min": 2834959,
+          "median": 2836595,
+          "max": 2837896
+        },
+        "actualGasUsed": {
+          "min": 3046447,
+          "median": 3047963,
+          "max": 3049266
+        },
+        "unusedTxGas": {
+          "min": 1729421,
+          "median": 1730726,
+          "max": 1732236
+        },
+        "hardCapMargin": {
+          "min": 10532097,
+          "median": 10532211,
+          "max": 10532375
+        },
+        "callBytes": {
+          "min": 324,
+          "median": 324,
+          "max": 324
+        },
+        "envelopeBytes": {
+          "min": 2784,
+          "median": 2784,
+          "max": 2784
+        },
+        "outerBytes": {
+          "min": 3684,
+          "median": 3684,
+          "max": 3684
+        },
+        "floor": {
+          "min": 134190,
+          "median": 134580,
+          "max": 134850
+        },
+        "verificationFrame": {
+          "min": 2707935,
+          "median": 2709451,
+          "max": 2710754
+        },
+        "callFrame": {
+          "min": 21882,
+          "median": 21882,
+          "max": 21882
+        }
+      },
+      "pooled": {
+        "n": 10,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 4000000,
+            "median": 4000000,
+            "max": 4000000
+          },
+          "callGasLimit": {
+            "min": 250000,
+            "median": 250000,
+            "max": 250000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 3091255,
+            "median": 3093220.5,
+            "max": 3095085
+          },
+          "callGasLimit": {
+            "min": 29626,
+            "median": 29626,
+            "max": 29626
+          },
+          "preVerificationGas": {
+            "min": 119548,
+            "median": 119578,
+            "max": 119578
+          }
+        },
+        "proposal": {
+          "min": 4328638,
+          "median": 4328776,
+          "max": 4328902
+        },
+        "corrected": {
+          "min": 4349638,
+          "median": 4349776,
+          "max": 4349902
+        },
+        "rawMargin": {
+          "min": 4059706,
+          "median": 4059832,
+          "max": 4059970
+        },
+        "correctedMargin": {
+          "min": 4038706,
+          "median": 4038832,
+          "max": 4038970
+        },
+        "outerGasLimit": {
+          "min": 4567119,
+          "median": 4567264,
+          "max": 4567397
+        },
+        "receiptGasUsed": {
+          "min": 2834959,
+          "median": 2836764,
+          "max": 2838537
+        },
+        "actualGasUsed": {
+          "min": 3046447,
+          "median": 3048234,
+          "max": 3049929
+        },
+        "unusedTxGas": {
+          "min": 1728759,
+          "median": 1730456,
+          "max": 1732236
+        },
+        "hardCapMargin": {
+          "min": 10532097,
+          "median": 10532230,
+          "max": 10532375
+        },
+        "callBytes": {
+          "min": 324,
+          "median": 324,
+          "max": 324
+        },
+        "envelopeBytes": {
+          "min": 2784,
+          "median": 2784,
+          "max": 2784
+        },
+        "outerBytes": {
+          "min": 3684,
+          "median": 3684,
+          "max": 3684
+        },
+        "floor": {
+          "min": 134190,
+          "median": 134520,
+          "max": 134850
+        },
+        "verificationFrame": {
+          "min": 2707935,
+          "median": 2709722,
+          "max": 2711417
+        },
+        "callFrame": {
+          "min": 21882,
+          "median": 21882,
+          "max": 21882
+        }
+      }
+    },
+    "rotate": {
+      "A": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 4000000,
+            "median": 4000000,
+            "max": 4000000
+          },
+          "callGasLimit": {
+            "min": 4500000,
+            "median": 4500000,
+            "max": 4500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 3116911,
+            "median": 3119370,
+            "max": 3119626
+          },
+          "callGasLimit": {
+            "min": 2981978,
+            "median": 2983255,
+            "max": 2983580
+          },
+          "preVerificationGas": {
+            "min": 151332,
+            "median": 151356,
+            "max": 151428
+          }
+        },
+        "proposal": {
+          "min": 8707491,
+          "median": 8707635,
+          "max": 8707755
+        },
+        "corrected": {
+          "min": 8728491,
+          "median": 8728635,
+          "max": 8728755
+        },
+        "rawMargin": {
+          "min": -319147,
+          "median": -319027,
+          "max": -318883
+        },
+        "correctedMargin": {
+          "min": -340147,
+          "median": -340027,
+          "max": -339883
+        },
+        "outerGasLimit": {
+          "min": 9164915,
+          "median": 9165066,
+          "max": 9165192
+        },
+        "receiptGasUsed": {
+          "min": 5853385,
+          "median": 5854443,
+          "max": 5855559
+        },
+        "actualGasUsed": {
+          "min": 6132725,
+          "median": 6133751,
+          "max": 6134667
+        },
+        "unusedTxGas": {
+          "min": 3309633,
+          "median": 3310674,
+          "max": 3311530
+        },
+        "hardCapMargin": {
+          "min": 5934302,
+          "median": 5934428,
+          "max": 5934579
+        },
+        "callBytes": {
+          "min": 4228,
+          "median": 4228,
+          "max": 4228
+        },
+        "envelopeBytes": {
+          "min": 2784,
+          "median": 2784,
+          "max": 2784
+        },
+        "outerBytes": {
+          "min": 7588,
+          "median": 7588,
+          "max": 7588
+        },
+        "floor": {
+          "min": 286450,
+          "median": 286810,
+          "max": 287110
+        },
+        "verificationFrame": {
+          "min": 2720359,
+          "median": 2722594,
+          "max": 2722827
+        },
+        "callFrame": {
+          "min": 2961306,
+          "median": 2962583,
+          "max": 2962908
+        }
+      },
+      "B": {
+        "n": 5,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 4000000,
+            "median": 4000000,
+            "max": 4000000
+          },
+          "callGasLimit": {
+            "min": 4500000,
+            "median": 4500000,
+            "max": 4500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 3117887,
+            "median": 3118648,
+            "max": 3119510
+          },
+          "callGasLimit": {
+            "min": 3116832,
+            "median": 3117820,
+            "max": 3122019
+          },
+          "preVerificationGas": {
+            "min": 151212,
+            "median": 151260,
+            "max": 151584
+          }
+        },
+        "proposal": {
+          "min": 8707395,
+          "median": 8707575,
+          "max": 8707779
+        },
+        "corrected": {
+          "min": 8728395,
+          "median": 8728575,
+          "max": 8728779
+        },
+        "rawMargin": {
+          "min": -319171,
+          "median": -318967,
+          "max": -318787
+        },
+        "correctedMargin": {
+          "min": -340171,
+          "median": -339967,
+          "max": -339787
+        },
+        "outerGasLimit": {
+          "min": 9164814,
+          "median": 9165003,
+          "max": 9165217
+        },
+        "receiptGasUsed": {
+          "min": 5642640,
+          "median": 5643390,
+          "max": 5646442
+        },
+        "actualGasUsed": {
+          "min": 5943349,
+          "median": 5943890,
+          "max": 5946306
+        },
+        "unusedTxGas": {
+          "min": 3518775,
+          "median": 3521613,
+          "max": 3522174
+        },
+        "hardCapMargin": {
+          "min": 5934277,
+          "median": 5934491,
+          "max": 5934680
+        },
+        "callBytes": {
+          "min": 4228,
+          "median": 4228,
+          "max": 4228
+        },
+        "envelopeBytes": {
+          "min": 2784,
+          "median": 2784,
+          "max": 2784
+        },
+        "outerBytes": {
+          "min": 7588,
+          "median": 7588,
+          "max": 7588
+        },
+        "floor": {
+          "min": 286210,
+          "median": 286660,
+          "max": 287170
+        },
+        "verificationFrame": {
+          "min": 2721246,
+          "median": 2721938,
+          "max": 2722722
+        },
+        "callFrame": {
+          "min": 2750179,
+          "median": 2751057,
+          "max": 2754790
+        }
+      },
+      "pooled": {
+        "n": 10,
+        "signedLimits": {
+          "verificationGasLimit": {
+            "min": 4000000,
+            "median": 4000000,
+            "max": 4000000
+          },
+          "callGasLimit": {
+            "min": 4500000,
+            "median": 4500000,
+            "max": 4500000
+          },
+          "preVerificationGas": {
+            "min": 275000,
+            "median": 275000,
+            "max": 275000
+          }
+        },
+        "estimate": {
+          "verificationGasLimit": {
+            "min": 3116911,
+            "median": 3118923.5,
+            "max": 3119626
+          },
+          "callGasLimit": {
+            "min": 2981978,
+            "median": 3050206,
+            "max": 3122019
+          },
+          "preVerificationGas": {
+            "min": 151212,
+            "median": 151350,
+            "max": 151584
+          }
+        },
+        "proposal": {
+          "min": 8707395,
+          "median": 8707605,
+          "max": 8707779
+        },
+        "corrected": {
+          "min": 8728395,
+          "median": 8728605,
+          "max": 8728779
+        },
+        "rawMargin": {
+          "min": -319171,
+          "median": -318997,
+          "max": -318787
+        },
+        "correctedMargin": {
+          "min": -340171,
+          "median": -339997,
+          "max": -339787
+        },
+        "outerGasLimit": {
+          "min": 9164814,
+          "median": 9165034.5,
+          "max": 9165217
+        },
+        "receiptGasUsed": {
+          "min": 5642640,
+          "median": 5749913.5,
+          "max": 5855559
+        },
+        "actualGasUsed": {
+          "min": 5943349,
+          "median": 6039515.5,
+          "max": 6134667
+        },
+        "unusedTxGas": {
+          "min": 3309633,
+          "median": 3415152.5,
+          "max": 3522174
+        },
+        "hardCapMargin": {
+          "min": 5934277,
+          "median": 5934459.5,
+          "max": 5934680
+        },
+        "callBytes": {
+          "min": 4228,
+          "median": 4228,
+          "max": 4228
+        },
+        "envelopeBytes": {
+          "min": 2784,
+          "median": 2784,
+          "max": 2784
+        },
+        "outerBytes": {
+          "min": 7588,
+          "median": 7588,
+          "max": 7588
+        },
+        "floor": {
+          "min": 286210,
+          "median": 286735,
+          "max": 287170
+        },
+        "verificationFrame": {
+          "min": 2720359,
+          "median": 2722188.5,
+          "max": 2722827
+        },
+        "callFrame": {
+          "min": 2750179,
+          "median": 2858048,
+          "max": 2962908
+        }
+      }
+    }
+  },
+  "sends": [
+    {
+      "mode": "A",
+      "stage": "send-legacy",
+      "callBytes": 324,
+      "envelopeBytes": 448,
+      "ecdsa": 65,
+      "mlDsa": 0,
+      "keyBytes": 0,
+      "outerBytes": 1348,
+      "pvg": 100000,
+      "estimate": 51900,
+      "receipt": 150632,
+      "actual": 223982,
+      "floor": 39220
+    },
+    {
+      "mode": "A",
+      "stage": "send-pq",
+      "callBytes": 324,
+      "envelopeBytes": 2784,
+      "ecdsa": 0,
+      "mlDsa": 2420,
+      "keyBytes": 0,
+      "outerBytes": 3684,
+      "pvg": 275000,
+      "estimate": 119578,
+      "receipt": 2836764,
+      "actual": 3048252,
+      "floor": 134460
+    },
+    {
+      "mode": "A",
+      "stage": "send-hybrid",
+      "callBytes": 324,
+      "envelopeBytes": 2880,
+      "ecdsa": 65,
+      "mlDsa": 2420,
+      "keyBytes": 0,
+      "outerBytes": 3780,
+      "pvg": 275000,
+      "estimate": 123401,
+      "receipt": 2845531,
+      "actual": 3055673,
+      "floor": 137610
+    },
+    {
+      "mode": "B",
+      "stage": "send-legacy",
+      "callBytes": 324,
+      "envelopeBytes": 448,
+      "ecdsa": 65,
+      "mlDsa": 0,
+      "keyBytes": 0,
+      "outerBytes": 1348,
+      "pvg": 100000,
+      "estimate": 51900,
+      "receipt": 150632,
+      "actual": 223950,
+      "floor": 39250
+    },
+    {
+      "mode": "B",
+      "stage": "send-pq",
+      "callBytes": 324,
+      "envelopeBytes": 2784,
+      "ecdsa": 0,
+      "mlDsa": 2420,
+      "keyBytes": 0,
+      "outerBytes": 3684,
+      "pvg": 275000,
+      "estimate": 119578,
+      "receipt": 2836595,
+      "actual": 3047963,
+      "floor": 134580
+    },
+    {
+      "mode": "B",
+      "stage": "send-hybrid",
+      "callBytes": 324,
+      "envelopeBytes": 2880,
+      "ecdsa": 65,
+      "mlDsa": 2420,
+      "keyBytes": 0,
+      "outerBytes": 3780,
+      "pvg": 275000,
+      "estimate": 123401,
+      "receipt": 2843852,
+      "actual": 3054042,
+      "floor": 137490
+    }
+  ],
+  "ab": [
+    {
+      "stage": "send-legacy",
+      "estimateDelta": 0,
+      "signedDelta": 0,
+      "bytesDelta": 0
+    },
+    {
+      "stage": "send-pq",
+      "estimateDelta": 0,
+      "signedDelta": 0,
+      "bytesDelta": 0
+    },
+    {
+      "stage": "send-hybrid",
+      "estimateDelta": 0,
+      "signedDelta": 0,
+      "bytesDelta": 0
+    }
+  ],
+  "sweep": [
+    {
+      "file": "sweep-A-1-0.5.json",
+      "mode": "A",
+      "v": 4000000,
+      "c": 4000000,
+      "trials": [
+        {
+          "stage": "guardian-0",
+          "outcome": "success",
+          "proposal": 8200178,
+          "correctedMargin": 167430,
+          "actualGasUsed": 5980686,
+          "frames": [
+            2726753,
+            2842421
+          ],
+          "headroom": {
+            "verification": 46.695,
+            "call": 40.725,
+            "accounting": 38.362
+          }
+        },
+        {
+          "stage": "rotate",
+          "outcome": "success",
+          "proposal": 8199470,
+          "correctedMargin": 168138,
+          "actualGasUsed": 6082035,
+          "frames": [
+            2721890,
+            2960440
+          ],
+          "headroom": {
+            "verification": 46.957,
+            "call": 35.115,
+            "accounting": 36.056
+          }
+        }
+      ],
+      "pass": true
+    },
+    {
+      "file": "sweep-A-2-0.5.json",
+      "mode": "A",
+      "v": 4000000,
+      "c": 3500000,
+      "trials": [
+        {
+          "stage": "guardian-0",
+          "outcome": "success",
+          "proposal": 7692170,
+          "correctedMargin": 675438,
+          "actualGasUsed": 5928066,
+          "frames": [
+            2726336,
+            2839974
+          ],
+          "headroom": {
+            "verification": 46.717,
+            "call": 23.241,
+            "accounting": 31.156
+          }
+        },
+        {
+          "stage": "rotate",
+          "outcome": "success",
+          "proposal": 7691630,
+          "correctedMargin": 675978,
+          "actualGasUsed": 6031012,
+          "frames": [
+            2720085,
+            2961309
+          ],
+          "headroom": {
+            "verification": 47.054,
+            "call": 18.191,
+            "accounting": 28.917
+          }
+        }
+      ],
+      "pass": true
+    },
+    {
+      "file": "sweep-A-3-0.5.json",
+      "mode": "A",
+      "v": 4000000,
+      "c": 3000000,
+      "trials": [
+        {
+          "stage": "guardian-0",
+          "outcome": "success",
+          "proposal": 7184233,
+          "correctedMargin": 1183375,
+          "actualGasUsed": 5879129,
+          "frames": [
+            2726813,
+            2840625
+          ],
+          "headroom": {
+            "verification": 46.691,
+            "call": 5.611,
+            "accounting": 23.743
+          }
+        },
+        {
+          "stage": "rotate",
+          "outcome": "success",
+          "proposal": 7183693,
+          "correctedMargin": 1183915,
+          "actualGasUsed": 5983001,
+          "frames": [
+            2720876,
+            2962640
+          ],
+          "headroom": {
+            "verification": 47.011,
+            "call": 1.261,
+            "accounting": 21.594
+          }
+        }
+      ],
+      "pass": false
+    },
+    {
+      "file": "sweep-A-4-0.5.json",
+      "mode": "A",
+      "v": 3500000,
+      "c": 4500000,
+      "trials": [
+        {
+          "stage": "guardian-0",
+          "outcome": "success",
+          "proposal": 8208379,
+          "correctedMargin": 159229,
+          "actualGasUsed": 6033377,
+          "frames": [
+            2728657,
+            2843296
+          ],
+          "headroom": {
+            "verification": 28.268,
+            "call": 58.267,
+            "accounting": 37.154
+          }
+        },
+        {
+          "stage": "rotate",
+          "outcome": "success",
+          "proposal": 8207443,
+          "correctedMargin": 160165,
+          "actualGasUsed": 6132285,
+          "frames": [
+            2722768,
+            2959742
+          ],
+          "headroom": {
+            "verification": 28.546,
+            "call": 52.04,
+            "accounting": 34.942
+          }
+        }
+      ],
+      "pass": true
+    },
+    {
+      "file": "sweep-A-5-0.5.json",
+      "mode": "A",
+      "v": 3000000,
+      "c": 4500000,
+      "trials": [
+        {
+          "stage": "guardian-0",
+          "outcome": "success",
+          "proposal": 7708007,
+          "correctedMargin": 659601,
+          "actualGasUsed": 6028968,
+          "frames": [
+            2726294,
+            2841022
+          ],
+          "headroom": {
+            "verification": 10.039,
+            "call": 58.394,
+            "accounting": 28.961
+          }
+        },
+        {
+          "stage": "rotate",
+          "outcome": "success",
+          "proposal": 7707563,
+          "correctedMargin": 660045,
+          "actualGasUsed": 6132977,
+          "frames": [
+            2723087,
+            2960157
+          ],
+          "headroom": {
+            "verification": 10.169,
+            "call": 52.019,
+            "accounting": 26.774
+          }
+        }
+      ],
+      "pass": true
+    },
+    {
+      "file": "sweep-A-8-0.5.json",
+      "mode": "A",
+      "v": 2900000,
+      "c": 3200000,
+      "trials": [
+        {
+          "stage": "guardian-0",
+          "outcome": "success",
+          "proposal": 6287576,
+          "correctedMargin": 2080032,
+          "actualGasUsed": 5900908,
+          "frames": [
+            2726776,
+            2842642
+          ],
+          "headroom": {
+            "verification": 6.353,
+            "call": 12.571,
+            "accounting": 8.034
+          }
+        },
+        {
+          "stage": "rotate",
+          "outcome": "success",
+          "proposal": 6286892,
+          "correctedMargin": 2080716,
+          "actualGasUsed": 6000819,
+          "frames": [
+            2720604,
+            2960518
+          ],
+          "headroom": {
+            "verification": 6.594,
+            "call": 8.089,
+            "accounting": 6.235
+          }
+        }
+      ],
+      "pass": true
+    },
+    {
+      "file": "sweep-B-8-0.5.json",
+      "mode": "B",
+      "v": 2900000,
+      "c": 3200000,
+      "trials": [
+        {
+          "stage": "guardian-0",
+          "outcome": "success",
+          "proposal": 6287492,
+          "correctedMargin": 2080116,
+          "actualGasUsed": 5898884,
+          "frames": [
+            2724599,
+            2842812
+          ],
+          "headroom": {
+            "verification": 6.438,
+            "call": 12.565,
+            "accounting": 8.071
+          }
+        },
+        {
+          "stage": "rotate",
+          "outcome": "success",
+          "proposal": 6286736,
+          "correctedMargin": 2080872,
+          "actualGasUsed": 5812229,
+          "frames": [
+            2722681,
+            2748666
+          ],
+          "headroom": {
+            "verification": 6.513,
+            "call": 16.42,
+            "accounting": 9.683
+          }
+        }
+      ],
+      "pass": true
+    },
+    {
+      "file": "sweep-A-9-0.5.json",
+      "mode": "A",
+      "v": 2900000,
+      "c": 3100000,
+      "trials": [
+        {
+          "stage": "guardian-0",
+          "outcome": "success",
+          "proposal": 6186025,
+          "correctedMargin": 2181583,
+          "actualGasUsed": 5891097,
+          "frames": [
+            2728090,
+            2841392
+          ],
+          "headroom": {
+            "verification": 6.301,
+            "call": 9.101,
+            "accounting": 6.517
+          }
+        },
+        {
+          "stage": "rotate",
+          "outcome": "success",
+          "proposal": 6185029,
+          "correctedMargin": 2182579,
+          "actualGasUsed": 5988318,
+          "frames": [
+            2718960,
+            2959566
+          ],
+          "headroom": {
+            "verification": 6.658,
+            "call": 4.745,
+            "accounting": 4.787
+          }
+        }
+      ],
+      "pass": false
+    },
+    {
+      "file": "sweep-A-10-0.5.json",
+      "mode": "A",
+      "v": 2900000,
+      "c": 3000000,
+      "trials": [
+        {
+          "stage": "guardian-0",
+          "outcome": "success",
+          "proposal": 6084389,
+          "correctedMargin": 2283219,
+          "actualGasUsed": 5881377,
+          "frames": [
+            2727726,
+            2842108
+          ],
+          "headroom": {
+            "verification": 6.316,
+            "call": 5.555,
+            "accounting": 4.992
+          }
+        },
+        {
+          "stage": "rotate",
+          "outcome": "success",
+          "proposal": 6083585,
+          "correctedMargin": 2284023,
+          "actualGasUsed": 5980542,
+          "frames": [
+            2720016,
+            2960864
+          ],
+          "headroom": {
+            "verification": 6.617,
+            "call": 1.322,
+            "accounting": 3.252
+          }
+        }
+      ],
+      "pass": false
+    },
+    {
+      "file": "sweep-B-10-0.5.json",
+      "mode": "B",
+      "v": 2900000,
+      "c": 3000000,
+      "trials": [
+        {
+          "stage": "guardian-0",
+          "outcome": "success",
+          "proposal": 6084617,
+          "correctedMargin": 2282991,
+          "actualGasUsed": 5884322,
+          "frames": [
+            2728289,
+            2844755
+          ],
+          "headroom": {
+            "verification": 6.294,
+            "call": 5.457,
+            "accounting": 4.94
+          }
+        },
+        {
+          "stage": "rotate",
+          "outcome": "success",
+          "proposal": 6083765,
+          "correctedMargin": 2283843,
+          "actualGasUsed": 5795507,
+          "frames": [
+            2722532,
+            2752474
+          ],
+          "headroom": {
+            "verification": 6.518,
+            "call": 8.993,
+            "accounting": 6.548
+          }
+        }
+      ],
+      "pass": false
+    },
+    {
+      "file": "sweep-A-11-0.5.json",
+      "mode": "A",
+      "v": 2900000,
+      "c": 2900000,
+      "trials": [
+        {
+          "stage": "guardian-0",
+          "outcome": "success",
+          "proposal": 5982670,
+          "correctedMargin": 2384938,
+          "actualGasUsed": 5869312,
+          "frames": [
+            2726499,
+            2841177
+          ],
+          "headroom": {
+            "verification": 6.364,
+            "call": 2.07,
+            "accounting": 3.504
+          }
+        },
+        {
+          "stage": "rotate",
+          "outcome": "out of gas: not enough gas for reentrancy sentry",
+          "proposal": 5982070,
+          "correctedMargin": 2385538,
+          "actualGasUsed": 5917952,
+          "frames": [
+            2721995,
+            2900000
+          ],
+          "headroom": null
+        }
+      ],
+      "pass": false
+    },
+    {
+      "file": "sweep-A-12-0.5.json",
+      "mode": "A",
+      "v": 2900000,
+      "c": 2800000,
+      "trials": [
+        {
+          "stage": "guardian-0",
+          "outcome": "out of gas",
+          "proposal": 5881179,
+          "correctedMargin": 2486429,
+          "actualGasUsed": 5823852,
+          "frames": [
+            2727890,
+            2800000
+          ],
+          "headroom": null
+        },
+        {
+          "stage": "rotate",
+          "outcome": "out of gas",
+          "proposal": 5880579,
+          "correctedMargin": 2487029,
+          "actualGasUsed": 5816976,
+          "frames": [
+            2721019,
+            2800000
+          ],
+          "headroom": null
+        }
+      ],
+      "pass": false
+    },
+    {
+      "file": "sweep-A-13-0.5.json",
+      "mode": "A",
+      "v": 2900000,
+      "c": 2600000,
+      "trials": [
+        {
+          "stage": "guardian-0",
+          "outcome": "execution reverted",
+          "proposal": 5678016,
+          "correctedMargin": 2689592,
+          "actualGasUsed": 5586631,
+          "frames": [
+            2726506,
+            2560261
+          ],
+          "headroom": null
+        },
+        {
+          "stage": "rotate",
+          "outcome": "execution reverted",
+          "proposal": 5677284,
+          "correctedMargin": 2690324,
+          "actualGasUsed": 5580759,
+          "frames": [
+            2720655,
+            2560244
+          ],
+          "headroom": null
+        }
+      ],
+      "pass": false
+    },
+    {
+      "file": "sweep-A-6-0.5.json",
+      "mode": "A",
+      "v": 2800000,
+      "c": 4500000,
+      "trials": [
+        {
+          "stage": "guardian-0",
+          "outcome": "success",
+          "proposal": 7508343,
+          "correctedMargin": 859265,
+          "actualGasUsed": 6033846,
+          "frames": [
+            2731052,
+            2841156
+          ],
+          "headroom": {
+            "verification": 2.525,
+            "call": 58.386,
+            "accounting": 25.542
+          }
+        },
+        {
+          "stage": "rotate",
+          "outcome": "success",
+          "proposal": 7507467,
+          "correctedMargin": 860141,
+          "actualGasUsed": 6132209,
+          "frames": [
+            2720673,
+            2961986
+          ],
+          "headroom": {
+            "verification": 2.916,
+            "call": 51.925,
+            "accounting": 23.528
+          }
+        }
+      ],
+      "pass": false
+    },
+    {
+      "file": "sweep-A-14-0.5.json",
+      "mode": "A",
+      "v": 2700000,
+      "c": 3200000,
+      "trials": [
+        {
+          "stage": "guardian-0",
+          "outcome": "AA23 reverted",
+          "proposal": null
+        },
+        {
+          "stage": "rotate",
+          "outcome": "AA23 reverted",
+          "proposal": null
+        }
+      ],
+      "pass": false
+    },
+    {
+      "file": "sweep-A-7-0.5.json",
+      "mode": "A",
+      "v": 2600000,
+      "c": 4500000,
+      "trials": [
+        {
+          "stage": "guardian-0",
+          "outcome": "AA23 reverted",
+          "proposal": null
+        },
+        {
+          "stage": "rotate",
+          "outcome": "AA23 reverted",
+          "proposal": null
+        }
+      ],
+      "pass": false
+    }
+  ],
+  "tiers": [
+    {
+      "ratio": 0.5,
+      "target": 8388608,
+      "targetShare": 13.981,
+      "n": 200,
+      "exceeded": 40,
+      "peakCorrected": 8729487,
+      "margin": -340879,
+      "maxOuter": 9165961,
+      "singleCapMargin": 5933533,
+      "mixedCapMargin": 5933697,
+      "batches": [
+        {
+          "size": 2,
+          "builds": [
+            {
+              "selected": 1,
+              "deferred": 1,
+              "candidateGas": 9398509,
+              "proposal": null,
+              "corrected": null,
+              "outer": 9165595,
+              "charged": 5739895,
+              "capMargin": 5933899,
+              "outerShare": 15.276,
+              "chargedShare": 9.566
+            },
+            {
+              "selected": 1,
+              "deferred": 0,
+              "candidateGas": 690370,
+              "proposal": 690370,
+              "corrected": 711370,
+              "outer": 746938,
+              "charged": 125632,
+              "capMargin": 14352556,
+              "outerShare": 1.245,
+              "chargedShare": 0.209
+            }
+          ]
+        },
+        {
+          "size": 3,
+          "builds": [
+            {
+              "selected": 1,
+              "deferred": 2,
+              "candidateGas": 10089035,
+              "proposal": null,
+              "corrected": null,
+              "outer": 9165797,
+              "charged": 5743655,
+              "capMargin": 5933697,
+              "outerShare": 15.276,
+              "chargedShare": 9.573
+            },
+            {
+              "selected": 2,
+              "deferred": 0,
+              "candidateGas": 1380704,
+              "proposal": 1380704,
+              "corrected": 1401704,
+              "outer": 1471789,
+              "charged": 198508,
+              "capMargin": 13627705,
+              "outerShare": 2.453,
+              "chargedShare": 0.331
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ratio": 0.55,
+      "target": 9227468,
+      "targetShare": 15.379,
+      "n": 40,
+      "exceeded": 0,
+      "peakCorrected": 8729571,
+      "margin": 497897,
+      "maxOuter": 9166049,
+      "singleCapMargin": 5933445,
+      "mixedCapMargin": 5208657,
+      "batches": [
+        {
+          "size": 2,
+          "builds": [
+            {
+              "selected": 2,
+              "deferred": 0,
+              "candidateGas": 9398845,
+              "proposal": 9398845,
+              "corrected": 9419845,
+              "outer": 9890837,
+              "charged": 5836416,
+              "capMargin": 5208657,
+              "outerShare": 16.485,
+              "chargedShare": 9.727
+            }
+          ]
+        },
+        {
+          "size": 3,
+          "builds": [
+            {
+              "selected": 2,
+              "deferred": 1,
+              "candidateGas": 10089179,
+              "proposal": null,
+              "corrected": null,
+              "outer": 9890799,
+              "charged": 5819644,
+              "capMargin": 5208695,
+              "outerShare": 16.485,
+              "chargedShare": 9.699
+            },
+            {
+              "selected": 1,
+              "deferred": 0,
+              "candidateGas": 690370,
+              "proposal": 690370,
+              "corrected": 711370,
+              "outer": 746938,
+              "charged": 125664,
+              "capMargin": 14352556,
+              "outerShare": 1.245,
+              "chargedShare": 0.209
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ratio": 0.6,
+      "target": 10066329,
+      "targetShare": 16.777,
+      "n": 40,
+      "exceeded": 0,
+      "peakCorrected": 8729343,
+      "margin": 1336986,
+      "maxOuter": 9165810,
+      "singleCapMargin": 5933684,
+      "mixedCapMargin": 4484096,
+      "batches": [
+        {
+          "size": 2,
+          "builds": [
+            {
+              "selected": 2,
+              "deferred": 0,
+              "candidateGas": 9398569,
+              "proposal": 9398569,
+              "corrected": 9419569,
+              "outer": 9890547,
+              "charged": 5832666,
+              "capMargin": 5208947,
+              "outerShare": 16.484,
+              "chargedShare": 9.721
+            }
+          ]
+        },
+        {
+          "size": 3,
+          "builds": [
+            {
+              "selected": 3,
+              "deferred": 0,
+              "candidateGas": 10088903,
+              "proposal": 10088903,
+              "corrected": 10109903,
+              "outer": 10615398,
+              "charged": 5904246,
+              "capMargin": 4484096,
+              "outerShare": 17.692,
+              "chargedShare": 9.84
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ratio": 0.75,
+      "target": 12582912,
+      "targetShare": 20.972,
+      "n": 40,
+      "exceeded": 0,
+      "peakCorrected": 8729295,
+      "margin": 3853617,
+      "maxOuter": 9165759,
+      "singleCapMargin": 5933735,
+      "mixedCapMargin": 4484059,
+      "batches": [
+        {
+          "size": 2,
+          "builds": [
+            {
+              "selected": 2,
+              "deferred": 0,
+              "candidateGas": 9398713,
+              "proposal": 9398713,
+              "corrected": 9419713,
+              "outer": 9890698,
+              "charged": 5835060,
+              "capMargin": 5208796,
+              "outerShare": 16.484,
+              "chargedShare": 9.725
+            }
+          ]
+        },
+        {
+          "size": 3,
+          "builds": [
+            {
+              "selected": 3,
+              "deferred": 0,
+              "candidateGas": 10088939,
+              "proposal": 10088939,
+              "corrected": 10109939,
+              "outer": 10615435,
+              "charged": 5906837,
+              "capMargin": 4484059,
+              "outerShare": 17.692,
+              "chargedShare": 9.845
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "best": {
+    "file": "sweep-A-8-0.5.json",
+    "mode": "A",
+    "v": 2900000,
+    "c": 3200000,
+    "trials": [
+      {
+        "stage": "guardian-0",
+        "outcome": "success",
+        "proposal": 6287576,
+        "correctedMargin": 2080032,
+        "actualGasUsed": 5900908,
+        "frames": [
+          2726776,
+          2842642
+        ],
+        "headroom": {
+          "verification": 6.353,
+          "call": 12.571,
+          "accounting": 8.034
+        }
+      },
+      {
+        "stage": "rotate",
+        "outcome": "success",
+        "proposal": 6286892,
+        "correctedMargin": 2080716,
+        "actualGasUsed": 6000819,
+        "frames": [
+          2720604,
+          2960518
+        ],
+        "headroom": {
+          "verification": 6.594,
+          "call": 8.089,
+          "accounting": 6.235
+        }
+      }
+    ],
+    "pass": true
+  },
+  "tier": 0.55,
+  "oneBuild": 0.6,
+  "allWithin": 0.75,
+  "combined": [
+    {
+      "size": 2,
+      "corrected": 6998982,
+      "margin": 1389626,
+      "outer": 7348931,
+      "charged": 5833603
+    },
+    {
+      "size": 3,
+      "corrected": 7689208,
+      "margin": 699400,
+      "outer": 8073668,
+      "charged": 5904374
+    }
+  ]
+}

@@ -1,0 +1,217 @@
+{
+  "kind": "sweep",
+  "mode": "A",
+  "round": 11,
+  "started": "2026-12-14T07:29:13.163Z",
+  "environment": {
+    "node": "v26.14.0",
+    "chainId": 31337,
+    "hardfork": "Prague",
+    "blockGasLimit": 60000000,
+    "entryPoint": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+    "entryPointVersion": "0.7",
+    "transactionCap": 16777216,
+    "hardCap": 15099494,
+    "ratio": 0.5,
+    "target": 8388608,
+    "rundler": {
+      "version": "0.11.0",
+      "commit": "ea3deb99b47cc87b6cbf41f9450fd6c4c1ba8ebd",
+      "profile": "env.adr009.example",
+      "binarySha256": "c9cfd5f3aa7b8adaa0ff3392c6702d5e1c4f492c6c3efb6bb33c52f9d28af255"
+    },
+    "signer": {
+      "name": "quantumsafe-mldsa",
+      "version": "0.1.0",
+      "binarySha256": "e8f423fcd509e2f6ca75c9e5d6f40cc35dd8ca303acc76e864ca5ce3c6561363"
+    },
+    "chainSpecSha256": "dd6f9d5c89518bd7f51460ee792e5729e674be11f1b953126ff0fc2af3e47c9a",
+    "profile": {
+      "MAX_VERIFICATION_GAS": "8000000",
+      "TARGET_BUNDLE_TRANSACTION_GAS_LIMIT_RATIO": "0.5",
+      "MAX_BUNDLE_TRANSACTION_GAS_LIMIT_RATIO": "0.9",
+      "ENABLED_ENTRY_POINTS": "v0.7",
+      "RPC_HOST": "127.0.0.1",
+      "RPC_PORT": "3058",
+      "TRACER_TIMEOUT": "90s",
+      "PROVIDER_CLIENT_TIMEOUT_SECONDS": "120",
+      "RPC_TIMEOUT_SECONDS": "120",
+      "METRICS_PORT": "8138"
+    },
+    "anvilPort": 8603,
+    "anvilSha256": "b47362d2159aa0f2f575320e5e529bb5a91093cb62dc6bd30c0022018aa9f738",
+    "fixtureSha256": "54a04ce7c74b25654603e1705b9d1e99928c8818f2eb89ba9ce2adc93c80ac3a",
+    "anvil": "anvil/v1.5.1"
+  },
+  "records": [
+    {
+      "stage": "guardian-0",
+      "sender": "0xd9233c04221df0e3cdcf50b84c34c28923ec55c8",
+      "userOpHash": "0xd6f7bddeaa1830580f39f3d4f5d3b4a3d10407c1cf232ba1a2cbdb134064feeb",
+      "nonce": 6,
+      "signedLimits": {
+        "verificationGasLimit": 2900000,
+        "callGasLimit": 2900000,
+        "preVerificationGas": 275000
+      },
+      "estimate": null,
+      "callBytes": 4196,
+      "envelopeBytes": 2880,
+      "ecdsaBytes": 65,
+      "mlDsaBytes": 2420,
+      "keyBytes": 1312,
+      "txHash": "0x15193db799dd31d2f6550edfd094a7b3bdaeaefb2903841635c634eb79cff5ea",
+      "blockNumber": 13,
+      "success": true,
+      "proposal": {
+        "count": 1,
+        "gas": 5982670,
+        "timestamp": "2026-12-14T07:30:49.819263Z",
+        "ops": [
+          {
+            "sender": "0xd9233c04221df0e3cdcf50b84c34c28923ec55c8",
+            "hash": "0xd6f7bddeaa1830580f39f3d4f5d3b4a3d10407c1cf232ba1a2cbdb134064feeb"
+          }
+        ]
+      },
+      "intrinsicCorrection": 21000,
+      "corrected": 6003670,
+      "rawMargin": 2405938,
+      "correctedMargin": 2384938,
+      "outerGasLimit": 6303853,
+      "hardCapMargin": 8795641,
+      "receiptGasUsed": 5738405,
+      "actualGasUsed": 5869312,
+      "unusedTxGas": 565448,
+      "outerBytes": 7652,
+      "zeroBytes": 1307,
+      "floor": 287870,
+      "floorSurcharge": 0,
+      "frames": [
+        {
+          "selector": "0x19822f7c",
+          "gas": 2900000,
+          "gasUsed": 2726499
+        },
+        {
+          "selector": "0x8dd7712f",
+          "gas": 2900000,
+          "gasUsed": 2841177
+        }
+      ]
+    },
+    {
+      "stage": "rotate",
+      "sender": "0x2be77d60e9c285d0814f1bbf39866518dc8b3ec4",
+      "userOpHash": "0x9fe604e37f25cab2668e85f065a4cbe3aa9be5f8c8f1aa69191a982a38d2b17c",
+      "nonce": 16,
+      "signedLimits": {
+        "verificationGasLimit": 2900000,
+        "callGasLimit": 2900000,
+        "preVerificationGas": 275000
+      },
+      "estimate": null,
+      "callBytes": 4228,
+      "envelopeBytes": 2784,
+      "ecdsaBytes": 0,
+      "mlDsaBytes": 2420,
+      "keyBytes": 1312,
+      "txHash": "0x13860311960f990c855335875654685994267acf989b3626a3e06ccc9451d0b6",
+      "blockNumber": 33,
+      "success": false,
+      "proposal": {
+        "count": 1,
+        "gas": 5982070,
+        "timestamp": "2026-12-14T07:33:58.035689Z",
+        "ops": [
+          {
+            "sender": "0x2be77d60e9c285d0814f1bbf39866518dc8b3ec4",
+            "hash": "0x9fe604e37f25cab2668e85f065a4cbe3aa9be5f8c8f1aa69191a982a38d2b17c"
+          }
+        ]
+      },
+      "intrinsicCorrection": 21000,
+      "corrected": 6003070,
+      "rawMargin": 2406538,
+      "correctedMargin": 2385538,
+      "outerGasLimit": 6303223,
+      "hardCapMargin": 8796271,
+      "receiptGasUsed": 5794986,
+      "actualGasUsed": 5917952,
+      "unusedTxGas": 508237,
+      "outerBytes": 7588,
+      "zeroBytes": 1271,
+      "floor": 286390,
+      "floorSurcharge": 0,
+      "frames": [
+        {
+          "selector": "0x19822f7c",
+          "gas": 2900000,
+          "gasUsed": 2721995
+        },
+        {
+          "selector": "0x8dd7712f",
+          "gas": 2900000,
+          "gasUsed": 2900000,
+          "error": "out of gas: not enough gas for reentrancy sentry"
+        }
+      ]
+    }
+  ],
+  "failures": [],
+  "attempts": [
+    {
+      "stage": "guardian-0",
+      "userOpHash": "0xd6f7bddeaa1830580f39f3d4f5d3b4a3d10407c1cf232ba1a2cbdb134064feeb",
+      "signedLimits": {
+        "verificationGasLimit": 2900000,
+        "callGasLimit": 2900000,
+        "preVerificationGas": 275000
+      },
+      "replay": {
+        "frames": [
+          {
+            "selector": "0x19822f7c",
+            "gas": 2900000,
+            "gasUsed": 2726499
+          },
+          {
+            "selector": "0x8dd7712f",
+            "gas": 2900000,
+            "gasUsed": 2841177
+          }
+        ]
+      },
+      "proposal": 5982670,
+      "outcome": "success"
+    },
+    {
+      "stage": "rotate",
+      "userOpHash": "0x9fe604e37f25cab2668e85f065a4cbe3aa9be5f8c8f1aa69191a982a38d2b17c",
+      "signedLimits": {
+        "verificationGasLimit": 2900000,
+        "callGasLimit": 2900000,
+        "preVerificationGas": 275000
+      },
+      "replay": {
+        "frames": [
+          {
+            "selector": "0x19822f7c",
+            "gas": 2900000,
+            "gasUsed": 2721995
+          },
+          {
+            "selector": "0x8dd7712f",
+            "gas": 2900000,
+            "gasUsed": 2900000,
+            "error": "out of gas: not enough gas for reentrancy sentry"
+          }
+        ]
+      },
+      "proposal": 5982070,
+      "outcome": "out of gas: not enough gas for reentrancy sentry"
+    }
+  ],
+  "complete": true,
+  "finished": "2026-12-14T07:35:20.792Z"
+}

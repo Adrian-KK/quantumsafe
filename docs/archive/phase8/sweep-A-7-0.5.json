@@ -1,0 +1,108 @@
+{
+  "kind": "sweep",
+  "mode": "A",
+  "round": 7,
+  "started": "2026-12-14T07:25:58.177Z",
+  "environment": {
+    "node": "v26.14.0",
+    "chainId": 31337,
+    "hardfork": "Prague",
+    "blockGasLimit": 60000000,
+    "entryPoint": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+    "entryPointVersion": "0.7",
+    "transactionCap": 16777216,
+    "hardCap": 15099494,
+    "ratio": 0.5,
+    "target": 8388608,
+    "rundler": {
+      "version": "0.11.0",
+      "commit": "ea3deb99b47cc87b6cbf41f9450fd6c4c1ba8ebd",
+      "profile": "env.adr009.example",
+      "binarySha256": "c9cfd5f3aa7b8adaa0ff3392c6702d5e1c4f492c6c3efb6bb33c52f9d28af255"
+    },
+    "signer": {
+      "name": "quantumsafe-mldsa",
+      "version": "0.1.0",
+      "binarySha256": "e8f423fcd509e2f6ca75c9e5d6f40cc35dd8ca303acc76e864ca5ce3c6561363"
+    },
+    "chainSpecSha256": "dd6f9d5c89518bd7f51460ee792e5729e674be11f1b953126ff0fc2af3e47c9a",
+    "profile": {
+      "MAX_VERIFICATION_GAS": "8000000",
+      "TARGET_BUNDLE_TRANSACTION_GAS_LIMIT_RATIO": "0.5",
+      "MAX_BUNDLE_TRANSACTION_GAS_LIMIT_RATIO": "0.9",
+      "ENABLED_ENTRY_POINTS": "v0.7",
+      "RPC_HOST": "127.0.0.1",
+      "RPC_PORT": "3058",
+      "TRACER_TIMEOUT": "90s",
+      "PROVIDER_CLIENT_TIMEOUT_SECONDS": "120",
+      "RPC_TIMEOUT_SECONDS": "120",
+      "METRICS_PORT": "8138"
+    },
+    "anvilPort": 8603,
+    "anvilSha256": "b47362d2159aa0f2f575320e5e529bb5a91093cb62dc6bd30c0022018aa9f738",
+    "fixtureSha256": "54a04ce7c74b25654603e1705b9d1e99928c8818f2eb89ba9ce2adc93c80ac3a",
+    "anvil": "anvil/v1.5.1"
+  },
+  "records": [],
+  "failures": [],
+  "attempts": [
+    {
+      "stage": "guardian-0",
+      "userOpHash": "0x34ebc65533bebc1244d6af1537003c3ff6f8999db6d0ad47a4a402efce197a42",
+      "signedLimits": {
+        "verificationGasLimit": 2600000,
+        "callGasLimit": 4500000,
+        "preVerificationGas": 275000
+      },
+      "replay": {
+        "frames": [
+          {
+            "selector": "0x19822f7c",
+            "gas": 2600000,
+            "gasUsed": 2560143,
+            "error": "execution reverted"
+          }
+        ],
+        "reason": "AA23 reverted",
+        "error": "execution reverted"
+      },
+      "rejection": {
+        "code": "AA23",
+        "message": "validation reverted: [reason]: AA23 reverted",
+        "where": "phase8_benchmark.experiments.mjs:158"
+      },
+      "outcome": "AA23 reverted",
+      "proposal": null
+    },
+    {
+      "stage": "rotate",
+      "userOpHash": "0x62ad6bb158c95af5e3cd5a875810c3b62f0bf9b777b38307a2bc6b1d932ab0e5",
+      "signedLimits": {
+        "verificationGasLimit": 2600000,
+        "callGasLimit": 4500000,
+        "preVerificationGas": 275000
+      },
+      "replay": {
+        "frames": [
+          {
+            "selector": "0x19822f7c",
+            "gas": 2600000,
+            "gasUsed": 2560049,
+            "error": "execution reverted"
+          }
+        ],
+        "reason": "AA23 reverted",
+        "error": "execution reverted"
+      },
+      "rejection": {
+        "code": "AA23",
+        "message": "validation reverted: [reason]: AA23 reverted",
+        "where": "phase8_benchmark.experiments.mjs:158"
+      },
+      "outcome": "AA23 reverted",
+      "proposal": null
+    }
+  ],
+  "complete": true,
+  "finished": "2026-12-14T07:29:12.846Z"
+}

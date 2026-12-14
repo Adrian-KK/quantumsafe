@@ -1,0 +1,1259 @@
+{
+  "kind": "control",
+  "mode": "A",
+  "round": 1,
+  "started": "2026-12-14T06:57:12.187Z",
+  "environment": {
+    "node": "v26.14.0",
+    "chainId": 31337,
+    "hardfork": "Prague",
+    "blockGasLimit": 60000000,
+    "entryPoint": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+    "entryPointVersion": "0.7",
+    "transactionCap": 16777216,
+    "hardCap": 15099494,
+    "ratio": 0.5,
+    "target": 8388608,
+    "rundler": {
+      "version": "0.11.0",
+      "commit": "ea3deb99b47cc87b6cbf41f9450fd6c4c1ba8ebd",
+      "profile": "env.adr009.example",
+      "binarySha256": "c9cfd5f3aa7b8adaa0ff3392c6702d5e1c4f492c6c3efb6bb33c52f9d28af255"
+    },
+    "signer": {
+      "name": "quantumsafe-mldsa",
+      "version": "0.1.0",
+      "binarySha256": "e8f423fcd509e2f6ca75c9e5d6f40cc35dd8ca303acc76e864ca5ce3c6561363"
+    },
+    "chainSpecSha256": "dd6f9d5c89518bd7f51460ee792e5729e674be11f1b953126ff0fc2af3e47c9a",
+    "profile": {
+      "MAX_VERIFICATION_GAS": "8000000",
+      "TARGET_BUNDLE_TRANSACTION_GAS_LIMIT_RATIO": "0.5",
+      "MAX_BUNDLE_TRANSACTION_GAS_LIMIT_RATIO": "0.9",
+      "ENABLED_ENTRY_POINTS": "v0.7",
+      "RPC_HOST": "127.0.0.1",
+      "RPC_PORT": "3001",
+      "TRACER_TIMEOUT": "90s",
+      "PROVIDER_CLIENT_TIMEOUT_SECONDS": "120",
+      "RPC_TIMEOUT_SECONDS": "120",
+      "METRICS_PORT": "8081"
+    },
+    "anvilPort": 8546,
+    "anvilSha256": "b47362d2159aa0f2f575320e5e529bb5a91093cb62dc6bd30c0022018aa9f738",
+    "fixtureSha256": "54a04ce7c74b25654603e1705b9d1e99928c8818f2eb89ba9ce2adc93c80ac3a",
+    "anvil": "anvil/v1.5.1"
+  },
+  "records": [
+    {
+      "stage": "send-legacy",
+      "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+      "userOpHash": "0x5e66a7e76d260f14d62fc81d628492f11b651227260fc382d9f3f3784c4a7d37",
+      "nonce": 0,
+      "signedLimits": {
+        "verificationGasLimit": 400000,
+        "callGasLimit": 250000,
+        "preVerificationGas": 100000
+      },
+      "estimate": {
+        "verificationGasLimit": 98365,
+        "callGasLimit": 52470,
+        "preVerificationGas": 51888
+      },
+      "callBytes": 324,
+      "envelopeBytes": 448,
+      "ecdsaBytes": 65,
+      "mlDsaBytes": 0,
+      "keyBytes": 0,
+      "txHash": "0xd86bd02d7563f03aeb9d8909a717c67b25d158f82c2c8ac47236d5e0bde6ed72",
+      "blockNumber": 7,
+      "success": true,
+      "proposal": {
+        "count": 1,
+        "gas": 690334,
+        "timestamp": "2026-12-14T06:57:17.809562Z",
+        "ops": [
+          {
+            "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+            "hash": "0x5e66a7e76d260f14d62fc81d628492f11b651227260fc382d9f3f3784c4a7d37"
+          }
+        ]
+      },
+      "intrinsicCorrection": 21000,
+      "corrected": 711334,
+      "rawMargin": 7698274,
+      "correctedMargin": 7677274,
+      "outerGasLimit": 746900,
+      "hardCapMargin": 14352594,
+      "receiptGasUsed": 150628,
+      "actualGasUsed": 223982,
+      "unusedTxGas": 596272,
+      "outerBytes": 1348,
+      "zeroBytes": 1192,
+      "floor": 39160,
+      "floorSurcharge": 0,
+      "frames": [
+        {
+          "selector": "0x19822f7c",
+          "gas": 400000,
+          "gasUsed": 21965
+        },
+        {
+          "selector": "0x8dd7712f",
+          "gas": 250000,
+          "gasUsed": 46188
+        }
+      ]
+    },
+    {
+      "stage": "register/A",
+      "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+      "userOpHash": "0x08edffdf0b2416b5ceb594a207baa844424b9c2bfc9698970e10a54c30b66831",
+      "nonce": 1,
+      "signedLimits": {
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000,
+        "preVerificationGas": 275000
+      },
+      "estimate": {
+        "verificationGasLimit": 78637,
+        "callGasLimit": 6208290,
+        "preVerificationGas": 73884
+      },
+      "callBytes": 1764,
+      "envelopeBytes": 448,
+      "ecdsaBytes": 65,
+      "mlDsaBytes": 0,
+      "keyBytes": 0,
+      "txHash": "0x5cf9b66aa2053441ec71626c32d126dce297cf41444f5f810d7092e082a09866",
+      "blockNumber": 8,
+      "success": true,
+      "proposal": {
+        "count": 1,
+        "gas": 7061561,
+        "timestamp": "2026-12-14T06:57:20.534407Z",
+        "ops": [
+          {
+            "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+            "hash": "0x08edffdf0b2416b5ceb594a207baa844424b9c2bfc9698970e10a54c30b66831"
+          }
+        ]
+      },
+      "intrinsicCorrection": 21000,
+      "corrected": 7082561,
+      "rawMargin": 1327047,
+      "correctedMargin": 1306047,
+      "outerGasLimit": 7436689,
+      "hardCapMargin": 7662805,
+      "receiptGasUsed": 5622304,
+      "actualGasUsed": 5926768,
+      "unusedTxGas": 1814385,
+      "outerBytes": 2788,
+      "zeroBytes": 1292,
+      "floor": 93760,
+      "floorSurcharge": 0,
+      "frames": [
+        {
+          "selector": "0x19822f7c",
+          "gas": 400000,
+          "gasUsed": 24354
+        },
+        {
+          "selector": "0x8dd7712f",
+          "gas": 6500000,
+          "gasUsed": 5509304
+        }
+      ]
+    },
+    {
+      "stage": "register/T",
+      "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+      "userOpHash": "0xdb8c116e3785a60caeff88c79fe625574b65f5cbe85bcd3a08240f17d7296d89",
+      "nonce": 2,
+      "signedLimits": {
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000,
+        "preVerificationGas": 275000
+      },
+      "estimate": {
+        "verificationGasLimit": 78653,
+        "callGasLimit": 2548164,
+        "preVerificationGas": 73884
+      },
+      "callBytes": 1764,
+      "envelopeBytes": 448,
+      "ecdsaBytes": 65,
+      "mlDsaBytes": 0,
+      "keyBytes": 0,
+      "txHash": "0x41373239922afde8ae3a1f738258699064dfead8b3d47140b4809d68a5e2180e",
+      "blockNumber": 9,
+      "success": true,
+      "proposal": {
+        "count": 1,
+        "gas": 7061561,
+        "timestamp": "2026-12-14T06:57:21.637793Z",
+        "ops": [
+          {
+            "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+            "hash": "0xdb8c116e3785a60caeff88c79fe625574b65f5cbe85bcd3a08240f17d7296d89"
+          }
+        ]
+      },
+      "intrinsicCorrection": 21000,
+      "corrected": 7082561,
+      "rawMargin": 1327047,
+      "correctedMargin": 1306047,
+      "outerGasLimit": 7436689,
+      "hardCapMargin": 7662805,
+      "receiptGasUsed": 2368890,
+      "actualGasUsed": 2998699,
+      "unusedTxGas": 5067799,
+      "outerBytes": 2788,
+      "zeroBytes": 1292,
+      "floor": 93760,
+      "floorSurcharge": 0,
+      "frames": [
+        {
+          "selector": "0x19822f7c",
+          "gas": 400000,
+          "gasUsed": 24386
+        },
+        {
+          "selector": "0x8dd7712f",
+          "gas": 6500000,
+          "gasUsed": 2255858
+        }
+      ]
+    },
+    {
+      "stage": "register",
+      "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+      "userOpHash": "0x850592081d35332a92ceac414f43a269426688fc8f8ba708e5011663ffca213e",
+      "nonce": 3,
+      "signedLimits": {
+        "verificationGasLimit": 400000,
+        "callGasLimit": 4500000,
+        "preVerificationGas": 275000
+      },
+      "estimate": {
+        "verificationGasLimit": 93446,
+        "callGasLimit": 3773995,
+        "preVerificationGas": 113172
+      },
+      "callBytes": 4196,
+      "envelopeBytes": 448,
+      "ecdsaBytes": 65,
+      "mlDsaBytes": 0,
+      "keyBytes": 1312,
+      "txHash": "0x69765b99aa72a67881da4078b4a43b76bb11c7bf20c4d613cd7a151dbc616d30",
+      "blockNumber": 10,
+      "success": true,
+      "proposal": {
+        "count": 1,
+        "gas": 5069103,
+        "timestamp": "2026-12-14T06:57:24.642662Z",
+        "ops": [
+          {
+            "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+            "hash": "0x850592081d35332a92ceac414f43a269426688fc8f8ba708e5011663ffca213e"
+          }
+        ]
+      },
+      "intrinsicCorrection": 21000,
+      "corrected": 5090103,
+      "rawMargin": 3319505,
+      "correctedMargin": 3298505,
+      "outerGasLimit": 5344608,
+      "hardCapMargin": 9754886,
+      "receiptGasUsed": 3921764,
+      "actualGasUsed": 4160966,
+      "unusedTxGas": 1422844,
+      "outerBytes": 5220,
+      "zeroBytes": 1286,
+      "floor": 191220,
+      "floorSurcharge": 0,
+      "frames": [
+        {
+          "selector": "0x19822f7c",
+          "gas": 400000,
+          "gasUsed": 32723
+        },
+        {
+          "selector": "0x8dd7712f",
+          "gas": 4500000,
+          "gasUsed": 3758906
+        }
+      ]
+    },
+    {
+      "stage": "prepare/guardian-0/A",
+      "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+      "userOpHash": "0xa03fedccdd4ded043a76da73c37ea54538d045ed598265ba7e2d37c262d9afd4",
+      "nonce": 4,
+      "signedLimits": {
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000,
+        "preVerificationGas": 275000
+      },
+      "estimate": {
+        "verificationGasLimit": 78653,
+        "callGasLimit": 6204255,
+        "preVerificationGas": 73848
+      },
+      "callBytes": 1764,
+      "envelopeBytes": 448,
+      "ecdsaBytes": 65,
+      "mlDsaBytes": 0,
+      "keyBytes": 0,
+      "txHash": "0xd0f413a81eb1b581d7924d95398a58e2f270bd8166205f9bd2a136b5490af5a1",
+      "blockNumber": 11,
+      "success": true,
+      "proposal": {
+        "count": 1,
+        "gas": 7061525,
+        "timestamp": "2026-12-14T06:57:28.120326Z",
+        "ops": [
+          {
+            "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+            "hash": "0xa03fedccdd4ded043a76da73c37ea54538d045ed598265ba7e2d37c262d9afd4"
+          }
+        ]
+      },
+      "intrinsicCorrection": 21000,
+      "corrected": 7082525,
+      "rawMargin": 1327083,
+      "correctedMargin": 1306083,
+      "outerGasLimit": 7436651,
+      "hardCapMargin": 7662843,
+      "receiptGasUsed": 5618713,
+      "actualGasUsed": 5923572,
+      "unusedTxGas": 1817938,
+      "outerBytes": 2788,
+      "zeroBytes": 1295,
+      "floor": 93670,
+      "floorSurcharge": 0,
+      "frames": [
+        {
+          "selector": "0x19822f7c",
+          "gas": 400000,
+          "gasUsed": 24386
+        },
+        {
+          "selector": "0x8dd7712f",
+          "gas": 6500000,
+          "gasUsed": 5505717
+        }
+      ]
+    },
+    {
+      "stage": "prepare/guardian-0/T",
+      "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+      "userOpHash": "0x2ea719102408c5266c20abccb021170e8bab8ed3be2849e62202d9632287e942",
+      "nonce": 5,
+      "signedLimits": {
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000,
+        "preVerificationGas": 275000
+      },
+      "estimate": {
+        "verificationGasLimit": 78653,
+        "callGasLimit": 2548164,
+        "preVerificationGas": 73848
+      },
+      "callBytes": 1764,
+      "envelopeBytes": 448,
+      "ecdsaBytes": 65,
+      "mlDsaBytes": 0,
+      "keyBytes": 0,
+      "txHash": "0x95a9d1a1f7b3385dc60d3213156ac06045d591cd6bbd75782b7fdd0a331e1713",
+      "blockNumber": 12,
+      "success": true,
+      "proposal": {
+        "count": 1,
+        "gas": 7061525,
+        "timestamp": "2026-12-14T06:57:29.286006Z",
+        "ops": [
+          {
+            "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+            "hash": "0x2ea719102408c5266c20abccb021170e8bab8ed3be2849e62202d9632287e942"
+          }
+        ]
+      },
+      "intrinsicCorrection": 21000,
+      "corrected": 7082525,
+      "rawMargin": 1327083,
+      "correctedMargin": 1306083,
+      "outerGasLimit": 7436651,
+      "hardCapMargin": 7662843,
+      "receiptGasUsed": 2368854,
+      "actualGasUsed": 2998699,
+      "unusedTxGas": 5067797,
+      "outerBytes": 2788,
+      "zeroBytes": 1295,
+      "floor": 93670,
+      "floorSurcharge": 0,
+      "frames": [
+        {
+          "selector": "0x19822f7c",
+          "gas": 400000,
+          "gasUsed": 24386
+        },
+        {
+          "selector": "0x8dd7712f",
+          "gas": 6500000,
+          "gasUsed": 2255858
+        }
+      ]
+    },
+    {
+      "stage": "prepare/guardian-1/A",
+      "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+      "userOpHash": "0xe75104345f1665666f0f09aabac14f87c916bf69627ef77fd0e22b025700f896",
+      "nonce": 6,
+      "signedLimits": {
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000,
+        "preVerificationGas": 275000
+      },
+      "estimate": {
+        "verificationGasLimit": 78653,
+        "callGasLimit": 6204255,
+        "preVerificationGas": 73872
+      },
+      "callBytes": 1764,
+      "envelopeBytes": 448,
+      "ecdsaBytes": 65,
+      "mlDsaBytes": 0,
+      "keyBytes": 0,
+      "txHash": "0xe2c8507c5302b782d2949acbe4c65387ab0ef81a8ab83d3012b6a5dd8482501b",
+      "blockNumber": 13,
+      "success": true,
+      "proposal": {
+        "count": 1,
+        "gas": 7061549,
+        "timestamp": "2026-12-14T06:57:31.957650Z",
+        "ops": [
+          {
+            "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+            "hash": "0xe75104345f1665666f0f09aabac14f87c916bf69627ef77fd0e22b025700f896"
+          }
+        ]
+      },
+      "intrinsicCorrection": 21000,
+      "corrected": 7082549,
+      "rawMargin": 1327059,
+      "correctedMargin": 1306059,
+      "outerGasLimit": 7436676,
+      "hardCapMargin": 7662818,
+      "receiptGasUsed": 5618737,
+      "actualGasUsed": 5923572,
+      "unusedTxGas": 1817939,
+      "outerBytes": 2788,
+      "zeroBytes": 1293,
+      "floor": 93730,
+      "floorSurcharge": 0,
+      "frames": [
+        {
+          "selector": "0x19822f7c",
+          "gas": 400000,
+          "gasUsed": 24386
+        },
+        {
+          "selector": "0x8dd7712f",
+          "gas": 6500000,
+          "gasUsed": 5505717
+        }
+      ]
+    },
+    {
+      "stage": "prepare/guardian-1/T",
+      "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+      "userOpHash": "0xa1ec4e2bd743269648833546c0f46413335a87b8ef063b1dc08b4068a206432c",
+      "nonce": 7,
+      "signedLimits": {
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000,
+        "preVerificationGas": 275000
+      },
+      "estimate": {
+        "verificationGasLimit": 78637,
+        "callGasLimit": 2548164,
+        "preVerificationGas": 73872
+      },
+      "callBytes": 1764,
+      "envelopeBytes": 448,
+      "ecdsaBytes": 65,
+      "mlDsaBytes": 0,
+      "keyBytes": 0,
+      "txHash": "0x7be4f8ab5dadc93e6d0ce6987fcd80973b4dabc5a7ffe50ae5e4407bf99c7e59",
+      "blockNumber": 14,
+      "success": true,
+      "proposal": {
+        "count": 1,
+        "gas": 7061549,
+        "timestamp": "2026-12-14T06:57:33.331001Z",
+        "ops": [
+          {
+            "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+            "hash": "0xa1ec4e2bd743269648833546c0f46413335a87b8ef063b1dc08b4068a206432c"
+          }
+        ]
+      },
+      "intrinsicCorrection": 21000,
+      "corrected": 7082549,
+      "rawMargin": 1327059,
+      "correctedMargin": 1306059,
+      "outerGasLimit": 7436676,
+      "hardCapMargin": 7662818,
+      "receiptGasUsed": 2368846,
+      "actualGasUsed": 2998667,
+      "unusedTxGas": 5067830,
+      "outerBytes": 2788,
+      "zeroBytes": 1293,
+      "floor": 93730,
+      "floorSurcharge": 0,
+      "frames": [
+        {
+          "selector": "0x19822f7c",
+          "gas": 400000,
+          "gasUsed": 24354
+        },
+        {
+          "selector": "0x8dd7712f",
+          "gas": 6500000,
+          "gasUsed": 2255858
+        }
+      ]
+    },
+    {
+      "stage": "prepare/guardian-2/A",
+      "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+      "userOpHash": "0x8b52c09dbb21a0d3d95782c5d8afa25a188b8326e26de05bfbf50130a93760e4",
+      "nonce": 8,
+      "signedLimits": {
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000,
+        "preVerificationGas": 275000
+      },
+      "estimate": {
+        "verificationGasLimit": 78653,
+        "callGasLimit": 6207458,
+        "preVerificationGas": 73836
+      },
+      "callBytes": 1764,
+      "envelopeBytes": 448,
+      "ecdsaBytes": 65,
+      "mlDsaBytes": 0,
+      "keyBytes": 0,
+      "txHash": "0xa0a01343daf4c757534b59e9edd9091b4ef86d90dd085b2635216b3a753590ed",
+      "blockNumber": 15,
+      "success": true,
+      "proposal": {
+        "count": 1,
+        "gas": 7061513,
+        "timestamp": "2026-12-14T06:57:35.788951Z",
+        "ops": [
+          {
+            "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+            "hash": "0x8b52c09dbb21a0d3d95782c5d8afa25a188b8326e26de05bfbf50130a93760e4"
+          }
+        ]
+      },
+      "intrinsicCorrection": 21000,
+      "corrected": 7082513,
+      "rawMargin": 1327095,
+      "correctedMargin": 1306095,
+      "outerGasLimit": 7436638,
+      "hardCapMargin": 7662856,
+      "receiptGasUsed": 5621548,
+      "actualGasUsed": 5926134,
+      "unusedTxGas": 1815090,
+      "outerBytes": 2788,
+      "zeroBytes": 1296,
+      "floor": 93640,
+      "floorSurcharge": 0,
+      "frames": [
+        {
+          "selector": "0x19822f7c",
+          "gas": 400000,
+          "gasUsed": 24386
+        },
+        {
+          "selector": "0x8dd7712f",
+          "gas": 6500000,
+          "gasUsed": 5508564
+        }
+      ]
+    },
+    {
+      "stage": "prepare/guardian-2/T",
+      "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+      "userOpHash": "0x0317664f73b1b3db0eb4486b96e765b8513c13afbb5de117bed8724810e47b3e",
+      "nonce": 9,
+      "signedLimits": {
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000,
+        "preVerificationGas": 275000
+      },
+      "estimate": {
+        "verificationGasLimit": 78637,
+        "callGasLimit": 2548164,
+        "preVerificationGas": 73836
+      },
+      "callBytes": 1764,
+      "envelopeBytes": 448,
+      "ecdsaBytes": 65,
+      "mlDsaBytes": 0,
+      "keyBytes": 0,
+      "txHash": "0x6e89a9e79db5919498dcad4762c4cb14bfdddf2ed70eff2e21bdbfdac5c16f19",
+      "blockNumber": 16,
+      "success": true,
+      "proposal": {
+        "count": 1,
+        "gas": 7061513,
+        "timestamp": "2026-12-14T06:57:36.960061Z",
+        "ops": [
+          {
+            "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+            "hash": "0x0317664f73b1b3db0eb4486b96e765b8513c13afbb5de117bed8724810e47b3e"
+          }
+        ]
+      },
+      "intrinsicCorrection": 21000,
+      "corrected": 7082513,
+      "rawMargin": 1327095,
+      "correctedMargin": 1306095,
+      "outerGasLimit": 7436638,
+      "hardCapMargin": 7662856,
+      "receiptGasUsed": 2368810,
+      "actualGasUsed": 2998667,
+      "unusedTxGas": 5067828,
+      "outerBytes": 2788,
+      "zeroBytes": 1296,
+      "floor": 93640,
+      "floorSurcharge": 0,
+      "frames": [
+        {
+          "selector": "0x19822f7c",
+          "gas": 400000,
+          "gasUsed": 24354
+        },
+        {
+          "selector": "0x8dd7712f",
+          "gas": 6500000,
+          "gasUsed": 2255858
+        }
+      ]
+    },
+    {
+      "stage": "prepare/rotation/A",
+      "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+      "userOpHash": "0xddd2ed207c47f96931ad2bd1450af8ed4285e11a785165775bdebdd177383e46",
+      "nonce": 10,
+      "signedLimits": {
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000,
+        "preVerificationGas": 275000
+      },
+      "estimate": {
+        "verificationGasLimit": 78637,
+        "callGasLimit": 6205638,
+        "preVerificationGas": 73788
+      },
+      "callBytes": 1764,
+      "envelopeBytes": 448,
+      "ecdsaBytes": 65,
+      "mlDsaBytes": 0,
+      "keyBytes": 0,
+      "txHash": "0x974d3a90c6512bd79227f8a07515dfb421efc84eaa3814389c2800ca5d0e2d90",
+      "blockNumber": 17,
+      "success": true,
+      "proposal": {
+        "count": 1,
+        "gas": 7061453,
+        "timestamp": "2026-12-14T06:57:39.331263Z",
+        "ops": [
+          {
+            "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+            "hash": "0xddd2ed207c47f96931ad2bd1450af8ed4285e11a785165775bdebdd177383e46"
+          }
+        ]
+      },
+      "intrinsicCorrection": 21000,
+      "corrected": 7082453,
+      "rawMargin": 1327155,
+      "correctedMargin": 1306155,
+      "outerGasLimit": 7436575,
+      "hardCapMargin": 7662919,
+      "receiptGasUsed": 5619838,
+      "actualGasUsed": 5924646,
+      "unusedTxGas": 1816737,
+      "outerBytes": 2788,
+      "zeroBytes": 1301,
+      "floor": 93490,
+      "floorSurcharge": 0,
+      "frames": [
+        {
+          "selector": "0x19822f7c",
+          "gas": 400000,
+          "gasUsed": 24354
+        },
+        {
+          "selector": "0x8dd7712f",
+          "gas": 6500000,
+          "gasUsed": 5506946
+        }
+      ]
+    },
+    {
+      "stage": "prepare/rotation/T",
+      "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+      "userOpHash": "0x132b610cf3b41095b5cd2d8a40e95287325db11f7881c54f022d26dc92ecbb54",
+      "nonce": 11,
+      "signedLimits": {
+        "verificationGasLimit": 400000,
+        "callGasLimit": 6500000,
+        "preVerificationGas": 275000
+      },
+      "estimate": {
+        "verificationGasLimit": 78653,
+        "callGasLimit": 2548164,
+        "preVerificationGas": 73788
+      },
+      "callBytes": 1764,
+      "envelopeBytes": 448,
+      "ecdsaBytes": 65,
+      "mlDsaBytes": 0,
+      "keyBytes": 0,
+      "txHash": "0x7a091c27e2471e0fc77247b74667694c92e195e440ac62deb699f3fea69e5047",
+      "blockNumber": 18,
+      "success": true,
+      "proposal": {
+        "count": 1,
+        "gas": 7061465,
+        "timestamp": "2026-12-14T06:57:40.703027Z",
+        "ops": [
+          {
+            "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+            "hash": "0x132b610cf3b41095b5cd2d8a40e95287325db11f7881c54f022d26dc92ecbb54"
+          }
+        ]
+      },
+      "intrinsicCorrection": 21000,
+      "corrected": 7082465,
+      "rawMargin": 1327143,
+      "correctedMargin": 1306143,
+      "outerGasLimit": 7436588,
+      "hardCapMargin": 7662906,
+      "receiptGasUsed": 2368794,
+      "actualGasUsed": 2998699,
+      "unusedTxGas": 5067794,
+      "outerBytes": 2788,
+      "zeroBytes": 1300,
+      "floor": 93520,
+      "floorSurcharge": 0,
+      "frames": [
+        {
+          "selector": "0x19822f7c",
+          "gas": 400000,
+          "gasUsed": 24386
+        },
+        {
+          "selector": "0x8dd7712f",
+          "gas": 6500000,
+          "gasUsed": 2255858
+        }
+      ]
+    },
+    {
+      "stage": "migrate-hybrid",
+      "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+      "userOpHash": "0xbc4ad5ea7471c47b611d85e5f4b40c035993527cef913da7069fe46fab2e4895",
+      "nonce": 12,
+      "signedLimits": {
+        "verificationGasLimit": 400000,
+        "callGasLimit": 4500000,
+        "preVerificationGas": 275000
+      },
+      "estimate": {
+        "verificationGasLimit": 89339,
+        "callGasLimit": 3077973,
+        "preVerificationGas": 91956
+      },
+      "callBytes": 2884,
+      "envelopeBytes": 448,
+      "ecdsaBytes": 65,
+      "mlDsaBytes": 0,
+      "keyBytes": 0,
+      "txHash": "0xf6e0dab9905570933bd30d7ce548e6c623188d02291e319d3c1c77061f99abcb",
+      "blockNumber": 19,
+      "success": true,
+      "proposal": {
+        "count": 1,
+        "gas": 5047887,
+        "timestamp": "2026-12-14T06:57:44.191164Z",
+        "ops": [
+          {
+            "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+            "hash": "0xbc4ad5ea7471c47b611d85e5f4b40c035993527cef913da7069fe46fab2e4895"
+          }
+        ]
+      },
+      "intrinsicCorrection": 21000,
+      "corrected": 5068887,
+      "rawMargin": 3340721,
+      "correctedMargin": 3319721,
+      "outerGasLimit": 5322331,
+      "hardCapMargin": 9777163,
+      "receiptGasUsed": 2860854,
+      "actualGasUsed": 3225297,
+      "unusedTxGas": 2461477,
+      "outerBytes": 3908,
+      "zeroBytes": 1291,
+      "floor": 138590,
+      "floorSurcharge": 0,
+      "frames": [
+        {
+          "selector": "0x19822f7c",
+          "gas": 400000,
+          "gasUsed": 28888
+        },
+        {
+          "selector": "0x8dd7712f",
+          "gas": 4500000,
+          "gasUsed": 2724249
+        }
+      ]
+    },
+    {
+      "stage": "send-hybrid",
+      "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+      "userOpHash": "0xd83c3dc5eb14e89cb479dd2386e292fc8e99b2d638f4cae78e9f35fc7e3dad92",
+      "nonce": 13,
+      "signedLimits": {
+        "verificationGasLimit": 4000000,
+        "callGasLimit": 250000,
+        "preVerificationGas": 275000
+      },
+      "estimate": {
+        "verificationGasLimit": 3099019,
+        "callGasLimit": 29795,
+        "preVerificationGas": 123371
+      },
+      "callBytes": 324,
+      "envelopeBytes": 2880,
+      "ecdsaBytes": 65,
+      "mlDsaBytes": 2420,
+      "keyBytes": 0,
+      "txHash": "0x3a28bde71315159da81cb921a30d9b368e414e110b0e411f361542dadcf41863",
+      "blockNumber": 20,
+      "success": true,
+      "proposal": {
+        "count": 1,
+        "gas": 4329862,
+        "timestamp": "2026-12-14T06:58:58.787165Z",
+        "ops": [
+          {
+            "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+            "hash": "0xd83c3dc5eb14e89cb479dd2386e292fc8e99b2d638f4cae78e9f35fc7e3dad92"
+          }
+        ]
+      },
+      "intrinsicCorrection": 21000,
+      "corrected": 4350862,
+      "rawMargin": 4058746,
+      "correctedMargin": 4037746,
+      "outerGasLimit": 4568405,
+      "hardCapMargin": 10531089,
+      "receiptGasUsed": 2842987,
+      "actualGasUsed": 3053285,
+      "unusedTxGas": 1725418,
+      "outerBytes": 3780,
+      "zeroBytes": 1166,
+      "floor": 137220,
+      "floorSurcharge": 0,
+      "frames": [
+        {
+          "selector": "0x19822f7c",
+          "gas": 4000000,
+          "gasUsed": 2714777
+        },
+        {
+          "selector": "0x8dd7712f",
+          "gas": 250000,
+          "gasUsed": 21856
+        }
+      ]
+    },
+    {
+      "stage": "guardian-0",
+      "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+      "userOpHash": "0x56dc496d24e58e8f38db171041c00d4db1fba5984c1e30b778140b7e60617629",
+      "nonce": 14,
+      "signedLimits": {
+        "verificationGasLimit": 4000000,
+        "callGasLimit": 4500000,
+        "preVerificationGas": 275000
+      },
+      "estimate": {
+        "verificationGasLimit": 3123747,
+        "callGasLimit": 2863378,
+        "preVerificationGas": 152388
+      },
+      "callBytes": 4196,
+      "envelopeBytes": 2880,
+      "ecdsaBytes": 65,
+      "mlDsaBytes": 2420,
+      "keyBytes": 1312,
+      "txHash": "0x6127fb1e639f5f53d485b9d8fa20563c6b4fa643a7bb5f758087937bec40491c",
+      "blockNumber": 21,
+      "success": true,
+      "proposal": {
+        "count": 1,
+        "gas": 8708103,
+        "timestamp": "2026-12-14T07:01:48.929338Z",
+        "ops": [
+          {
+            "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+            "hash": "0x56dc496d24e58e8f38db171041c00d4db1fba5984c1e30b778140b7e60617629"
+          }
+        ]
+      },
+      "intrinsicCorrection": 21000,
+      "corrected": 8729103,
+      "rawMargin": -319495,
+      "correctedMargin": -340495,
+      "outerGasLimit": 9165558,
+      "hardCapMargin": 5933936,
+      "receiptGasUsed": 5739757,
+      "actualGasUsed": 6030490,
+      "unusedTxGas": 3425801,
+      "outerBytes": 7652,
+      "zeroBytes": 1304,
+      "floor": 287960,
+      "floorSurcharge": 0,
+      "frames": [
+        {
+          "selector": "0x19822f7c",
+          "gas": 4000000,
+          "gasUsed": 2726439
+        },
+        {
+          "selector": "0x8dd7712f",
+          "gas": 4500000,
+          "gasUsed": 2842553
+        }
+      ]
+    },
+    {
+      "stage": "guardian-1",
+      "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+      "userOpHash": "0xe2f2f434af9e53652b2e77d4ce305c70479d503beb05d26d213f23bbc5df4421",
+      "nonce": 15,
+      "signedLimits": {
+        "verificationGasLimit": 4000000,
+        "callGasLimit": 4500000,
+        "preVerificationGas": 275000
+      },
+      "estimate": {
+        "verificationGasLimit": 3122523,
+        "callGasLimit": 2847364,
+        "preVerificationGas": 152448
+      },
+      "callBytes": 4196,
+      "envelopeBytes": 2880,
+      "ecdsaBytes": 65,
+      "mlDsaBytes": 2420,
+      "keyBytes": 1312,
+      "txHash": "0x3616ab1bd3660d338bcb53c4efb1acf8c2215dcaeaa2d9e20dd49e0215fab4a0",
+      "blockNumber": 22,
+      "success": true,
+      "proposal": {
+        "count": 1,
+        "gas": 8708223,
+        "timestamp": "2026-12-14T07:04:46.063692Z",
+        "ops": [
+          {
+            "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+            "hash": "0xe2f2f434af9e53652b2e77d4ce305c70479d503beb05d26d213f23bbc5df4421"
+          }
+        ]
+      },
+      "intrinsicCorrection": 21000,
+      "corrected": 8729223,
+      "rawMargin": -319615,
+      "correctedMargin": -340615,
+      "outerGasLimit": 9165684,
+      "hardCapMargin": 5933810,
+      "receiptGasUsed": 5722751,
+      "actualGasUsed": 6014966,
+      "unusedTxGas": 3442933,
+      "outerBytes": 7652,
+      "zeroBytes": 1294,
+      "floor": 288260,
+      "floorSurcharge": 0,
+      "frames": [
+        {
+          "selector": "0x19822f7c",
+          "gas": 4000000,
+          "gasUsed": 2725327
+        },
+        {
+          "selector": "0x8dd7712f",
+          "gas": 4500000,
+          "gasUsed": 2826539
+        }
+      ]
+    },
+    {
+      "stage": "guardian-2",
+      "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+      "userOpHash": "0xb2eb2b29d8c2f1f6863c9ed939c491abaedab8fea4e100370e60fc4befdc3224",
+      "nonce": 16,
+      "signedLimits": {
+        "verificationGasLimit": 4000000,
+        "callGasLimit": 4500000,
+        "preVerificationGas": 275000
+      },
+      "estimate": {
+        "verificationGasLimit": 3123895,
+        "callGasLimit": 2846454,
+        "preVerificationGas": 152448
+      },
+      "callBytes": 4196,
+      "envelopeBytes": 2880,
+      "ecdsaBytes": 65,
+      "mlDsaBytes": 2420,
+      "keyBytes": 1312,
+      "txHash": "0x27cbbfb127f9b8b6052a879f379c49fb6496f83f17690f0fd5f39d0f632133f3",
+      "blockNumber": 23,
+      "success": true,
+      "proposal": {
+        "count": 1,
+        "gas": 8708283,
+        "timestamp": "2026-12-14T07:07:42.426924Z",
+        "ops": [
+          {
+            "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+            "hash": "0xb2eb2b29d8c2f1f6863c9ed939c491abaedab8fea4e100370e60fc4befdc3224"
+          }
+        ]
+      },
+      "intrinsicCorrection": 21000,
+      "corrected": 8729283,
+      "rawMargin": -319675,
+      "correctedMargin": -340675,
+      "outerGasLimit": 9165747,
+      "hardCapMargin": 5933747,
+      "receiptGasUsed": 5723148,
+      "actualGasUsed": 6015394,
+      "unusedTxGas": 3442599,
+      "outerBytes": 7652,
+      "zeroBytes": 1289,
+      "floor": 288410,
+      "floorSurcharge": 0,
+      "frames": [
+        {
+          "selector": "0x19822f7c",
+          "gas": 4000000,
+          "gasUsed": 2726574
+        },
+        {
+          "selector": "0x8dd7712f",
+          "gas": 4500000,
+          "gasUsed": 2825629
+        }
+      ]
+    },
+    {
+      "stage": "migrate-pq",
+      "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+      "userOpHash": "0x6d326c81c9f28615ffe9188edd97b0815bb38c6719699eb994652d943c9c40d7",
+      "nonce": 17,
+      "signedLimits": {
+        "verificationGasLimit": 4000000,
+        "callGasLimit": 250000,
+        "preVerificationGas": 275000
+      },
+      "estimate": {
+        "verificationGasLimit": 3105147,
+        "callGasLimit": 45797,
+        "preVerificationGas": 125031
+      },
+      "callBytes": 452,
+      "envelopeBytes": 2880,
+      "ecdsaBytes": 65,
+      "mlDsaBytes": 2420,
+      "keyBytes": 0,
+      "txHash": "0x1af4c1be98e01a7897180156adb3d02e5ef3ffcc50b1219c06ec1812c59273bf",
+      "blockNumber": 24,
+      "success": true,
+      "proposal": {
+        "count": 1,
+        "gas": 4331386,
+        "timestamp": "2026-12-14T07:10:33.991006Z",
+        "ops": [
+          {
+            "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+            "hash": "0x6d326c81c9f28615ffe9188edd97b0815bb38c6719699eb994652d943c9c40d7"
+          }
+        ]
+      },
+      "intrinsicCorrection": 21000,
+      "corrected": 4352386,
+      "rawMargin": 4057222,
+      "correctedMargin": 4036222,
+      "outerGasLimit": 4570005,
+      "hardCapMargin": 10529489,
+      "receiptGasUsed": 2863040,
+      "actualGasUsed": 3074763,
+      "unusedTxGas": 1706965,
+      "outerBytes": 3908,
+      "zeroBytes": 1211,
+      "floor": 140990,
+      "floorSurcharge": 0,
+      "frames": [
+        {
+          "selector": "0x19822f7c",
+          "gas": 4000000,
+          "gasUsed": 2719997
+        },
+        {
+          "selector": "0x8dd7712f",
+          "gas": 250000,
+          "gasUsed": 39850
+        }
+      ]
+    },
+    {
+      "stage": "send-pq",
+      "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+      "userOpHash": "0xb6be0c0a6f1ae482c41ee4032c4fb0ad16dca109ac99f99f3de8f1becf229b31",
+      "nonce": 18,
+      "signedLimits": {
+        "verificationGasLimit": 4000000,
+        "callGasLimit": 250000,
+        "preVerificationGas": 275000
+      },
+      "estimate": {
+        "verificationGasLimit": 3095085,
+        "callGasLimit": 29626,
+        "preVerificationGas": 119548
+      },
+      "callBytes": 324,
+      "envelopeBytes": 2784,
+      "ecdsaBytes": 0,
+      "mlDsaBytes": 2420,
+      "keyBytes": 0,
+      "txHash": "0x27d26be938e17c7f342a1da2bcb8305b8e9c23cb2021874fd1b76c11f8d1087c",
+      "blockNumber": 25,
+      "success": true,
+      "proposal": {
+        "count": 1,
+        "gas": 4328806,
+        "timestamp": "2026-12-14T07:13:20.937559Z",
+        "ops": [
+          {
+            "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+            "hash": "0xb6be0c0a6f1ae482c41ee4032c4fb0ad16dca109ac99f99f3de8f1becf229b31"
+          }
+        ]
+      },
+      "intrinsicCorrection": 21000,
+      "corrected": 4349806,
+      "rawMargin": 4059802,
+      "correctedMargin": 4038802,
+      "outerGasLimit": 4567296,
+      "hardCapMargin": 10532198,
+      "receiptGasUsed": 2838537,
+      "actualGasUsed": 3049929,
+      "unusedTxGas": 1728759,
+      "outerBytes": 3684,
+      "zeroBytes": 1125,
+      "floor": 134610,
+      "floorSurcharge": 0,
+      "frames": [
+        {
+          "selector": "0x19822f7c",
+          "gas": 4000000,
+          "gasUsed": 2711417
+        },
+        {
+          "selector": "0x8dd7712f",
+          "gas": 250000,
+          "gasUsed": 21882
+        }
+      ]
+    },
+    {
+      "stage": "rotate",
+      "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+      "userOpHash": "0xe53acac5ff1bfe66520f2df01988ff732206fbd0f28e5311403187dbaaa252f8",
+      "nonce": 19,
+      "signedLimits": {
+        "verificationGasLimit": 4000000,
+        "callGasLimit": 4500000,
+        "preVerificationGas": 275000
+      },
+      "estimate": {
+        "verificationGasLimit": 3116911,
+        "callGasLimit": 2983580,
+        "preVerificationGas": 151368
+      },
+      "callBytes": 4228,
+      "envelopeBytes": 2784,
+      "ecdsaBytes": 0,
+      "mlDsaBytes": 2420,
+      "keyBytes": 1312,
+      "txHash": "0xe2407dc88225f8d7134fb42d6949a39c913b5682b218436709d41d29325c5dd6",
+      "blockNumber": 26,
+      "success": true,
+      "proposal": {
+        "count": 1,
+        "gas": 8707491,
+        "timestamp": "2026-12-14T07:16:27.860107Z",
+        "ops": [
+          {
+            "sender": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+            "hash": "0xe53acac5ff1bfe66520f2df01988ff732206fbd0f28e5311403187dbaaa252f8"
+          }
+        ]
+      },
+      "intrinsicCorrection": 21000,
+      "corrected": 8728491,
+      "rawMargin": -318883,
+      "correctedMargin": -339883,
+      "outerGasLimit": 9164915,
+      "hardCapMargin": 5934579,
+      "receiptGasUsed": 5853385,
+      "actualGasUsed": 6132725,
+      "unusedTxGas": 3311530,
+      "outerBytes": 7588,
+      "zeroBytes": 1269,
+      "floor": 286450,
+      "floorSurcharge": 0,
+      "frames": [
+        {
+          "selector": "0x19822f7c",
+          "gas": 4000000,
+          "gasUsed": 2720359
+        },
+        {
+          "selector": "0x8dd7712f",
+          "gas": 4500000,
+          "gasUsed": 2962908
+        }
+      ]
+    }
+  ],
+  "failures": [],
+  "account": "0xdbb07dbd46400070a83b55479c47d2714ca6b806",
+  "finalMode": "POST_QUANTUM",
+  "negativeControls": [
+    "bad-signature",
+    "old-epoch",
+    "pq-downgrade",
+    "verification-500k"
+  ],
+  "complete": true,
+  "finished": "2026-12-14T07:17:55.426Z"
+}

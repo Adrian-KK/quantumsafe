@@ -1,0 +1,68 @@
+{
+  "kind": "mixed",
+  "mode": "A",
+  "round": 2,
+  "started": "2026-12-14T07:03:49.073Z",
+  "environment": {
+    "node": "v26.14.0",
+    "chainId": 31337,
+    "hardfork": "Prague",
+    "blockGasLimit": 60000000,
+    "entryPoint": "0x0000000071727de22e5e9d8baf0edac6f37da032",
+    "entryPointVersion": "0.7",
+    "transactionCap": 16777216,
+    "hardCap": 15099494,
+    "ratio": 0.5,
+    "target": 8388608,
+    "rundler": {
+      "version": "0.11.0",
+      "commit": "ea3deb99b47cc87b6cbf41f9450fd6c4c1ba8ebd",
+      "profile": "env.adr009.example",
+      "binarySha256": "c9cfd5f3aa7b8adaa0ff3392c6702d5e1c4f492c6c3efb6bb33c52f9d28af255"
+    },
+    "signer": {
+      "name": "quantumsafe-mldsa",
+      "version": "0.1.0",
+      "binarySha256": "e8f423fcd509e2f6ca75c9e5d6f40cc35dd8ca303acc76e864ca5ce3c6561363"
+    },
+    "chainSpecSha256": "dd6f9d5c89518bd7f51460ee792e5729e674be11f1b953126ff0fc2af3e47c9a",
+    "profile": {
+      "MAX_VERIFICATION_GAS": "8000000",
+      "TARGET_BUNDLE_TRANSACTION_GAS_LIMIT_RATIO": "0.5",
+      "MAX_BUNDLE_TRANSACTION_GAS_LIMIT_RATIO": "0.9",
+      "ENABLED_ENTRY_POINTS": "v0.7",
+      "RPC_HOST": "127.0.0.1",
+      "RPC_PORT": "3022",
+      "TRACER_TIMEOUT": "90s",
+      "PROVIDER_CLIENT_TIMEOUT_SECONDS": "120",
+      "RPC_TIMEOUT_SECONDS": "120",
+      "METRICS_PORT": "8102",
+      "RPC_API": "eth,rundler,debug"
+    },
+    "anvilPort": 8567,
+    "anvilSha256": "b47362d2159aa0f2f575320e5e529bb5a91093cb62dc6bd30c0022018aa9f738",
+    "fixtureSha256": "54a04ce7c74b25654603e1705b9d1e99928c8818f2eb89ba9ce2adc93c80ac3a",
+    "anvil": "anvil/v1.5.1"
+  },
+  "records": [],
+  "failures": [
+    {
+      "after": 0,
+      "code": "ERR_ASSERTION",
+      "message": "proposal count before 0 after 0",
+      "where": "phase8_benchmark.experiments.mjs:109"
+    }
+  ],
+  "modeResponse": "ok",
+  "batches": [
+    {
+      "size": 2,
+      "submitted": [
+        "0x50ebce3a1f1e0aa59b2f8c51ec8e4b8e0fc957a6dfcaa23de94501c96a525cb9",
+        "0xc8020d453e614a6967435ba67f98c95eac6444e950ae1c5f8590eef077ed0d30"
+      ],
+      "builds": []
+    }
+  ],
+  "finished": "2026-12-14T07:07:09.993Z"
+}
