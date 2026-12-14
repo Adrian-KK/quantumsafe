@@ -28,7 +28,7 @@ use tokio::{
 
 use crate::{
     crypto::{PUBLIC_KEY_LEN, SIGNATURE_LEN, verify},
-    digest::{DOMAINS, Hex, PopRequest, UserOpRequest},
+    digest::{DOMAINS, Hex, PopRequest, UserOpRequest, recovery::RecoverySign},
     secrets::BearerToken,
     storage_fs::atomic_write,
     store::{KeyHandle, Password, Store, StoreError},
@@ -334,6 +334,23 @@ fn dispatch(
                     "policyEpoch":request.policy_epoch
                 }
             })
+        }
+        (&Method::POST, "/v1/sign/recovery") => {
+            let input = parse::<RecoverySign>(bytes)?
+                .prepare()
+                .map_err(|_| INVALID_FIELDS)?;
+            let handle = KeyHandle::parse(&input.key_handle)?;
+            if let Some(hash) = input.replacement
+                && store.get(handle)?.pk_hash != hash.to_string()
+            {
+                return Err(Issue::new(
+                    StatusCode::UNPROCESSABLE_ENTITY,
+                    "key_hash_mismatch",
+                ));
+            }
+            let signature = store.sign_digest(handle, &input.digest)?;
+            json!({"digest": Hex(input.digest), "signature": Hex(signature),
+                   "confirmation": input.confirmation})
         }
         (&Method::POST, "/v1/verify") => {
             let input: Verification = parse(bytes)?;

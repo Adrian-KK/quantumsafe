@@ -7,6 +7,20 @@ import type {
   KeyHandle, KeyInfo, PopConfirmation, PopRequest, SignatureResult, UserOpConfirmation, UserOpRequest,
 } from "../types/index.ts";
 import { decodeHex, operationDomain, pkHash, popDigest, signingDigest } from "./digest.ts";
+import { recoveryCancelDigest, recoveryDigest } from "../recovery/index.ts";
+import type { RecoveryCancelRequest, RecoveryContext, RecoveryRequest } from "../recovery/index.ts";
+
+export type RecoverySigningInput = { context: RecoveryContext } & (
+  | { kind: "guardian-approve" | "replacement-pop"; request: RecoveryRequest }
+  | { kind: "guardian-cancel"; cancelRequest: RecoveryCancelRequest }
+);
+
+export type RecoveryConfirmation = RecoveryContext & {
+  recoveryNonce: string; validAfter: number; validUntil: number;
+} & (
+  | { kind: "guardian-approve" | "replacement-pop"; newKeyHash: string }
+  | { kind: "guardian-cancel"; queuedDigest: string }
+);
 
 export { encodePoP, encodeUserOp, pkHash, popDigest, signingDigest } from "./digest.ts";
 
@@ -176,6 +190,28 @@ export class PQCSignerClient {
     };
     return confirmationResult(await this.#request("POST", "/v1/sign/pop", {
       keyHandle: handleText(keyHandle), request,
+    }), digest, confirmation);
+  }
+
+  async signRecovery(keyHandle: KeyHandle, value: RecoverySigningInput): Promise<SignatureResult<RecoveryConfirmation>> {
+    const body = input(() => structuredClone(value));
+    const digest = input(() => {
+      if (Object.keys(body).length !== 3) throw new TypeError();
+      switch (body.kind) {
+        case "guardian-cancel": return recoveryCancelDigest(body.context, body.cancelRequest);
+        case "guardian-approve": case "replacement-pop": return recoveryDigest(body.context, body.request);
+        default: throw new TypeError();
+      }
+    });
+    const { recoveryNonce, validAfter, validUntil } = body.kind === "guardian-cancel" ? body.cancelRequest : body.request;
+    const confirmation: RecoveryConfirmation = {
+      ...body.context, recoveryNonce, validAfter, validUntil,
+      ...(body.kind === "guardian-cancel"
+        ? { kind: body.kind, queuedDigest: body.cancelRequest.queuedRecoveryDigest }
+        : { kind: body.kind, newKeyHash: body.request.newKeyHash }),
+    };
+    return confirmationResult(await this.#request("POST", "/v1/sign/recovery", {
+      keyHandle: handleText(keyHandle), ...body,
     }), digest, confirmation);
   }
 

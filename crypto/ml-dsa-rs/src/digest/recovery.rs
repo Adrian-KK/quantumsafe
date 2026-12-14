@@ -1,0 +1,268 @@
+use super::{Hex, InvalidDigestFields, word};
+use crate::crypto::{ALGORITHM, Digest, keccak256};
+use serde::Deserialize;
+use serde_json::{Value, json};
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct Context {
+    chain_id: Hex<32>,
+    account: Hex<20>,
+    entry_point: Hex<20>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct Request {
+    version: u8,
+    mode: u8,
+    active_key_id: Hex<32>,
+    policy_epoch: Hex<8>,
+    guardian_set_version: Hex<8>,
+    recovery_nonce: Hex<8>,
+    target_slot: u8,
+    current_key_hash: Hex<32>,
+    #[serde(rename = "expectedPQKeyVersion")]
+    expected_pq_key_version: Hex<8>,
+    new_algorithm: u16,
+    new_key_hash: Hex<32>,
+    valid_after: u64,
+    valid_until: u64,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct CancelRequest {
+    version: u8,
+    mode: u8,
+    active_key_id: Hex<32>,
+    policy_epoch: Hex<8>,
+    guardian_set_version: Hex<8>,
+    recovery_nonce: Hex<8>,
+    queued_recovery_digest: Hex<32>,
+    valid_after: u64,
+    valid_until: u64,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(crate) struct Approval {
+    key_handle: String,
+    context: Context,
+    request: Request,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub(crate) struct Cancellation {
+    key_handle: String,
+    context: Context,
+    cancel_request: CancelRequest,
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "kind", rename_all = "kebab-case")]
+pub(crate) enum RecoverySign {
+    GuardianApprove(Approval),
+    ReplacementPop(Approval),
+    GuardianCancel(Cancellation),
+}
+
+pub(crate) struct Prepared {
+    pub key_handle: String,
+    pub digest: Digest,
+    pub replacement: Option<Hex<32>>,
+    pub confirmation: Value,
+}
+
+impl Context {
+    fn prefix(&self, domain: &[u8]) -> Result<Vec<Digest>, InvalidDigestFields> {
+        if self.account.0 == [0; 20] || self.entry_point.0 == [0; 20] {
+            return Err(InvalidDigestFields);
+        }
+        Ok(vec![
+            keccak256(domain),
+            self.chain_id.0,
+            word(self.account.0),
+            word(self.entry_point.0),
+        ])
+    }
+
+    fn confirmation(
+        &self,
+        nonce: Hex<8>,
+        start: u64,
+        end: u64,
+    ) -> Result<Value, InvalidDigestFields> {
+        if end == 0 || end >= 1 << 48 || start > end || end - start > 30 * 86400 {
+            return Err(InvalidDigestFields);
+        }
+        Ok(json!({
+            "chainId": self.chain_id, "account": self.account, "entryPoint": self.entry_point,
+            "recoveryNonce": nonce, "validAfter": start, "validUntil": end
+        }))
+    }
+}
+
+impl RecoverySign {
+    pub fn prepare(self) -> Result<Prepared, InvalidDigestFields> {
+        let pop = matches!(self, Self::ReplacementPop(_));
+        match self {
+            Self::GuardianApprove(a) | Self::ReplacementPop(a) => {
+                let r = a.request;
+                if r.version != 1
+                    || r.mode != 3
+                    || r.active_key_id.0 == [0; 32]
+                    || r.guardian_set_version.0 == [0; 8]
+                    || r.target_slot != 2
+                    || r.current_key_hash.0 == [0; 32]
+                    || r.expected_pq_key_version.0 == [0; 8]
+                    || r.new_algorithm != ALGORITHM
+                    || r.new_key_hash.0 == [0; 32]
+                    || r.new_key_hash == r.current_key_hash
+                {
+                    return Err(InvalidDigestFields);
+                }
+                let mut confirmation =
+                    a.context
+                        .confirmation(r.recovery_nonce, r.valid_after, r.valid_until)?;
+                confirmation["kind"] = json!(if pop {
+                    "replacement-pop"
+                } else {
+                    "guardian-approve"
+                });
+                confirmation["newKeyHash"] = json!(r.new_key_hash);
+                let mut words = a.context.prefix(b"QuantumSafe.Recover.v1")?;
+                words.extend([
+                    word([r.version]),
+                    word([r.mode]),
+                    r.active_key_id.0,
+                    word(r.policy_epoch.0),
+                    word(r.guardian_set_version.0),
+                    word(r.recovery_nonce.0),
+                    word([r.target_slot]),
+                    r.current_key_hash.0,
+                    word(r.expected_pq_key_version.0),
+                    word(r.new_algorithm.to_be_bytes()),
+                    r.new_key_hash.0,
+                    word(r.valid_after.to_be_bytes()),
+                    word(r.valid_until.to_be_bytes()),
+                ]);
+                Ok(Prepared {
+                    key_handle: a.key_handle,
+                    digest: keccak256(words.as_flattened()),
+                    replacement: pop.then_some(r.new_key_hash),
+                    confirmation,
+                })
+            }
+            Self::GuardianCancel(c) => {
+                let r = c.cancel_request;
+                if r.version != 1
+                    || r.mode != 3
+                    || r.active_key_id.0 == [0; 32]
+                    || r.guardian_set_version.0 == [0; 8]
+                    || r.queued_recovery_digest.0 == [0; 32]
+                {
+                    return Err(InvalidDigestFields);
+                }
+                let mut confirmation =
+                    c.context
+                        .confirmation(r.recovery_nonce, r.valid_after, r.valid_until)?;
+                confirmation["kind"] = json!("guardian-cancel");
+                confirmation["queuedDigest"] = json!(r.queued_recovery_digest);
+                let mut words = c.context.prefix(b"QuantumSafe.RecoverCancel.v1")?;
+                words.extend([
+                    word([r.version]),
+                    word([r.mode]),
+                    r.active_key_id.0,
+                    word(r.policy_epoch.0),
+                    word(r.guardian_set_version.0),
+                    word(r.recovery_nonce.0),
+                    r.queued_recovery_digest.0,
+                    word(r.valid_after.to_be_bytes()),
+                    word(r.valid_until.to_be_bytes()),
+                ]);
+                Ok(Prepared {
+                    key_handle: c.key_handle,
+                    digest: keccak256(words.as_flattened()),
+                    replacement: None,
+                    confirmation,
+                })
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::crypto::{PrivateKey, verify};
+
+    fn vectors() -> Vec<Value> {
+        serde_json::from_str(include_str!(
+            "../../../../contracts/test/fixtures/phase9-recovery-digests.json"
+        ))
+        .unwrap()
+    }
+
+    fn body(mut v: Value) -> Value {
+        v.as_object_mut().unwrap().remove("digest");
+        v["keyHandle"] = json!("00".repeat(16));
+        v["kind"] = json!(if v.get("request").is_some() {
+            "guardian-approve"
+        } else {
+            "guardian-cancel"
+        });
+        v
+    }
+
+    #[test]
+    fn production_vectors_and_signatures() {
+        let (pk, sk) = PrivateKey::generate().unwrap();
+        let vectors = vectors();
+        assert_eq!(vectors.len(), 6);
+        for v in vectors {
+            let expected = v["digest"].clone();
+            let input: RecoverySign = serde_json::from_value(body(v)).unwrap();
+            let prepared = input.prepare().unwrap();
+            assert_eq!(hex::encode(prepared.digest), expected);
+            let signature = sk.sign(&prepared.digest).unwrap();
+            assert!(verify(&pk, &prepared.digest, &signature));
+        }
+    }
+
+    #[test]
+    fn rejects_extra_fields_wrong_kind_and_invalid_windows() {
+        let v = body(vectors().remove(0));
+        for (field, value) in [
+            ("message", json!("00")),
+            ("digest", json!("00")),
+            ("kind", json!("guardian-cancel")),
+            ("cancelRequest", Value::Null),
+        ] {
+            let mut input = v.clone();
+            input[field] = value;
+            assert!(serde_json::from_value::<RecoverySign>(input).is_err());
+        }
+        for (field, value) in [
+            ("version", json!(2)),
+            ("validAfter", json!(1)),
+            ("validUntil", json!(1u64 << 48)),
+            ("newAlgorithm", json!(1)),
+            ("newKeyHash", json!("00".repeat(32))),
+            ("targetSlot", json!(1)),
+            ("mode", json!(2)),
+            ("recoveryNonce", json!("00")),
+            ("message", json!("x")),
+        ] {
+            let mut input = v.clone();
+            input["request"][field] = value;
+            assert!(
+                serde_json::from_value::<RecoverySign>(input)
+                    .ok()
+                    .and_then(|v| v.prepare().ok())
+                    .is_none()
+            );
+        }
+    }
+}

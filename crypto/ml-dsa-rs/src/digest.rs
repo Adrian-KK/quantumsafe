@@ -4,6 +4,8 @@ use serde::{Deserialize, Deserializer, Serialize, Serializer, de::Error as _};
 
 use crate::crypto::{Digest, keccak256};
 
+pub(crate) mod recovery;
+
 pub const DOMAINS: [&str; 5] = [
     "QuantumSafe.UserOp.v1",
     "QuantumSafe.Register.v1",

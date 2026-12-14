@@ -7,7 +7,7 @@
     "npm": "^11.13.0"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit && tsc -p apps/cli",
+    "typecheck": "tsc --noEmit && tsc -p apps/cli && tsc -p apps/relayer",
     "lint": "oxlint packages/sdk apps/cli",
     "test": "node --test \"packages/sdk/*/*.test.ts\"",
     "demo": "node packages/sdk/signer/demo.ts",

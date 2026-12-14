@@ -1,0 +1,206 @@
+import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { setTimeout as delay } from "node:timers/promises";
+import { decodeBundlerError } from "../../packages/sdk/bundler/errors.ts";
+import { RpcError } from "../../packages/sdk/bundler/transport.ts";
+import { hex, rpcQuantity, selector, word } from "../../packages/sdk/userop/abi.ts";
+import { configuration, createRelayer } from "./index.ts";
+import { gasAccount } from "./gas.ts";
+import type { Transaction } from "./gas.ts";
+
+const vectors = JSON.parse(readFileSync(new URL(
+  "../../contracts/test/fixtures/phase9-recovery-digests.json", import.meta.url), "utf8"));
+const account = hex(Buffer.alloc(20, 1));
+const other = hex(Buffer.alloc(20, 2));
+const from = hex(Buffer.alloc(20, 3));
+const proof = hex(Buffer.alloc(2420, 7));
+const request = vectors[0].request;
+const vote = { account, request, guardianIndex: 0, proof };
+
+class FakeRpc {
+  calls: string[] = [];
+  simulations: Transaction[] = [];
+  sent: unknown[] = [];
+  revert = false;
+  mined = true;
+  queue = true;
+  time = 100n;
+  active = 0;
+  maxActive = 0;
+  loseReceipt = false;
+  async call(method: string, params: readonly unknown[]): Promise<unknown> {
+    this.calls.push(method);
+    switch (method) {
+      case "eth_chainId": return "0x7a69";
+      case "eth_getBlockByNumber": return { number: "0x2", timestamp: rpcQuantity(this.time) };
+      case "eth_getTransactionCount": return "0x0";
+      case "eth_gasPrice": return "0x3b9aca00";
+      case "eth_call": {
+        const tx = params[0] as Transaction;
+        if (tx.data === "0xb0d691fe") return hex(word(4103));
+        if (tx.data === "0xba868983") {
+          assert.equal(params[1], this.sent.length ? "latest" : "0x2");
+          return hex(Buffer.concat([word(5), word(this.queue ? 9 : 0),
+            word(this.queue ? 100 : 0), word(this.queue ? 200 : 0)]));
+        }
+        this.simulations.push(tx);
+        if (this.revert) throw new RpcError(method, decodeBundlerError({
+          code: 3, message: "reverted", data: hex(selector("RecoveryTooEarly()")),
+        }));
+        this.maxActive = Math.max(this.maxActive, ++this.active);
+        return "0x";
+      }
+      case "eth_sendTransaction":
+      case "eth_sendRawTransaction":
+        this.sent.push(params[0]);
+        return hex(word(this.sent.length));
+      case "eth_getTransactionReceipt":
+        if (this.loseReceipt) { this.loseReceipt = false; throw new Error("network"); }
+        await delay(20);
+        --this.active;
+        return { transactionHash: params[0], status: this.mined ? "0x1" : "0x0" };
+      default: throw new Error("Unknown RPC method");
+    }
+  }
+}
+
+async function setup(t: TestContext, restricted = false, localKey = false) {
+  const rpc = new FakeRpc();
+  const gas = localKey ? gasAccount(undefined, hex(randomBytes(32))) : gasAccount(from, undefined);
+  const app = createRelayer({ rpc, gas, gasLimit: 4500000n, allow: new Set(restricted ? [account] : []) });
+  const url = "http://127.0.0.1:" + await app.listen(0) + "/recovery/";
+  t.after(() => app.stop());
+  async function call(path: string, body?: object, headers: Record<string, string> = {}) {
+    const response = await fetch(url + path, {
+      headers: { "x-qs-token": app.token, "content-type": "application/json", ...headers },
+      ...(body && { method: "POST", body: JSON.stringify(body) }),
+    });
+    return { http: response.status, body: await response.json() };
+  }
+  return { rpc, call };
+}
+
+test("failed simulation returns decoded contract error, sends nothing and permits retry", async t => {
+  const { rpc, call } = await setup(t);
+  rpc.revert = true;
+  const response = await call("approve", vote);
+  assert.equal(response.http, 409);
+  assert.equal(response.body.error.contractError, "RecoveryTooEarly");
+  assert.equal(rpc.sent.length, 0);
+  rpc.revert = false;
+  assert.equal((await call("approve", vote)).body.status, "success");
+});
+
+test("concurrent duplicate votes submit exactly the simulated gas-capped transaction once", async t => {
+  const { rpc, call } = await setup(t);
+  const [a, b] = await Promise.all([call("approve", vote), call("approve", vote)]);
+  assert.deepEqual(a, b);
+  assert.equal(a.http, 200);
+  assert.equal(a.body.txHash, hex(word(1)));
+  assert.equal(a.body.status, "success");
+  assert.equal(a.body.recoveryState.executeAfter, 100);
+  assert.equal(rpc.sent.length, 1);
+  assert.deepEqual(rpc.simulations, rpc.sent);
+  assert.equal(rpc.simulations[0]?.from, from);
+  assert.equal(rpc.simulations[0]?.gas, rpcQuantity(4500000n));
+});
+
+test("post-simulation revert refreshes chain state and caches the honest result", async t => {
+  const { rpc, call } = await setup(t);
+  rpc.mined = false;
+  rpc.queue = false;
+  const a = await call("expire", { account, request });
+  assert.equal(a.body.status, "reverted");
+  assert.equal(a.body.recoveryState.executeAfter, 0);
+  assert.deepEqual(await call("expire", { account, request }), a);
+  assert.equal(rpc.sent.length, 1);
+});
+
+test("receipt read failure keeps the broadcast hash for resumption", async t => {
+  const { rpc, call } = await setup(t);
+  rpc.loseReceipt = true;
+  assert.equal((await call("approve", vote)).body.error.txHash, hex(word(1)));
+  assert.equal((await call("approve", vote)).body.status, "success");
+  assert.equal(rpc.sent.length, 1);
+});
+
+test("unknown fields and key-like fields at all levels are rejected before RPC", async t => {
+  const { rpc, call } = await setup(t);
+  for (const extra of [{ privateKey: "never-echo" }, { request: { ...request, seed: "never-echo" } },
+    { proof: { key: "never-echo" } }, { guardianIndex: 3 }, { account: "0x00" }]) {
+    const result = await call("approve", { ...vote, ...extra });
+    assert.equal(result.http, 400);
+    assert.ok(!JSON.stringify(result.body).includes("never-echo"));
+  }
+  assert.equal(rpc.calls.length, 0);
+});
+
+test("body cap and exact proof, PoP and key lengths precede simulation", async t => {
+  const { rpc, call } = await setup(t);
+  assert.equal((await call("approve", { ...vote, proof: "0".repeat(16384) })).http, 413);
+  for (const bad of [proof + "00", proof.slice(0, -2), proof.slice(0, -2) + "gg"]) {
+    assert.equal((await call("approve", { ...vote, proof: bad })).http, 400);
+    assert.equal((await call("finalize", { account, request, newKeyMaterial: hex(Buffer.alloc(1312)), newKeyPoP: bad })).http, 400);
+  }
+  assert.equal((await call("finalize", { account, request, newKeyMaterial: proof, newKeyPoP: proof })).http, 400);
+  assert.equal(rpc.calls.length, 0);
+});
+
+test("block time and same-block state give all four phases and inclusive endpoints", async t => {
+  const { rpc, call } = await setup(t);
+  for (const [time, phase] of [[99n, "queued"], [100n, "ready"], [200n, "ready"], [201n, "expired"]] as const) {
+    rpc.time = time;
+    const result = await call("status?account=" + account);
+    assert.equal(result.body.phase, phase);
+    assert.equal(result.body.recoveryState.recoveryNonce, "0000000000000005");
+  }
+  rpc.queue = false;
+  assert.equal((await call("status?account=" + account)).body.phase, "idle");
+});
+
+test("different actions and guardian indices serialize through the receipt per account", async t => {
+  const { rpc, call } = await setup(t);
+  const responses = await Promise.all([
+    call("approve", vote), call("approve", { ...vote, guardianIndex: 1 }),
+    call("cancel", { account, cancelRequest: vectors[1].cancelRequest, guardianIndex: 0, proof }),
+    call("finalize", { account, request, newKeyMaterial: hex(Buffer.alloc(1312)), newKeyPoP: proof }),
+  ]);
+  assert.ok(responses.every(x => x.http === 200));
+  assert.equal(rpc.sent.length, 4);
+  assert.equal(rpc.maxActive, 1);
+});
+
+test("separate accounts can progress concurrently", async t => {
+  const { rpc, call } = await setup(t);
+  await Promise.all([call("approve", vote), call("approve", { ...vote, account: other })]);
+  assert.equal(rpc.maxActive, 2);
+});
+
+test("gas key mode only broadcasts a signed raw transaction", async t => {
+  const { rpc, call } = await setup(t, false, true);
+  assert.equal((await call("approve", vote)).body.status, "success");
+  assert.match(String(rpc.sent[0]), /^0xf9[0-9a-f]+$/u);
+  assert.ok(rpc.calls.includes("eth_sendRawTransaction"));
+  assert.ok(!rpc.calls.includes("eth_sendTransaction"));
+});
+
+test("token, origin, account restrictions and rate limit apply to reads and writes", async t => {
+  const { rpc, call } = await setup(t, true);
+  assert.equal((await call("approve", vote, { "x-qs-token": "wrong" })).http, 401);
+  assert.equal((await call("approve", vote, { origin: "http://example.org" })).http, 403);
+  assert.equal((await call("approve", { ...vote, account: other })).http, 403);
+  for (let i = 0; i < 59; i++) assert.equal((await call("status?account=" + other)).http, 403);
+  assert.equal((await call("approve", vote)).http, 429);
+  assert.equal(rpc.calls.length, 0);
+});
+
+test("configuration rejects token overrides, ambiguous accounts, invalid caps and nonlocal RPC", () => {
+  for (const extra of [{ QS_RELAYER_TOKEN: "" }, { QS_RELAYER_KEY: "x" }, { QS_RELAYER_GAS_LIMIT: "0" },
+    { QS_RELAYER_RPC_URL: "https://example.com" }, { QS_RELAYER_ALLOWLIST: "0x12" }]) {
+    assert.throws(() => configuration({ QS_RELAYER_FROM: from, ...extra }));
+  }
+  assert.throws(() => configuration({}));
+});
