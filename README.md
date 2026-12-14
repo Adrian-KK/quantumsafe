@@ -32,3 +32,20 @@ Use a private, fresh checkout. The tested setup uses Windows Node 26 and npm 11,
 3. To run the CLI interactively without rewriting those archives, follow the [manual demo](bundler/README.md#run-the-cli-demo) instead. It starts the same profile separately and uses `npm run demo:e2e`. See the [CLI guide](apps/cli/README.md) for account creation, import and individual operations.
 
 Check for successful Legacy, Hybrid and PQ sends, three Guardian configurations and final PQ key version 2 after rotation. Expected rejections must leave the account unchanged. The archived run matched all 56 status comparisons. All 40 operations were included, but **eight Guardian or rotation proposals exceeded the 0.5 selection target**. Phase 8 will benchmark tuning. Local timings do not measure network TPS.
+
+## Start the local web demo
+
+Complete [build step 1](#reproduce-the-phase-7-local-bundler-and-cli-demo) with Node 26 and the listed toolchains. Leave loopback ports 8545, 3000, 8080 and 4173 free. Run `.\scripts\demo_up.ps1` in PowerShell or `./scripts/demo_up.sh` on POSIX. Windows uses WSL Ubuntu. For native POSIX, see the [bridge prerequisites](apps/bridge/README.md).
+
+Open the printed URL (default `http://127.0.0.1:4173/`). The bridge serves the web UI and starts with no automatic account creation. Use a fresh profile each launch. Create a mode B account, register its ML-DSA key, migrate to Hybrid, send test ETH, then configure a guardian and rotate the key. These operations use real local UserOperations on Anvil chain 31337 after deployment. The Phase 8 gas defaults are built in.
+
+Use disposable funds only. Keep the loopback URL and per-launch token private. Signing keys stay outside the browser. Press **Ctrl+C** to drain requests and stop the bridge, temporary signer and stack. The chain and ML-DSA keys are temporary. Local profiles and ECDSA keystore files persist.
+
+For a standalone bridge, start [the local stack and signer](bundler/README.md#run-the-cli-demo), set `QS_SIGNER_ENDPOINT` and `QS_SIGNER_TOKEN_FILE`, then run from the repository root. In a second terminal replace `TOKEN` with the printed token. An absent profile returns `PROFILE_NOT_FOUND`.
+
+```sh
+npx tsc -p apps/bridge
+node apps/bridge/index.ts
+# Second terminal (use curl.exe in Windows PowerShell)
+curl -H "x-qs-token: TOKEN" "http://127.0.0.1:4173/status?profile=demo"
+```

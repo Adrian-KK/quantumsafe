@@ -1,0 +1,48 @@
+# Local demo bridge
+
+Use a private checkout and [build the project](../../README.md#reproduce-the-phase-7-local-bundler-and-cli-demo) first. Launch `.\scripts\demo_up.ps1` or `./scripts/demo_up.sh`. Open the printed URL and keep the token private. Ctrl+C drains pending transactions and stops the temporary stack. Use PowerShell on Windows. If a Windows terminal suppresses Ctrl+C, Node also handles Ctrl+Break. Choose a new profile each time because the chain and temporary ML-DSA signer start fresh while the CLI profiles and ECDSA keys persist.
+
+The launcher uses the Phase 7 Ubuntu launcher when Windows or `wsl.exe` is available. Native POSIX needs Node 26, a native signer binary, the same contract outputs and fixture, Python 3, `cast` on PATH, and the [pinned Anvil and Rundler](../../bundler/README.md#start-and-check-rundler). Set `ANVIL_BIN` and `RUNDLER_BIN` to absolute executable paths if they differ from the Python launcher's defaults. The demo uses the ADR009 profile on ports 8545, 3000 and 8080 and a temporary signer with a 3600-second TTL.
+
+## Requests
+
+Use the same origin as the page. All API calls require `x-qs-token`. POST requests require an `application/json` object of at most 16 KiB. Send `{}` for defaults. Every route accepts an optional `profile` (default `demo`). Use 1–64 lowercase letters, digits, underscores or hyphens starting with a letter or digit, avoiding reserved Windows device names. Extra fields are rejected.
+
+| Method and path | Body besides profile | Result |
+| --- | --- | --- |
+| POST /account/create | `{"mode":"B","deploy":true}` (defaults, A also supported) | Account prediction or funded deployment and public state |
+| GET /status?profile=demo | No body | Current profile and chain state |
+| POST /register | `{}` | Candidate registration and preparation receipts |
+| POST /migrate | `{}` | Policy transition |
+| POST /send | `{"to":"0x000000000000000000000000000000000000beef","valueWei":"1000000000000000"}` | Execution receipt |
+| POST /guardian | `{"index":0,"algorithm":"ml-dsa-44"}` | Guardian update, index 0, 1 or 2 |
+| POST /rotate | `{"algorithm":"ml-dsa-44"}` | Signing key rotation |
+
+Guardian and rotate default to `ml-dsa-44` and also accept `ecdsa` where policy permits. The signer generates new ML-DSA keys for these operations. The browser cannot provide keys, file paths or handles.
+
+```sh
+# Use the token printed by the launcher in place of TOKEN.
+curl -H 'x-qs-token: TOKEN' -H 'Content-Type: application/json' \
+  --data '{"profile":"alice"}' http://127.0.0.1:4173/account/create
+curl -H 'x-qs-token: TOKEN' 'http://127.0.0.1:4173/status?profile=alice'
+```
+
+Success is the CLI JSON object. Bigints are decimal strings. A status response includes fields like `{"profile":"alice","deployed":true,"mode":"LEGACY","nonce":"0"}` (excerpt). Send returns a receipt with transaction and UserOperation hashes, block, gas used, success, mode and both nonces. Management calls return `operation`, `before`, `after`, `preparation` (receipts with a part label) and `receipt`. Allow several minutes for proofs. Inspect status before retrying a disconnected request because a submitted operation continues.
+
+Errors include a code and reason, for example HTTP 404 with `{"code":"PROFILE_NOT_FOUND","reason":"Create or import the local account profile first."}`. Validation uses 400, oversized bodies 413, wrong media type 415, missing or invalid token 401, forbidden host or origin 403, conflicts 409 and unavailable services 502/503. Public receipt details may accompany execution errors.
+
+## Trust boundary and configuration
+
+The server binds only to 127.0.0.1. Host must be that address or localhost with the listening port. Origin, when supplied, must match the HTTP origin of the request. No CORS access is enabled. Static assets require no token. The index page carries the token in the `__QS_BRIDGE_TOKEN__` placeholder or a `qs-bridge-token` meta tag. Read the meta tag with `document.querySelector('meta[name="qs-bridge-token"]').content`. Only serve trusted UI code. Any local client able to read the page can act on local profiles. This protects against cross-site browser requests, not other local users. Never expose the server through a proxy or use real funds.
+
+From the repository root, run `node apps/bridge/index.ts` against existing local services. The standalone server checks Anvil chain 31337 and EntryPoint v0.7 at startup. Mutations are serialized and each checks the bundler. Status can run concurrently. The CLI keystore uses `.quantumsafe-local/`. Both launch modes discard `QS_ECDSA_KEY` and `QS_NEW_ECDSA_KEY`.
+
+| Environment variable | Use |
+| --- | --- |
+| `QS_BRIDGE_PORT` | HTTP port, default 4173 |
+| `QS_BRIDGE_TOKEN` | Optional fresh hex token of at least 32 bytes. Normally generated per launch. Standalone prints only generated tokens. |
+| `QS_SIGNER_BIN` | Demo signer executable, default `target/debug/quantumsafe-mldsa` with .exe on Windows |
+| `QS_RPC_URL`, `QS_BUNDLER_URL` | Standalone HTTP endpoints on 127.0.0.1, default ports 8545 and 3000 respectively |
+| `QS_SIGNER_ENDPOINT`, `QS_SIGNER_TOKEN_FILE` | Standalone signer at 127.0.0.1:port and private session token file. Set both for signing or omit both for status. The launcher wires its own signer. |
+
+Run `npx tsc -p apps/bridge` and `node --test apps/bridge/bridge.test.ts` from the root. Unit tests use fake actions and need no running chain.
