@@ -36,7 +36,7 @@ const Q = new URLSearchParams(location.search);
 const PROFILE = Q.get("profile") || "default";
 const ZERO_HASH_RE = /^0x0*$/i;
 const GUARDIAN_SLOTS = 3;
-const POLL_MS = 5000, PROBE_MS = 2500, GET_TIMEOUT_MS = 10000, POST_TIMEOUT_MS = 300000;
+const POLL_MS = 5000, PROBE_MS = 2500, GET_TIMEOUT_MS = 10000, POST_TIMEOUT_MS = 900000;
 let env = "mock";        // mock | live
 let bridgeSeen = false;  // 是否探测到本地桥（mock 模式下决定是否显示「切到真实本地链」）
 let liveGen = 0;         // 模式切换代数：切换后丢弃过期的异步结果
@@ -202,8 +202,9 @@ function toast(msg) {
 
 /* ---------- 本地桥 API ---------- */
 function getToken() {
+  if (typeof window.__QS_BRIDGE_TOKEN__ === "string" && window.__QS_BRIDGE_TOKEN__) return window.__QS_BRIDGE_TOKEN__;
   if (typeof window.__QS_TOKEN__ === "string" && window.__QS_TOKEN__) return window.__QS_TOKEN__;
-  const m = document.querySelector('meta[name="qs-token"]');
+  const m = document.querySelector('meta[name="qs-bridge-token"]') || document.querySelector('meta[name="qs-token"]');
   if (m && m.content) return m.content;
   return Q.get("token") || "";
 }
@@ -900,7 +901,7 @@ function doSendLive() {
   const v = validateSendLive(d.to, d.amtStr); // 确认时再校验（余额可能已被轮询更新）
   if (v.error) { showSendError(v.error); return; }
   const signerIds = d.signerIds.slice();
-  runOp({ op: "send", path: "/send", body: { to: d.to, value: v.wei }, cn: `发送 ${d.amtStr} ETH → ${short(d.to)}`,
+  runOp({ op: "send", path: "/send", body: { to: d.to, valueWei: v.wei }, cn: `发送 ${d.amtStr} ETH → ${short(d.to)}`,
     after: (res, r) => {
       state.sendResult = { to: d.to, amt: d.amtStr, tx: r.txHash || r.transactionHash, gas: r.actualGasUsed,
         block: r.blockNumber, signers: signerIds };

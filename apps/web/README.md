@@ -36,7 +36,7 @@ python3 -m http.server 8000 --directory apps/web
 | `?live=1` | 强制 live。连不上桥时显示「连接中断，正在重试」，每 5 秒重试一次 |
 | `?token=…` | token 的第三来源 |
 
-token 按以下顺序读取：`window.__QS_TOKEN__` → `<meta name="qs-token" content="…">` → `?token=`。每个请求都带 `X-QS-Token` 头（没有 token 时不带）。
+token 按以下顺序读取：`window.__QS_BRIDGE_TOKEN__` → `<meta name="qs-bridge-token" content="…">` → `?token=`。每个请求都带 `X-QS-Token` 头（没有 token 时不带）。
 
 自动探测的判定规则：拿到 JSON（200，或带 code 的错误 JSON）就进入 live；网络失败、超时或返回 HTML 就回退 mock。
 
@@ -50,7 +50,7 @@ token 按以下顺序读取：`window.__QS_TOKEN__` → `<meta name="qs-token" c
 | 启用双签（registered → Hybrid） | `POST /migrate` | `{profile}` |
 | 卸下 ECDSA（Hybrid → PQ，红边确认） | `POST /migrate` | `{profile}` |
 | 轮换 ML-DSA（红边确认） | `POST /rotate` | `{profile, algorithm:"ml-dsa-44"}` |
-| 发送（独立确认步） | `POST /send` | `{profile, to, value}`（value 为 wei 十进制字符串，用 BigInt 换算） |
+| 发送（独立确认步） | `POST /send` | `{profile, to, valueWei}`（value 为 wei 十进制字符串，用 BigInt 换算） |
 | 添加 Guardian | `POST /guardian` | `{profile, index, algorithm:"ml-dsa-44"}`（index 取第一个未配置的槽位） |
 
 非 2xx 的错误会解析 `{code, reason}`，也兼容 `{error}` 和纯文本，界面上显示「reason + code」。已知错误码 PQ_GUARDIANS_NOT_READY 会附带「去 Guardian 页」入口。
