@@ -1,0 +1,202 @@
+import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import { once } from "node:events";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { request } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { RpcTransportError } from "../../packages/sdk/bundler/index.ts";
+import { SignerError } from "../../packages/sdk/signer/index.ts";
+import { CliError } from "../cli/local.ts";
+import { createBridge } from "./bridge.ts";
+import { configuration } from "./config.ts";
+
+const token = randomBytes(32).toString("hex");
+const auth = { "x-qs-token": token };
+const to = "0x000000000000000000000000000000000000beef";
+
+async function fixture(t: TestContext) {
+  const webRoot = await mkdtemp(join(tmpdir(), "qs-bridge-"));
+  const calls: unknown[][] = [];
+  const record = async (...args: unknown[]): Promise<unknown> => {
+    calls.push(args);
+    return { receipt: { success: true, actualGasUsed: 12345678901234567890n } };
+  };
+  const actions: Parameters<typeof createBridge>[0]["actions"] = { create: record, status: record, send: record, manage: record };
+  const deps = { token, webRoot, actions, assertBundler: async (): Promise<void> => { calls.push(["check"]); } };
+  const bridge = createBridge(deps);
+  t.after(async () => {
+    await bridge.stop();
+    await rm(webRoot, { recursive: true, force: true });
+  });
+  bridge.server.listen(0, "127.0.0.1");
+  await once(bridge.server, "listening");
+  const addr = bridge.server.address();
+  assert(addr && typeof addr === "object");
+  const { port } = addr;
+  function call(path: string, headers: Record<string, string> = auth, data?: string) {
+    return new Promise<{ status: number; text: string }>((resolve, reject) => {
+      const req = request({ host: "127.0.0.1", port, method: data === undefined ? "GET" : "POST", path, headers }, res => {
+        assert.equal(res.headers["cache-control"], "no-store");
+        assert.equal(res.headers["access-control-allow-origin"], undefined);
+        let text = "";
+        res.setEncoding("utf8").on("data", chunk => { text += chunk; });
+        res.on("end", () => resolve({ status: res.statusCode!, text }));
+      });
+      req.on("error", reject);
+      req.end(data);
+    });
+  }
+  const post = (path: string, body: unknown = {}) =>
+    call(path, { ...auth, "content-type": "application/json" }, JSON.stringify(body));
+  return { webRoot, port, call, post, calls, actions, deps, stop: bridge.stop };
+}
+
+test("require token on reads and writes, match Host and Origin even on static pages", async t => {
+  const { call, port, calls } = await fixture(t);
+  for (const headers of [{}, { "x-qs-token": "0".repeat(64) }]) {
+    assert.equal((await call("/status", headers)).status, 401);
+    assert.equal((await call("/register", headers, "{}")).status, 401);
+  }
+  for (const path of ["/", "/status"]) {
+    for (const headers of [{ host: "evil.test:" + port }, { origin: "null" }, { origin: "http://localhost:" + port }]) {
+      assert.equal((await call(path, { ...auth, ...headers })).status, 403);
+    }
+  }
+  assert.deepEqual(calls, []);
+  const host = "localhost:" + port;
+  assert.equal((await call("/status", { ...auth, host, origin: "http://" + host })).status, 200);
+});
+
+test("strict body and query validation precedes any RPC", async t => {
+  const { call, post, calls } = await fixture(t);
+  for (const field of ["ecdsaKey", "privateKey", "mldsaHandle", "newEcdsaFile", "file", "extra", "__proto__"]) {
+    assert.equal((await post("/account/create", { [field]: "secret" })).status, 400);
+  }
+  for (const [path, body] of [
+    ["/register", null], ["/register", []], ["/register", { profile: null }], ["/register", { profile: "../test" }],
+    ["/account/create", { deploy: "true" }], ["/account/create", { mode: "C" }], ["/rotate", { algorithm: "rsa" }],
+    ["/guardian", { index: "0" }], ["/guardian", { index: 3 }], ["/guardian", {}], ["/migrate?key=x", {}],
+    ["/send", { to, valueWei: 1 }], ["/send", { to, valueWei: "-1" }], ["/send", { to, valueWei: "9".repeat(78) }],
+    ["/send", { to: "oops", valueWei: "0" }],
+  ] as const) assert.equal((await post(path, body)).status, 400);
+  for (const query of ["?profile=a&profile=b", "?profile=", "?ecdsaFile=x"]) {
+    assert.equal((await call("/status" + query)).status, 400);
+  }
+  assert.equal((await call("/send", auth, "{}")).status, 415);
+  assert.equal((await call("/send", { ...auth, "content-type": "application/json" }, "{")).status, 400);
+  assert.equal((await post("/send", "x".repeat(16384))).status, 413);
+  assert.equal((await post("/unknown")).status, 404);
+  assert.deepEqual(calls, []);
+});
+
+test("forward validated intent only and serialize CLI results without a wrapper", async t => {
+  const { post, call, calls } = await fixture(t);
+  const result = await post("/account/create");
+  assert.equal(result.status, 200);
+  assert.deepEqual(JSON.parse(result.text), { receipt: { success: true, actualGasUsed: "12345678901234567890" } });
+  await call("/status?profile=alice");
+  await post("/send", { to, valueWei: "21" });
+  await post("/register");
+  await post("/migrate");
+  await post("/guardian", { index: 0 });
+  await post("/rotate", { algorithm: "ecdsa" });
+  assert.deepEqual(calls, [
+    ["check"], ["demo", "B", true, {}], ["alice"], ["check"], ["demo", to, 21n, {}],
+    ["check"], ["register", "demo", {}], ["check"], ["migrate", "demo", {}],
+    ["check"], ["guardian", "demo", { index: 0, algorithm: "ml-dsa-44" }],
+    ["check"], ["rotate", "demo", { algorithm: "ecdsa" }],
+  ]);
+});
+
+test("map safe CLI errors, hide internal messages and recover the queue", async t => {
+  const { call, post, actions, deps } = await fixture(t);
+  actions.status = async () => { throw new CliError("PROFILE_NOT_FOUND", "Create a profile."); };
+  const result = await call("/status");
+  assert.equal(result.status, 404);
+  assert.deepEqual(JSON.parse(result.text), { code: "PROFILE_NOT_FOUND", reason: "Create a profile." });
+  deps.assertBundler = async () => { throw new RpcTransportError("eth_supportedEntryPoints", "network"); };
+  assert.equal((await post("/register")).status, 503);
+  deps.assertBundler = async () => {};
+  actions.manage = async () => { throw new CliError("POLICY_MODE", "Wrong mode.", { nonceBefore: 1n }); };
+  const conflict = await post("/register");
+  assert.equal(conflict.status, 409);
+  assert.deepEqual(JSON.parse(conflict.text), { code: "POLICY_MODE", reason: "Wrong mode.", nonceBefore: "1" });
+  actions.manage = async () => { throw new SignerError("transport"); };
+  assert.equal((await post("/rotate")).status, 503);
+  actions.manage = async () => { throw new Error("/secret/" + token); };
+  const failure = await post("/register");
+  assert.equal(failure.status, 500);
+  assert(!failure.text.includes(token) && !failure.text.includes("secret"));
+  assert.equal((await post("/account/create")).status, 200);
+});
+
+test("serve only safe assets, inject meta or replace placeholder", async t => {
+  const { call, webRoot } = await fixture(t);
+  const index = join(webRoot, "index.html");
+  await writeFile(index, "<head></head>");
+  await writeFile(join(webRoot, "app.js"), "ok");
+  await writeFile(join(webRoot, ".secret.js"), "private");
+  assert.deepEqual(await call("/", {}), { status: 200, text: '<head><meta name="qs-bridge-token" content="' + token + '">\n</head>' });
+  await writeFile(index, '<meta content="__QS_BRIDGE_TOKEN__">');
+  assert.equal((await call("/index.html", {})).text, '<meta content="' + token + '">');
+  assert.deepEqual(await call("/app.js?v=1", {}), { status: 200, text: "ok" });
+  for (const path of ["/../package.json", "/%2e%2e/app.js", "/foo/../app.js", "/..%5capp.js", "/.secret.js",
+    "//app.js", "/%00", "/app.js:stream", "/foo/", "/%ZZ"]) assert.equal((await call(path, {})).status, 404);
+});
+
+test("queue mutations through completion, allow concurrent status", { timeout: 5000 }, async t => {
+  const { post, call, actions } = await fixture(t);
+  const started = Promise.withResolvers<void>();
+  const release = Promise.withResolvers<void>();
+  const order: string[] = [];
+  actions.manage = async (op: string) => {
+    order.push(op);
+    if (op === "register") { started.resolve(); await release.promise; }
+    order.push(op + " done");
+    return {};
+  };
+  const first = post("/register");
+  await started.promise;
+  const second = post("/migrate");
+  try {
+    assert.equal((await call("/status")).status, 200);
+    assert.deepEqual(order, ["register"]);
+  } finally { release.resolve(); }
+  await Promise.all([first, second]);
+  assert.deepEqual(order, ["register", "register done", "migrate", "migrate done"]);
+});
+
+test("scrub ECDSA sources and issue independent 32-byte launch tokens", () => {
+  delete process.env.QS_BRIDGE_TOKEN;
+  process.env.QS_ECDSA_KEY = process.env.QS_NEW_ECDSA_KEY = "unused";
+  const first = configuration();
+  assert.equal(process.env.QS_ECDSA_KEY, undefined);
+  assert.equal(process.env.QS_NEW_ECDSA_KEY, undefined);
+  assert.match(first.token, /^[a-f0-9]{64}$/u);
+  assert.notEqual(first.token, configuration().token);
+});
+
+test("shutdown drains an accepted mutation even if the client disconnects", { timeout: 5000 }, async t => {
+  const { port, actions, stop } = await fixture(t);
+  const accepted = Promise.withResolvers<void>();
+  const release = Promise.withResolvers<void>();
+  let finished = false;
+  actions.manage = async () => {
+    accepted.resolve();
+    await release.promise;
+    finished = true;
+    return {};
+  };
+  const req = request({ host: "127.0.0.1", port, method: "POST", path: "/register",
+    headers: { ...auth, "content-type": "application/json" } });
+  req.on("error", () => {});
+  req.end("{}");
+  await accepted.promise;
+  req.destroy();
+  const draining = stop().then(() => assert(finished));
+  setImmediate(() => release.resolve());
+  await draining;
+});
