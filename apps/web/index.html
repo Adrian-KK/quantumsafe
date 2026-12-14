@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuantumSafe · 我的钥匙圈</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%94%91</text></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-ring" aria-hidden="true">🔑</span><div><strong>QuantumSafe</strong><small>我的钥匙圈 · 演示层（mock）</small></div></div>
+  <div class="top-meta">
+    <div class="top-acct"><span id="topName">日常账户</span><strong id="topBalance">1.284 ETH</strong></div>
+    <span id="modeBadge" class="badge">Legacy</span>
+    <button id="topSend" class="btn btn-sun" type="button">发送</button>
+  </div>
+</header>
+
+<section class="demo-bar" aria-label="演示状态切换">
+  <span>演示状态一键切换：</span>
+  <div class="seg" role="group" aria-label="mock 三状态">
+    <button type="button" data-demo="legacy">Legacy</button>
+    <button type="button" data-demo="hybrid">Hybrid</button>
+    <button type="button" data-demo="pq">PQ</button>
+  </div>
+  <span class="demo-note">mock 数据 · 不接私钥 · 不真实签名 · 不上链</span>
+</section>
+
+<main class="layout">
+  <!-- 左：对象区 -->
+  <section class="objects" aria-label="账户与钥匙圈">
+    <article id="accountCard" class="account-card selected" tabindex="0">
+      <div class="acct-head"><span class="acct-avatar" aria-hidden="true">日</span>
+        <div><h1 id="acctName">日常账户</h1><p class="mono" id="acctAddrShort"></p></div>
+        <span id="acctMode" class="badge">Legacy</span></div>
+      <p class="balance"><span id="acctBalance">1.284</span> <small>ETH</small></p>
+      <p id="whoLine" class="who"></p>
+    </article>
+
+    <h2 class="section-title">钥匙圈 <small>数钥匙，就知道谁能动这笔钱</small></h2>
+    <div id="keyring" class="keyring"></div>
+
+    <h2 class="section-title">Guardian 守护人 <small id="guardianCount"></small></h2>
+    <div id="guardianStrip" class="guardian-strip"></div>
+    <p id="guardianWarn" class="warn" hidden></p>
+  </section>
+
+  <!-- 右：检查器 -->
+  <section class="inspector" aria-label="检查器">
+    <nav class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="account" class="active">账户状态</button>
+      <button type="button" role="tab" data-tab="send">发送</button>
+      <button type="button" role="tab" data-tab="guardian">Guardian</button>
+    </nav>
+    <div id="panel"></div>
+    <footer class="inspector-foot">
+      <div id="modePath" class="mode-path" aria-label="迁移进度 ModePath"></div>
+      <p class="foot-note">演示层：所有操作均为 mock 模拟，不接私钥、不真实签名、不上链。gas 为占位标注（T5 实测口径，待 Phase 8 benchmark 校准）。</p>
+    </footer>
+  </section>
+</main>
+
+<!-- 防错确认 -->
+<div id="confirmOverlay" class="overlay" hidden>
+  <div class="confirm-sheet" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle"></h2>
+    <p id="confirmBody"></p>
+    <div class="before-after">
+      <div><h3>操作前</h3><div id="beforeRing" class="mini-ring"></div></div>
+      <div class="ba-arrow" aria-hidden="true">→</div>
+      <div><h3>操作后</h3><div id="afterRing" class="mini-ring"></div></div>
+    </div>
+    <label class="fp-label">请输入 4 位指纹 <strong class="mono" id="fpExpected"></strong> 以确认
+      <input id="fpInput" class="mono" maxlength="4" autocomplete="off" placeholder="例如 A3F9" aria-label="输入 4 位指纹">
+    </label>
+    <p id="fpError" class="warn" hidden>指纹不一致，请重新输入。</p>
+    <div class="row-end">
+      <button type="button" id="confirmCancel" class="btn btn-ghost">取消</button>
+      <button type="button" id="confirmOk" class="btn btn-danger" disabled>确认执行（mock）</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
