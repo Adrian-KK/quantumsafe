@@ -185,7 +185,7 @@ export class Actions {
           const budget = { ...sign, gas: { ...sign.gas, callGasLimit: 250_000n } };
           return command === "rotate"
             ? complete(await orchestrator.rotateKey(key, budget), { ecdsaAddress: newSigner.address })
-            : complete(await orchestrator.configureGuardian(input.index!, key, budget));
+            : complete(await orchestrator.configureGuardian(input.index!, key, budget), guardianBinding(null));
         });
       }
       const candidate = input.keyHandle ?? (command === "register" ? profile.mldsaKeyHandle : undefined);
@@ -199,7 +199,14 @@ export class Actions {
       const binding = { mldsaKeyHandle: key.keyHandle, mldsaPkHash: pkHash };
       if (command === "register") return complete(await orchestrator.registerCandidate(key.keyHandle, sign), binding, preparation);
       if (command === "rotate") return complete(await orchestrator.rotateKey(replacement, sign), binding, preparation);
-      return complete(await orchestrator.configureGuardian(input.index!, replacement, sign), undefined, preparation);
+      return complete(await orchestrator.configureGuardian(input.index!, replacement, sign),
+        guardianBinding({ keyHandle: key.keyHandle, pkHash }), preparation);
+
+      function guardianBinding(key: { keyHandle: string; pkHash: RpcHex } | null) {
+        const guardianKeys = profile.guardianKeys?.slice() ?? [null, null, null];
+        guardianKeys[input.index!] = key;
+        return { guardianKeys };
+      }
     });
   }
 

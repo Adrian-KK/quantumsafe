@@ -2,7 +2,7 @@
 
 > **Research prototype, not for real assets.** Use disposable keys and local test funds only. No mainnet use or formal audit.
 
-QuantumSafe is an ERC-4337 smart account for studying migration from ECDSA through Hybrid (ECDSA **and** ML-DSA-44) to Post-Quantum (ML-DSA-44). Phase 7 demonstrates both key storage modes through a CLI and a self-hosted Rundler. Wallet UI design is shelved. Recovery execution remains disabled.
+QuantumSafe is an ERC-4337 smart account for studying migration from ECDSA through Hybrid (ECDSA **and** ML-DSA-44) to Post-Quantum (ML-DSA-44). Phase 7 demonstrates both key storage modes through a CLI and a self-hosted Rundler. Phase 9R adds PQ recovery to the local web demo.
 
 [Phase 7 results](docs/phase7-acceptance-report.md) · [Migration](docs/migration.md) · [Recovery design](docs/recovery-design.md) · [Specification](docs/archive/phase1/QuantumSafe_Project_Spec_v2.0.md)
 
@@ -39,7 +39,18 @@ Complete [build step 1](#reproduce-the-phase-7-local-bundler-and-cli-demo) with 
 
 Open the printed URL (default `http://127.0.0.1:4173/?profile=demo`). The bridge serves the web UI and starts with no automatic account creation. Use a fresh profile each launch, for example `?profile=demo-2` on the next run. Create a mode B account, register its ML-DSA key, migrate to Hybrid, send test ETH, then configure a guardian and rotate the key. These operations use real local UserOperations on Anvil chain 31337 after deployment. The Phase 8 gas defaults are built in.
 
-Hybrid guardian/rotate operations each take roughly two minutes locally (three ML-DSA UserOperations); allow time when demonstrating. A static mock preview of the UI (no chain, no signing) is at https://adrian-kk.github.io/quantumsafe-demo/ .
+Hybrid guardian/rotate operations each take several minutes locally (three ML-DSA UserOperations). Allow at least six minutes per guardian on slower machines. A static mock preview of the UI (no chain, no signing) is at https://adrian-kk.github.io/quantumsafe-demo/ .
+
+**Recover a PQ account**
+
+1. In the same live session, configure three distinct ML-DSA guardians in Hybrid, then remove ECDSA to enter PQ. Send once to exercise the original key.
+2. Open **账户恢复** and simulate loss. The bridge refuses main-key sends and management for this profile. This is a local flag, without cryptographic erasure.
+3. Start recovery. Guardians 0 and 1 approve a replacement and start the **48-hour** timelock. The [bridge](apps/bridge/README.md) embeds the [gas-only relayer](apps/relayer/README.md) to simulate each recovery call before sending. Direct calls to the account remain possible.
+4. Fast-forward local Anvil chain time or wait for the execution window. Finalize and send with the new key. Alternatively, two guardians can cancel or anyone can expire an overdue request.
+
+One temporary signer plays the main key, all guardians and the replacement in this demo. Real guardians are independent operators who sign locally. Effective strength is `min(main-key policy, Guardian threshold scheme)`. Fast-forward affects the whole local chain only. The real default delay remains 48 hours.
+
+From the built Windows checkout with demo ports free, run `node scripts/phase9_recovery_e2e.ts --shots` (allow 15–30 minutes). This starts and stops its own WSL stack. Python Playwright and installed Chrome are needed only for `--shots`. Evidence goes to `../phase9r-out/e2e-m3.json` and `../phase9r-out/shots/`. Set `QS_E2E_OUT` to choose a different output directory.
 
 Use disposable funds only. Keep the loopback URL and per-launch token private. Signing keys stay outside the browser. The temporary signer generates and holds the ML-DSA private keys. The demo offers no backup or export. Press **Ctrl+C** to drain requests and stop the bridge, signer and stack. This destroys the ML-DSA keys and discards the local chain. Local profiles and ECDSA keystore files persist.
 

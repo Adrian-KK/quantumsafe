@@ -8,8 +8,14 @@ import { join } from "node:path";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
 import { RpcTransportError } from "../../packages/sdk/bundler/index.ts";
+import { snapshot, zeroAddress } from "../../packages/sdk/migration/fixtures.test-helper.ts";
+import { buildRecoveryRequest, encodeRecoveryState } from "../../packages/sdk/recovery/index.ts";
+import { hex, word, ZERO_WORD } from "../../packages/sdk/userop/abi.ts";
 import { SignerError } from "../../packages/sdk/signer/index.ts";
-import { CliError } from "../cli/local.ts";
+import { Actions } from "../cli/actions.ts";
+import { Chain, entryPoint } from "../cli/chain.ts";
+import { CliError, parseProfile } from "../cli/local.ts";
+import { createRecovery } from "./recovery.ts";
 import { createBridge } from "./bridge.ts";
 import { configuration } from "./config.ts";
 
@@ -31,7 +37,10 @@ async function fixture(t: TestContext) {
       return { mode: "LEGACY", deployed: true };
     },
   };
-  const deps = { token, webRoot, actions, assertBundler: async (): Promise<void> => { calls.push(["check"]); } };
+  const recovery: Parameters<typeof createBridge>[0]["recovery"] = {
+    status: record, mutate: record, isLost: () => false,
+  };
+  const deps = { token, webRoot, actions, recovery, assertBundler: async (): Promise<void> => { calls.push(["check"]); } };
   const bridge = createBridge(deps);
   t.after(async () => {
     await bridge.stop();
@@ -210,6 +219,128 @@ test("queue mutations through completion, allow concurrent status", { timeout: 5
   assert.equal((await first).status, 200);
   assert.equal((await second).status, 200);
   assert.deepEqual(order, ["register", "register done", "migration status", "migrate", "migrate done"]);
+});
+
+test("recovery routes require tokens and reject extra fields before any RPC", async t => {
+  const { call, post, calls } = await fixture(t);
+  assert.equal((await call("/recovery/status", {})).status, 401);
+  for (const query of ["?profile=alice&profile=bob", "?account=x", "?profile=../test"]) {
+    assert.equal((await call("/recovery/status" + query)).status, 400);
+  }
+  for (const action of ["simulate-lost", "start", "finalize", "cancel", "expire", "time-warp"]) {
+    const path = "/recovery/" + action;
+    assert.equal((await call(path, {}, "{}")).status, 401);
+    assert.equal((await post(path, { keyHandle: "forbidden" })).status, 400);
+    assert.equal((await post(path + "?profile=alice")).status, 400);
+    if (action !== "time-warp") assert.equal((await post(path, { seconds: 1 })).status, 400);
+  }
+  for (const seconds of [undefined, null, 0, -1, 0.5, "1", 2592002]) {
+    assert.equal((await post("/recovery/time-warp", { seconds })).status, 400);
+  }
+  assert.deepEqual(calls, []);
+  assert.equal((await call("/recovery/status?profile=alice")).status, 200);
+  for (const action of ["start", "finalize", "cancel", "expire"]) {
+    assert.equal((await post("/recovery/" + action)).status, 200);
+  }
+  assert.equal((await post("/recovery/time-warp", { seconds: 172801 })).status, 200);
+  assert.deepEqual(calls, [["alice"], ["demo", "start", undefined], ["demo", "finalize", undefined],
+    ["demo", "cancel", undefined], ["demo", "expire", undefined], ["demo", "time-warp", 172801]]);
+});
+
+test("loss applies in queue order to this profile's send and management only", async t => {
+  const { post, deps, calls } = await fixture(t);
+  const lost = new Set<string>();
+  const started = Promise.withResolvers<void>(), release = Promise.withResolvers<void>();
+  deps.recovery.isLost = name => lost.has(name);
+  deps.recovery.mutate = async (name, action) => {
+    if (action === "simulate-lost") {
+      started.resolve();
+      await release.promise;
+      lost.add(name);
+    }
+    if (action === "finalize") lost.delete(name);
+    return {};
+  };
+  const simulate = post("/recovery/simulate-lost");
+  await started.promise;
+  const send = post("/send", { to, valueWei: "1" });
+  release.resolve();
+  assert.equal((await simulate).status, 200);
+  assert.equal(JSON.parse((await send).text).code, "MAIN_KEY_LOST");
+  for (const path of ["/guardian", "/rotate", "/register", "/migrate"]) {
+    const body = path === "/guardian" ? { index: 0 } : path === "/migrate" ? { expectedMode: "HYBRID" } : {};
+    assert.equal(JSON.parse((await post(path, body)).text).code, "MAIN_KEY_LOST");
+  }
+  assert.deepEqual(calls, []);
+  assert.equal((await post("/send", { profile: "other", to, valueWei: "1" })).status, 200);
+  assert.equal((await post("/recovery/start")).status, 200);
+  assert.equal((await post("/recovery/finalize")).status, 200);
+  assert.equal((await post("/send", { to, valueWei: "1" })).status, 200);
+});
+
+test("time travel fails closed off Anvil 31337 before any write", async t => {
+  const { post, deps } = await fixture(t);
+  const chain = new Chain("http://127.0.0.1:8545", "http://127.0.0.1:3000");
+  deps.recovery = createRecovery(new Actions(chain));
+  const methods: string[] = [];
+  for (const [id, client] of [["0x1", "anvil/v1"], ["0x7a69", "other"]]) {
+    chain.rpc.call = async method => {
+      methods.push(method);
+      return method === "eth_chainId" ? id : method === "web3_clientVersion" ? client : "0x01";
+    };
+    const res = await post("/recovery/time-warp", { seconds: 1 });
+    assert.equal(res.status, 503);
+    assert.equal(JSON.parse(res.text).code, "LOCAL_ANVIL_REQUIRED");
+  }
+  assert.ok(methods.every(m => ["eth_chainId", "web3_clientVersion", "eth_getCode"].includes(m)));
+});
+
+test("legacy profiles stay readable, recovery bindings are strict and stay out of bridge JSON", async t => {
+  const { actions, post } = await fixture(t);
+  const legacy = { account: to, entryPoint, chainId: "0x7a69", factory: to, validator: to,
+    storageMode: "B", ecdsaAddress: to, mldsaPkHash: "0x" + "11".repeat(32), mldsaKeyHandle: "12".repeat(16) };
+  assert.deepEqual(parseProfile(legacy), legacy);
+  const key = { keyHandle: "34".repeat(16), pkHash: legacy.mldsaPkHash };
+  const bound = { ...legacy, guardianKeys: [key, null, null] };
+  assert.deepEqual(parseProfile(bound), bound);
+  assert.throws(() => parseProfile({ ...legacy, guardianKeys: [{ ...key, secret: "no" }, null, null] }));
+  assert.throws(() => parseProfile({ ...bound, pendingRecovery: { keyHandle: key.keyHandle, request: {}, approvals: 0 } }));
+  actions.create = async () => ({ ...bound, pendingRecovery: { keyHandle: key.keyHandle } });
+  const { text } = await post("/account/create");
+  assert.doesNotMatch(text, /guardianKeys|pendingRecovery|keyHandle/i);
+});
+
+test("missing guardians and an unconfirmed finalize leave the lost key blocked and unmodified", async t => {
+  const { deps, post, call } = await fixture(t);
+  const chain = new Chain("http://127.0.0.1:8545", "http://127.0.0.1:3000");
+  const actions = new Actions(chain);
+  const wallet = snapshot(3, zeroAddress, hex(word(42)), 1n);
+  const profile = parseProfile({ account: wallet.account, entryPoint: wallet.entryPoint, chainId: "0x7a69", factory: to,
+    validator: to, storageMode: "A", ecdsaAddress: to, mldsaPkHash: wallet.registry.publicKeyHash, mldsaKeyHandle: "12".repeat(16) });
+  actions.profile = async () => profile;
+  chain.read = async () => wallet;
+  let nonce = 0;
+  chain.rpc.call = async (method, args) => {
+    if (method === "eth_getBlockByHash") return { timestamp: "0x1" };
+    assert.equal(method, "eth_call");
+    assert.deepEqual(args[1], { blockHash: wallet.blockHash, requireCanonical: true });
+    return (args[0] as { data: string }).data === encodeRecoveryState()
+      ? hex(Buffer.concat([word(nonce), Buffer.alloc(96)])) : hex(word(172800));
+  };
+  deps.recovery = createRecovery(actions);
+  assert.equal(JSON.parse((await post("/recovery/start")).text).code, "GUARDIANS_NOT_RECORDED");
+  assert.equal((await post("/recovery/simulate-lost")).status, 200);
+  const request = buildRecoveryRequest(wallet,
+    { recoveryNonce: 0n, queuedDigest: ZERO_WORD, executeAfter: 0, queuedValidUntil: 0 },
+    hex(word(43)), { validAfter: 1, validUntil: 500000 }, 1, 172800);
+  profile.pendingRecovery = { keyHandle: "34".repeat(16), request, approvals: 1 };
+  const status = JSON.parse((await call("/recovery/status")).text);
+  assert.equal(status.phase, "collecting");
+  assert.equal(status.approvals, 1);
+  nonce = 1; // Cancellation also consumes the nonce. It cannot justify rebinding.
+  assert.equal(JSON.parse((await post("/recovery/finalize")).text).code, "RECOVERY_UNCONFIRMED");
+  assert.equal(profile.mldsaKeyHandle, "12".repeat(16));
+  assert.ok(deps.recovery.isLost("demo"));
 });
 
 test("scrub ECDSA sources and issue independent 32-byte launch tokens", () => {

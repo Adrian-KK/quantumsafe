@@ -12,7 +12,7 @@
 - **私钥零进浏览器**：页面上没有私钥或助记词的输入框，也没有签名逻辑。各操作的请求字段见下方接口表。
 - 前端只改 `apps/web/`；不改 `apps/bridge/`、`contracts/`、`crypto/`、`apps/cli/`。
 - 零依赖、原生 JS、无构建。
-- 文案诚实区分：live 模式不出现「模拟 / 未上链」，mock 模式不出现「已上链」。
+- live 模式区分真实交易和本地模拟丢失。mock 模式不展示真实恢复状态。
 
 ## 启动
 
@@ -21,6 +21,17 @@
 按 `apps/bridge/` 的说明启动演示，打开终端打印的地址（默认 `http://127.0.0.1:4173/?profile=demo`）。桥每次启动都生成新 token 并注入页面，设置 `QS_BRIDGE_TOKEN` 会导致启动失败。
 
 临时签名服务生成并保管 ML-DSA 私钥，演示不提供备份或导出功能。按 Ctrl+C 停止演示时，ML-DSA 私钥销毁，本地 profile 和 ECDSA 密钥库文件保留。重启后本地链和签名服务都会重置，请使用新 profile 从头创建账户。若已有 profile 的账户尚未部署，页面会提供重新部署按钮。若创建时报 `PROFILE_MISMATCH` 或 `MLDSA_MISMATCH`，请用未使用过的名称重新打开页面，例如 `?profile=demo-2`。
+
+### PQ 账户恢复（仅 live）
+
+1. 创建账户、挂上抗量子钥匙、启用 Hybrid，在 Guardian 页配置 3 个不同的 ML-DSA 守护人，再卸下 ECDSA 迁入 PQ。先发送一笔验证原钥匙可用。
+2. 在「账户恢复」中点击「模拟丢失主钥匙」。本地桥在内存中按 profile 暂停发送和管理，旧私钥并未擦除。重启桥或成功恢复会清除标记。
+3. 发起恢复。守护人 0 和 1 批准后进入 48 小时时间锁。倒计时按最新区块时间更新。点击「快进本地链时间」只会推进本地 Anvil 31337 上所有账户的链时间，真实默认等待期仍为 48 小时。
+4. 解锁后确认替换钥匙，看到「新钥匙已启用」即可再次发送。也可由两位守护人取消请求，或在过期后清理请求。取消和清理均不会解除模拟丢失。
+
+本地演示由同一临时签名服务扮演主钥匙、全部守护人和替换钥匙。实际使用时，守护人须独立操作并在各自本地签名。有效安全强度 = min(主钥匙策略, Guardian 门限方案)。桥内置的中继器仅负责支付 gas，先模拟再提交，合约独立验证。
+
+在完成构建且端口空闲的 Windows 仓库根目录运行 `node scripts/phase9_recovery_e2e.ts --shots`，预计 15–30 分钟。脚本自行启动 WSL 环境，将证据和截图写入 `../phase9r-out/`。截图需要 Python Playwright 和 Chrome，可省略 `--shots` 跳过截图。
 
 ### mock（无桥）
 
@@ -53,6 +64,9 @@ python3 -m http.server 8000 --directory apps/web
 | 轮换 ML-DSA（红边确认） | `POST /rotate` | `{profile, algorithm:"ml-dsa-44"}` |
 | 发送（独立确认步） | `POST /send` | `{profile, to, valueWei}`（value 为 wei 十进制字符串，用 BigInt 换算） |
 | 添加 Guardian | `POST /guardian` | `{profile, index, algorithm:"ml-dsa-44"}`（index 取第一个未配置的槽位） |
+| PQ 恢复状态 | `GET /recovery/status?profile=demo` | — |
+| 模拟丢失、发起、完成、取消、清理 | `POST /recovery/{simulate-lost,start,finalize,cancel,expire}` | `{profile}` |
+| 快进本地链时间 | `POST /recovery/time-warp` | `{profile, seconds}` |
 
 非 2xx 的错误会解析 `{code, reason}`，也兼容 `{error}` 和纯文本，界面上显示「reason + code」。已知错误码 PQ_GUARDIANS_NOT_READY 会附带「去 Guardian 页」入口。
 

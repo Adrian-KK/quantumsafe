@@ -279,6 +279,11 @@ function refreshStatus(opts = {}) {
       const s = await api("GET", statusPath(), undefined, opts.timeout);
       if (gen !== liveGen) return;
       if (!looksStatus(s)) throw qsErr("BAD_RESPONSE", "status 返回结构无法识别");
+      if (s.deployed && livePhase(s) === "pq") {
+        try { s.recovery = await api("GET", "/recovery" + statusPath()); }
+        catch (error) { s.recoveryError = error.reason || "恢复状态暂不可用"; }
+        if (gen !== liveGen) return;
+      }
       changed = applyStatus(s) || live.missing || !!live.loadError;
       live.missing = false; live.loadError = null; live.connLost = false; live.connReason = ""; bridgeSeen = true;
     } catch (e) {
@@ -323,9 +328,11 @@ async function runOp({ op, path, body, cn, after }) {
     if (r.success === false || r.success === "false")
       throw qsErr("EXECUTION_REVERTED", `UserOperation 已打包但执行失败（success=false${r.txHash ? "，tx " + short(r.txHash) : ""}）`);
     if (gen !== liveGen) return;
-    live.activity.unshift(activityLine(cn, res, r));
+    if (res.txHashes?.length) r.txHash = res.txHashes.at(-1);
+    const localOnly = op === "simulate-lost" || op === "time-warp";
+    if (!localOnly) live.activity.unshift(activityLine(cn, res, r));
     if (after) after(res, r);
-    toast(`${cn}：成功上链`);
+    toast(localOnly ? `${cn}：本地演示已更新` : `${cn}：成功上链`);
   } catch (e) {
     if (gen !== liveGen) return;
     live.error = { opKey: op, op: cn, code: e.code || "ERROR", reason: e.reason || e.message || String(e) };
@@ -347,7 +354,8 @@ function keyCard(id, opts = {}) {
   const fp = keyFp(id);
   const cls = ["key-card", id, opts.registered ? "registered" : "",
     state.signing === id ? "signing" : "", state.signed.includes(id) ? "signed" : ""].join(" ");
-  const tag = opts.registered
+  const tag = isLive() && live.status?.recovery?.simulatedLost
+    ? '<span class="tag wait">签名已暂停</span>' : opts.registered
     ? '<span class="tag wait">已挂上 · 未参与签名</span>'
     : '<span class="tag on">参与签名</span>';
   return `<article class="${cls}" data-key="${id}">
@@ -628,12 +636,67 @@ function restoreInputs(s) {
   const f = s.focus && document.getElementById(s.focus);
   if (f) { f.focus(); try { if (s.sel && s.sel[0] != null) f.setSelectionRange(s.sel[0], s.sel[1]); } catch (_) { /* number 输入不支持选区 */ } }
 }
+function panelRecovery() {
+  const s = live.status;
+  const r = s?.recovery;
+  if (!isLive() || !hasLiveAccount() || state.phase !== "pq" || !r) {
+    const hint = !isLive() ? "仅在真实本地链（live）开放，mock 不展示恢复数据。"
+      : s?.recoveryError || "请先创建账户、配置 3 位 ML-DSA 守护人并迁入 PQ 模式。";
+    return `<h2>账户恢复</h2><p class="placeholder-card">${esc(hint)}</p>`;
+  }
+  const { phase, simulatedLost, recoveryState: queue } = r;
+  const done = phase === "finalized", queued = phase === "queued", ready = phase === "ready";
+  const labels = { idle: "尚未发起", collecting: "收集批准中", queued: "等待时间锁", ready: "可以完成恢复",
+    expired: "请求已过期", finalized: "恢复完成" };
+  const remaining = Math.max(0, queue.executeAfter - r.now);
+  const clock = [Math.floor(remaining / 3600), Math.floor(remaining / 60) % 60, remaining % 60]
+    .map(v => String(v).padStart(2, "0")).join(":");
+  const button = (act, text, off = false, style = "btn-ghost") =>
+    `<button type="button" class="btn ${style}" data-act="recover-${act}" data-off="${off ? 1 : 0}">${text}</button>`;
+  const unlock = new Date(queue.executeAfter * 1000).toISOString();
+  const pending = queued || ready || phase === "expired";
+  const progress = [0, 1, 2].map(i => `<span class="${i < r.approvals ? "approved" : ""}">守护人 #${i}
+    ${i < r.approvals ? "✓ 已批准" : "· 未参与"}</span>`).join("");
+  return `<section class="recovery" data-recovery-phase="${esc(phase)}">
+    <div class="row"><h2>PQ 账户恢复</h2><span class="tag ${done || ready ? "on" : "wait"}">${esc(labels[phase])}</span></div>
+    <div class="recovery-card ${done ? "complete" : ""}">
+      ${done ? `<strong class="active-key">新钥匙已启用 · ${keyFp("mldsa")}</strong><p>链上已确认替换，现可使用新钥匙发送。</p>`
+        : queued ? `<small>距离解锁 · 按最新区块时间计算</small><time datetime="${unlock}">${clock}</time>
+          <p>可执行时间　${unlock.slice(0, 19).replace("T", " ")} UTC</p>`
+        : `<strong>${ready ? "时间锁已解除，请确认新钥匙" : phase === "expired" ? "清理过期请求后可重新发起" :
+          simulatedLost ? "旧主钥匙已停用" : "通过守护人替换主钥匙"}</strong>`}
+      <div class="recovery-key">当前钥匙 <code>${esc(short(r.pkHash))}</code>
+        ${r.replacementPkHash ? ` → 新钥匙 <code>${esc(short(r.replacementPkHash))}</code>` : ""}
+      </div>
+    </div>
+    <h3>守护人批准　${num(r.approvals)} / 3 <small>须 2 人同意</small></h3>
+    <div class="votes">${pending && !r.replacementPkHash ? "外部请求已达到批准门限，本地没有对应的替换钥匙。" : progress}</div>
+    <p><small>恢复 nonce ${num(queue.recoveryNonce)}　策略版本 ${num(r.policyEpoch)}　钥匙版本 ${num(r.keyVersion)}</small></p>
+    ${simulatedLost ? '<p class="warn">模拟丢失中，发送和管理已暂停。</p>' : ""}
+    ${!r.guardiansRecorded ? '<p class="warn">未记录匹配的守护人，请在同一签名会话中通过演示配置 3 位守护人。</p>' : ""}
+    <div class="row">
+      ${pending ? `${queued ? button("time-warp", "快进本地链时间", false, "btn-sun") : ""}
+        ${phase === "expired" ? button("expire", "清理过期请求", !r.replacementPkHash, "")
+          : button("finalize", "完成恢复", !ready || !r.replacementPkHash, "")}
+        ${button("cancel", "守护人取消", !r.guardiansRecorded)}`
+        : `${done ? '<button type="button" class="btn btn-sun" data-tab="send">用新钥匙发送</button>' : ""}
+          ${button("simulate-lost", "模拟丢失主钥匙", simulatedLost || !r.guardiansRecorded)}
+          ${button("start", phase === "collecting" ? "继续收集批准" : "发起恢复", !r.guardiansRecorded, done ? "btn-ghost" : "")}`}
+    </div>
+    <div class="recovery-note">真实默认等待期为 48 小时。快进仅改变本地 Anvil 链时间，影响该链全部账户。
+      模拟丢失只让本地桥拒绝旧主钥匙签名，私钥并未擦除。<br>
+      演示由同一临时签名服务扮演主钥匙、全部守护人和新钥匙。实际使用时，各守护人应独立操作并在本地签名。
+      有效安全强度 = min(主钥匙策略, Guardian 门限方案)。</div>
+  </section>`;
+}
+
 function renderPanel(keep) {
   document.querySelectorAll(".tabs button").forEach((b) =>
     b.classList.toggle("active", b.dataset.tab === state.tab));
   const saved = keep ? snapInputs() : null;
   let html;
-  if (isLive()) html = !hasLiveAccount() ? liveEmptyHtml("panel")
+  if (state.tab === "recovery") html = panelRecovery();
+  else if (isLive()) html = !hasLiveAccount() ? liveEmptyHtml("panel")
     : state.tab === "send" ? panelSendLive() : state.tab === "guardian" ? panelGuardianLive() : panelAccountLive();
   else html = state.tab === "send" ? panelSend() : state.tab === "guardian" ? panelGuardian() : panelAccount();
   $("#panel").innerHTML = html;
@@ -645,6 +708,10 @@ function renderOpBar() {
   if (!isLive()) { bar.hidden = true; bar.innerHTML = ""; return; }
   if (live.busy) {
     bar.hidden = false; bar.className = "op-bar busy";
+    if (["simulate-lost", "time-warp"].includes(live.busy)) {
+      bar.textContent = "正在更新本地演示…";
+      return;
+    }
     bar.innerHTML = `<span>⏳ 正在上链：${esc(live.busy)}…（本地签名并等待 receipt，请勿关闭页面）</span>`;
   } else if (live.error) {
     const e = live.error;
@@ -678,7 +745,10 @@ function applyLock() {
     return;
   }
   document.querySelectorAll("#keyring button, #guardianStrip button, #panel button, #panel input, #panel select, #topSend, #refreshBtn, #modeSwitch, #opBar button")
-    .forEach((b) => { b.disabled = liveBusy || b.dataset.off === "1"; });
+    .forEach((b) => {
+      const blocked = live.status?.recovery?.simulatedLost && b.matches("#topSend, #sendBtn, #sendConfirmBtn, [data-act='rotate-mldsa'], [data-act='add-guardian-live']");
+      b.disabled = liveBusy || b.dataset.off === "1" || !!blocked;
+    });
 }
 function renderLiveEmpty() {
   const undeployed = live.status?.deployed === false;
@@ -710,7 +780,8 @@ function render(opts = {}) {
     $("#acctBalance").textContent = fmtEth(state.balanceEth);
     $("#acctAddrShort").textContent = ACCOUNT.address.slice(0, 14) + "…";
   }
-  $("#whoLine").textContent = whoLine(p);
+  $("#whoLine").textContent = isLive() && live.status?.recovery?.simulatedLost
+    ? "模拟丢失主钥匙 · 请前往账户恢复" : whoLine(p);
   document.querySelectorAll("[data-demo]").forEach((b) =>
     b.classList.toggle("active", b.dataset.demo === p));
   renderKeyring();
@@ -918,6 +989,15 @@ function doSendLive() {
 }
 function liveAct(act, el) {
   const s = live.status || {};
+  if (act.startsWith("recover-") && s.recovery) {
+    const op = act.slice(8);
+    const labels = { "simulate-lost": "模拟丢失主钥匙", start: "发起恢复", "time-warp": "快进本地链时间",
+      finalize: "启用新钥匙", cancel: "取消恢复", expire: "清理过期请求" };
+    const body = op === "time-warp" ? { seconds: s.recovery.recoveryState.executeAfter - s.recovery.now + 1 } : {};
+    if (op === "finalize" && !confirm(`确认启用新钥匙 ${short(s.recovery.replacementPkHash)}？旧钥匙将失效。`)) return true;
+    runOp({ op, path: "/recovery/" + op, cn: labels[op], body });
+    return true;
+  }
   if (act === "create-account") {
     runOp({ op: "account/create", path: "/account/create", body: { mode: "B", deploy: true }, cn: "创建演示账户",
       after: (res) => { if (looksStatus(res)) { live.missing = false; applyStatus(res); } } });

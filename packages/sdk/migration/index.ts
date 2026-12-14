@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { decodeHex, keccak, pkHash } from "../signer/digest.ts";
 import type { PQCSignerClient } from "../signer/index.ts";
-import { ECDSA_SECP256K1, ML_DSA_44, Mode, Operation, SIGNATURE_BYTES } from "../types/index.ts";
+import { ECDSA_SECP256K1, ML_DSA_44, Mode, Operation, PUBLIC_KEY_BYTES, SIGNATURE_BYTES } from "../types/index.ts";
 import type { KeyHandle, PackedUserOperation, PopRequest, RpcHex, UserOpRequest } from "../types/index.ts";
 import { bytes, dynamic, EMPTY, hex, selector, tuple, uint, word, ZERO_WORD } from "../userop/abi.ts";
 import {
@@ -74,6 +74,15 @@ function signingState(snapshot: WalletSnapshot) {
     derivedKeyId, mldsaKeyFactory, precomputedCodeHashes } = snapshot;
   return { account, entryPoint, chainId, registry, guardianSetVersion, guardians, nonce,
     derivedKeyId, mldsaKeyFactory, precomputedCodeHashes };
+}
+
+/** Permissionless public preparation, usable before the wallet can sign again. */
+export function encodeRegisterAT(part: "A" | "T", material: RpcHex) {
+  if (part !== "A" && part !== "T") throw new TypeError("Expected preparation part A or T");
+  return hex(Buffer.concat([
+    selector(part === "A" ? "registerA(uint8,bytes)" : "registerT(uint8,bytes)"),
+    tuple(word(0), dynamic(bytes(material, PUBLIC_KEY_BYTES))),
+  ]));
 }
 
 export class MigrationOrchestrator {
@@ -184,12 +193,8 @@ export class MigrationOrchestrator {
   /** Prepare A and T with separate EXECUTE operations. Submit and confirm one before building the other. */
   prepareAT(part: "A" | "T", handle: KeyHandle, options: SigningOptions): Promise<SignedMigrationStep> {
     return this.#build(options, async (snapshot) => {
-      if (part !== "A" && part !== "T") throw new TypeError("Expected preparation part A or T");
       const { material } = await this.#key(handle);
-      const data = hex(Buffer.concat([
-        selector(part === "A" ? "registerA(uint8,bytes)" : "registerT(uint8,bytes)"),
-        tuple(word(0), dynamic(bytes(material))), // SKALE's ML-DSA-44 parameter set is 0.
-      ]));
+      const data = encodeRegisterAT(part, material);
       return { operation: Operation.Execute, to: snapshot.mldsaKeyFactory, value: 0n, data };
     });
   }

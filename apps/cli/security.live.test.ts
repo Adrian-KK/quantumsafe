@@ -283,7 +283,15 @@ test("live CLI captures complete Anvil and Rundler request/response bodies with 
     const body = await readFile(join(profiles, file));
     profileBodies.push(body);
     const profile = JSON.parse(body.toString("utf8"));
-    assert.deepEqual(Object.keys(profile).sort(), fields);
+    const configured = file === "journey.json" || file === "audit.json";
+    assert.deepEqual(Object.keys(profile).sort(), configured ? [...fields, "guardianKeys"].sort() : fields);
+    if (file === "audit.json") assert.deepEqual(profile.guardianKeys, [null, null, null]);
+    if (file === "journey.json") {
+      assert.equal(profile.guardianKeys.length, 3);
+      for (const [i, key] of profile.guardianKeys.entries()) {
+        assert.deepEqual(key, { keyHandle: demo.preparedKeys[i].keyHandle, pkHash: demo.status.guardians[i].pkHash });
+      }
+    }
     profileOwners.set(file, profile.ecdsaAddress);
   }
   const keystore = join(local, "keystore");

@@ -1,3 +1,15 @@
+.recovery-card{padding:20px;border:1px solid #efcf91;background:#fff8e9;border-radius:18px}
+.recovery-card.complete{border-color:#a2d3bf;background:#e9f7f1;color:var(--pine)}
+.recovery-card strong,.recovery-card time{display:block;font-size:22px;font-weight:750}
+.recovery-card time{font:700 36px/1.4 ui-monospace,monospace;color:#754904}
+.recovery-card p{margin:4px 0 12px;font-size:14px}
+.recovery-key{font-size:13px;overflow-wrap:anywhere;margin-top:10px}
+.recovery h3{font-size:16px;margin:22px 0 10px}
+.recovery h3 small{font-weight:400}
+.votes{display:flex;flex-wrap:wrap;gap:8px}
+.votes span{flex:1;white-space:nowrap;background:#f1f3f2;padding:12px;text-align:center;font-size:14px;border-radius:12px}
+.votes .approved{background:#e2f4ef;color:var(--pine);font-weight:700}
+.recovery-note{border-top:1px solid var(--line);margin-top:22px;padding-top:12px;color:#526359;font-size:13px;line-height:1.8}
 :root{
   --bg:#FFF8EE; --pine:#1F6F5C; --sun:#FFB547; --ecdsa:#8D96A8; --mldsa:#1F9D8A;
   --ink:#24312c; --muted:#6b7a72; --card:#fffdf8; --line:#f0e2cb; --danger:#d64545;

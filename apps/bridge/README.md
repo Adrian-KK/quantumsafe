@@ -19,6 +19,13 @@ Use the same origin as the page. All API calls require `x-qs-token`. POST reques
 | POST /send | `{"to":"0x000000000000000000000000000000000000beef","valueWei":"1000000000000000"}` | Execution receipt |
 | POST /guardian | `{"index":0,"algorithm":"ml-dsa-44"}` | Guardian update, index 0, 1 or 2 |
 | POST /rotate | `{"algorithm":"ml-dsa-44"}` | Signing key rotation |
+| GET /recovery/status?profile=demo | No body | Pinned registry, derived key ID, guardians, recoveryState, block time, delay, phase, approval count and loss flag |
+| POST /recovery/simulate-lost | `{}` | Block this profile's normal signing in bridge memory |
+| POST /recovery/start | `{}` | Prepare a replacement and collect votes 0 and 1, returning the queue deadline and transaction hashes |
+| POST /recovery/time-warp | `{"seconds":172801}` | Increase local chain time and mine a block, integer range 1–2592001 |
+| POST /recovery/finalize | `{}` | Submit public material and replacement PoP, then verify and bind the new main key |
+| POST /recovery/cancel | `{}` | Cancel using two current guardians |
+| POST /recovery/expire | `{}` | Clear after the signed deadline using the original request |
 
 Migration requires the source mode. A missing or invalid value returns 400 `INVALID_REQUEST`. Inside the mutation queue, the bridge checks deployment and current mode before migrating. An undeployed account returns 409 `ACCOUNT_NOT_DEPLOYED`. A stale tab returns 409 `MODE_MISMATCH`. Refresh status before choosing the next action.
 
@@ -35,11 +42,23 @@ Success is the CLI JSON object. Bigints are decimal strings. A status response i
 
 Errors include a code and reason, for example HTTP 404 with `{"code":"PROFILE_NOT_FOUND","reason":"Create or import the local account profile first."}`. Validation uses 400, oversized bodies 413, wrong media type 415, missing or invalid token 401, forbidden host or origin 403, conflicts 409 and unavailable services 502/503. Public receipt details may accompany execution errors.
 
+## PQ recovery
+
+Use one fresh profile and signer session. Create, register, migrate from LEGACY, configure three distinct ML-DSA guardians, migrate from HYBRID and send. Simulate loss, then start recovery. A single temporary signer plays the main key, all guardians and the replacement. Real guardians are independent operators who sign locally. Effective strength is `min(main-key policy, Guardian threshold scheme)`.
+
+Loss is a bridge-memory flag per profile. It returns `MAIN_KEY_LOST` for sends and management until verified finalization or bridge shutdown. The old key is not cryptographically erased. Cancellation and expiry leave the flag unchanged. The profile stores guardian handles and public hashes, plus a pending handle, signed request fields and confirmed approval count. It never stores ML-DSA private material. Older profiles still load. A missing or mismatched guardian set returns `GUARDIANS_NOT_RECORDED` on start or cancellation. Use the demo to configure each slot in the current session.
+
+The SDK builds a 30-day window from the latest block. The second approval starts the immutable 48-hour default delay. Watch `idle` → `collecting` → `queued` → `ready`. In the local demo only, `evm_increaseTime` and `evm_mine` advance **all** accounts on Anvil 31337. The actual delay remains unchanged. Finalize between `executeAfter` and `queuedValidUntil` inclusive. After that the phase is `expired`. The bridge checks the new hash, key ID, key version, policy epoch, empty queue and consumed recovery nonce before saving. The session displays `finalized` for this verified key even though the chain queue is idle. Send again to exercise the replacement.
+
+Both launch modes embed M2's `createRelay`. This keeps a single HTTP boundary and mutation queue. A random gas-only address is funded and unlocked on Anvil for each submission, then locked again. Public A/T setup uses the key factory directly so it requires no old-key signature. Approvals, finalization, guardian cancellation and expiry use the relayer's simulation, idempotency and receipt checks. Anyone can [call the account directly](../relayer/README.md#direct-call-escape-path) with the same public inputs. Simulation grants no authority.
+
+Run `node scripts/phase9_recovery_e2e.ts --shots` from the built checkout with Windows, WSL Ubuntu and free demo ports. Allow 15–30 minutes. Omit `--shots` to skip Python Playwright and Chrome. The script checks chain state after each step, exercises cancellation and expiry, and writes atomic JSON evidence under `../phase9r-out/`.
+
 ## Trust boundary and configuration
 
 The server binds only to 127.0.0.1. Host must be that address or localhost with the listening port. Origin, when supplied, must match the HTTP origin of the request. No CORS access is enabled. Static assets require no token. The index page carries the token in the `__QS_BRIDGE_TOKEN__` placeholder or a `qs-bridge-token` meta tag. Read the meta tag with `document.querySelector('meta[name="qs-bridge-token"]').content`. Only serve trusted UI code. Any local client able to read the page can act on local profiles. This protects against cross-site browser requests, not other local users. Never expose the server through a proxy or use real funds.
 
-From the repository root, run `node apps/bridge/index.ts` against existing local services. The standalone server checks Anvil chain 31337 and EntryPoint v0.7 at startup. Mutations are serialized and each checks the bundler. Status can run concurrently. The CLI keystore uses `.quantumsafe-local/`. Both launch modes discard `QS_ECDSA_KEY` and `QS_NEW_ECDSA_KEY`.
+From the repository root, run `node apps/bridge/index.ts` against existing local services. The standalone server checks Anvil chain 31337 and EntryPoint v0.7 at startup. Mutations are serialized. Ordinary wallet actions check the bundler. Recovery uses Anvil independently. Status can run concurrently. The CLI keystore uses `.quantumsafe-local/`. Both launch modes discard `QS_ECDSA_KEY` and `QS_NEW_ECDSA_KEY`.
 
 Both launch modes generate and print a fresh 32-byte bridge token on every launch. Setting `QS_BRIDGE_TOKEN` (even to an empty string) prevents startup. Unset it before launching.
 

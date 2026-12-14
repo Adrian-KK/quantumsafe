@@ -4,6 +4,7 @@ import { PQCSignerClient } from "../../packages/sdk/signer/index.ts";
 import { Actions } from "../cli/actions.ts";
 import { Chain } from "../cli/chain.ts";
 import { createBridge } from "./bridge.ts";
+import { createRecovery } from "./recovery.ts";
 import { configuration, host, root, shutdownSignal, TokenOverrideError } from "./config.ts";
 
 export async function startBridge({ token, port }: ReturnType<typeof configuration>, env = process.env) {
@@ -15,8 +16,9 @@ export async function startBridge({ token, port }: ReturnType<typeof configurati
   const signer = endpoint ? new PQCSignerClient(endpoint, file!) : undefined;
   const chain = new Chain(env.QS_RPC_URL ?? "http://127.0.0.1:8545", env.QS_BUNDLER_URL ?? "http://127.0.0.1:3000");
   await chain.assertLocal();
+  const actions = new Actions(chain, signer);
   const bridge = createBridge({
-    token, actions: new Actions(chain, signer), assertBundler: () => chain.assertBundler(),
+    token, actions, recovery: createRecovery(actions), assertBundler: () => chain.assertBundler(),
     webRoot: join(root, "apps/web"),
   });
   bridge.server.listen(port, host);

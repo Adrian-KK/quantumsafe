@@ -5,6 +5,8 @@ import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { secp256k1 } from "@noble/curves/secp256k1.js";
 import { SignerError } from "../../packages/sdk/signer/index.ts";
+import { recoveryContext, recoveryDigest } from "../../packages/sdk/recovery/index.ts";
+import type { RecoveryRequest } from "../../packages/sdk/recovery/index.ts";
 import { decodeHex } from "../../packages/sdk/signer/digest.ts";
 import { createLocalEcdsaSigner } from "../../packages/sdk/wallet/index.ts";
 import { bytes, hex, quantity, rpcQuantity, uint } from "../../packages/sdk/userop/abi.ts";
@@ -27,6 +29,8 @@ export interface Profile {
   mldsaKeyHandle: string | null;
   mldsaPkHash: RpcHex;
   ecdsaAddress: RpcHex;
+  guardianKeys?: ({ keyHandle: string; pkHash: RpcHex } | null)[];
+  pendingRecovery?: { keyHandle: string; request: RecoveryRequest; approvals: number };
 }
 
 export class CliError extends Error {
@@ -172,16 +176,32 @@ async function saveGeneratedKey(owner: RpcHex, key: Uint8Array) {
 
 export function parseProfile(value: unknown): Profile {
   const p = value as Record<string, unknown> | null;
-  if (!p || typeof p !== "object" || Object.keys(p).length !== profileFields.length ||
+  const allowed = new Set<string>([...profileFields, "guardianKeys", "pendingRecovery"]);
+  if (!p || typeof p !== "object" || Object.keys(p).some(k => !allowed.has(k)) ||
       !profileFields.every((field) => Object.hasOwn(p, field))) {
     throw new CliError("INVALID_PROFILE", "Expected the public profile fields.");
   }
-  return {
+  const profile: Profile = {
     account: address(p.account), storageMode: storageMode(p.storageMode), chainId: rpcQuantity(quantity(p.chainId)),
     entryPoint: address(p.entryPoint), factory: address(p.factory), validator: address(p.validator),
     mldsaKeyHandle: p.mldsaKeyHandle === null ? null : handle(p.mldsaKeyHandle),
     mldsaPkHash: hash(p.mldsaPkHash), ecdsaAddress: address(p.ecdsaAddress),
   };
+  if ("guardianKeys" in p) {
+    if (!Array.isArray(p.guardianKeys) || p.guardianKeys.length !== 3) throw new TypeError("Guardian slots");
+    profile.guardianKeys = p.guardianKeys.map(key => {
+      if (key === null) return null;
+      if (Object.keys(key).length !== 2) throw new TypeError("Guardian binding");
+      return { keyHandle: handle(key.keyHandle), pkHash: hash(key.pkHash) };
+    });
+  }
+  if ("pendingRecovery" in p) {
+    const pending = p.pendingRecovery as NonNullable<Profile["pendingRecovery"]>;
+    if (Object.keys(pending).length !== 3 || ![0, 1, 2].includes(pending.approvals)) throw new TypeError("Pending recovery");
+    recoveryDigest(recoveryContext({ ...profile, chainId: quantity(profile.chainId) }), pending.request);
+    profile.pendingRecovery = { keyHandle: handle(pending.keyHandle), request: pending.request, approvals: pending.approvals };
+  }
+  return profile;
 }
 
 async function atomicJson(path: string, value: object) {

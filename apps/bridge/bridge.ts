@@ -6,6 +6,7 @@ import { extname, join, sep } from "node:path";
 import type { Actions } from "../cli/actions.ts";
 import { networkError } from "../cli/chain.ts";
 import { address, CliError, profileName, reportError, storageMode, wei } from "../cli/local.ts";
+import type { RecoveryAction } from "./recovery.ts";
 
 type Intent = {
   [K in "create" | "send" | "manage"]: (...args: Parameters<Actions[K]>) => Promise<unknown>;
@@ -14,6 +15,11 @@ type Intent = {
 };
 type Dependencies = {
   actions: Intent;
+  recovery: {
+    status(name: string): Promise<unknown>;
+    mutate(name: string, action: RecoveryAction, seconds?: number): Promise<unknown>;
+    isLost(name: string): boolean;
+  };
   assertBundler: () => Promise<void>;
   token: string;
   webRoot: string;
@@ -26,6 +32,12 @@ const fields = {
   "/rotate": ["algorithm"],
   "/register": [],
   "/migrate": ["expectedMode"],
+  "/recovery/start": [],
+  "/recovery/finalize": [],
+  "/recovery/cancel": [],
+  "/recovery/expire": [],
+  "/recovery/simulate-lost": [],
+  "/recovery/time-warp": ["seconds"],
 };
 type Route = keyof typeof fields;
 const limit = 16 * 1024;
@@ -57,10 +69,17 @@ function profile(value: unknown = "demo") {
 }
 
 // Validate before joining the queue. No input object is forwarded as a key source.
-function mutation(actions: Intent, route: Route, body: Record<string, unknown>) {
+function mutation({ actions, recovery }: Dependencies, route: Route, body: Record<string, unknown>) {
   const name = profile(body.profile);
   const { mode = "B", deploy = true, to, valueWei, index, algorithm = "ml-dsa-44" } = body;
   switch (route) {
+    case "/recovery/start": case "/recovery/finalize": case "/recovery/cancel":
+    case "/recovery/expire": case "/recovery/simulate-lost": case "/recovery/time-warp": {
+      const seconds = body.seconds;
+      if (route === "/recovery/time-warp" && (typeof seconds !== "number" || !Number.isSafeInteger(seconds) ||
+          seconds < 1 || seconds > 2592001)) throw bad();
+      return () => recovery.mutate(name, route.slice(10) as RecoveryAction, seconds as number | undefined);
+    }
     case "/account/create": {
       if (typeof deploy !== "boolean") throw bad();
       const storage = storageMode(mode);
@@ -151,7 +170,9 @@ function httpStatus(code: string) {
 }
 
 function json(res: ServerResponse, status: number, value: unknown) {
-  const data = JSON.stringify(value, (_, v: unknown) => typeof v === "bigint" ? v.toString() : v);
+  const data = JSON.stringify(value, (key, v: unknown) =>
+    ["mldsaKeyHandle", "guardianKeys", "pendingRecovery"].includes(key) ? undefined :
+      typeof v === "bigint" ? v.toString() : v);
   res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
   res.end(data);
 }
@@ -178,7 +199,7 @@ export function createBridge(deps: Dependencies) {
       throw new CliError("FORBIDDEN", "Invalid Host or Origin.");
     }
     const [path = "", query] = (req.url ?? "").split(/\?(.*)/su);
-    const status = req.method === "GET" && path === "/status";
+    const status = req.method === "GET" && (path === "/status" || path === "/recovery/status");
     if (!status && req.method === "GET") return serve(res, path, deps);
     if (!status && (req.method !== "POST" || !Object.hasOwn(fields, path))) throw missing();
     const supplied = Buffer.from(req.headers["x-qs-token"]?.toString() ?? "");
@@ -189,13 +210,20 @@ export function createBridge(deps: Dependencies) {
       const params = new URLSearchParams(query);
       if (params.size > 1 || (params.size && !params.has("profile")) || req.headers["transfer-encoding"] ||
           Number(req.headers["content-length"] ?? 0) !== 0) throw bad();
-      return json(res, 200, await deps.actions.status(profile(params.get("profile") ?? undefined)));
+      const name = profile(params.get("profile") ?? undefined);
+      return json(res, 200, path === "/status" ? await deps.actions.status(name) : await deps.recovery.status(name));
     }
     if (query !== undefined) throw bad();
     const route = path as Route;
-    const run = mutation(deps.actions, route, await readBody(req, fields[route]));
+    const body = await readBody(req, fields[route]);
+    const run = mutation(deps, route, body);
     const result = queue.then(async () => {
-      await deps.assertBundler();
+      if (!route.startsWith("/recovery/")) {
+        if (route !== "/account/create" && deps.recovery.isLost(profile(body.profile))) {
+          throw new CliError("MAIN_KEY_LOST", "Simulated lost main key. Complete recovery before sending or managing this account.");
+        }
+        await deps.assertBundler();
+      }
       return run();
     });
     queue = result.then(() => {}, () => {});
