@@ -18,7 +18,7 @@ contract Phase2Demo is Script {
     uint256 private constant TRANSFER_VALUE = 0.01 ether;
     // v0.7 checks the remaining outer gas before forwarding the full callGasLimit.
     uint256 private constant HANDLE_OPS_TX_GAS = 2_500_000;
-    uint256 private constant CREATION_TX_GAS = 4_000_000;
+    uint256 private constant CREATION_TX_GAS = 5_500_000;
 
     function run() external {
         IEntryPoint ep = IEntryPoint(EntryPointFixture.CANONICAL);
@@ -28,7 +28,7 @@ contract Phase2Demo is Script {
         uint256 previousRecipientBalance = RECIPIENT.balance;
         vm.startBroadcast(AnvilTestKeys.FIRST);
         MLDSAValidator validator = new MLDSAValidator(address(new MLDSAKeyFactory()));
-        AccountFactory factory = new AccountFactory(ep, StorageMode.A, validator);
+        AccountFactory factory = new AccountFactory(ep, StorageMode.A, validator, 48 hours);
         bytes32 salt = keccak256("QuantumSafe Phase 2 local demo");
         address sender = factory.getAddress(owner, salt);
         require(sender.code.length == 0 && ep.balanceOf(sender) == 0, "account must be counterfactual");
@@ -36,7 +36,7 @@ contract Phase2Demo is Script {
         require(funded, "sender funding failed");
 
         PackedUserOperation memory initOp = Ops.make(sender, ep.getNonce(sender, 0), RECIPIENT, TRANSFER_VALUE, "");
-        initOp.accountGasLimits = bytes32((uint256(3_000_000) << 128) | 250_000);
+        initOp.accountGasLimits = bytes32((uint256(4_500_000) << 128) | 250_000);
         initOp.initCode =
             bytes.concat(bytes20(address(factory)), abi.encodeCall(AccountFactory.createAccount, (owner, salt)));
         initOp.signature = Ops.sign(ep, initOp, 0, 0);

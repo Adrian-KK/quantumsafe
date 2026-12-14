@@ -176,7 +176,7 @@ export class Chain {
       address((await this.setupTx(undefined, hex(Buffer.concat([code, ...args])))).contractAddress);
     const keyFactory = await deploy(artifacts[0]!);
     const validator = await deploy(artifacts[1]!, addressWord(keyFactory));
-    const factory = await deploy(artifacts[2]!, addressWord(entryPoint), word(modeNumber[mode]), addressWord(validator));
+    const factory = await deploy(artifacts[2]!, addressWord(entryPoint), word(modeNumber[mode]), addressWord(validator), word(172800));
     await rememberFactory(mode, factory);
     return { factory, validator };
   }

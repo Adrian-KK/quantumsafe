@@ -30,7 +30,7 @@ contract Phase6PolicyHandler is Test {
 
     constructor(MockMLDSAValidator validator) {
         account = new QSAccount(
-            vm.addr(FIRST_OWNER), IEntryPoint(ENTRY_POINT), StorageMode.A, bytes32(uint256(7)), validator
+            vm.addr(FIRST_OWNER), IEntryPoint(ENTRY_POINT), StorageMode.A, bytes32(uint256(7)), validator, 48 hours
         );
         vm.deal(address(account), 1 ether);
     }
@@ -201,9 +201,9 @@ contract Phase6PolicyHandler is Test {
         account.executeUserOp(op, hash);
         Recovery.RecoveryRequest memory request;
         request.mode = state.mode;
-        vm.expectRevert(Recovery.RecoveryNotImplemented.selector);
+        vm.expectRevert(Recovery.InvalidRecoveryVersion.selector);
         account.approvePQRecovery(request, 0, "");
-        vm.expectRevert(Recovery.RecoveryNotImplemented.selector);
+        vm.expectRevert(Recovery.InvalidRecoveryVersion.selector);
         account.finalizePQRecovery(request, "", "");
         assertEq(_stateHash(), beforeHash);
     }

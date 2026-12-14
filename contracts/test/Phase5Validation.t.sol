@@ -42,8 +42,8 @@ contract Phase5ValidationTest is Test {
         vm.startBroadcast(Phase4.OWNER);
         keyFactory = new MLDSAKeyFactory();
         validator = new MLDSAValidator(address(keyFactory));
-        AccountFactory factoryA = new AccountFactory(ep, StorageMode.A, validator);
-        AccountFactory factoryB = new AccountFactory(ep, StorageMode.B, validator);
+        AccountFactory factoryA = new AccountFactory(ep, StorageMode.A, validator, 48 hours);
+        AccountFactory factoryB = new AccountFactory(ep, StorageMode.B, validator, 48 hours);
         vm.stopBroadcast();
         accountA = factoryA.createAccount(Phase4.OWNER, Phase4.SALT);
         accountB = factoryB.createAccount(Phase4.OWNER, Phase4.SALT);

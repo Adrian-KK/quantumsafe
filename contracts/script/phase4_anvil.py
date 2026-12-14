@@ -207,8 +207,8 @@ def replay(anvil, both_modes):
     assert [key_factory.lower(), validator.lower()] == [create_address(i).lower() for i in (0, 1)]
     factories = []
     for index, mode in enumerate(("A", "B") if both_modes else ("A",)):
-        factory = anvil.deploy(f"deployFactory{mode}", "AccountFactory", "f(address,uint8,address)",
-                               ENTRY_POINT, str(index), validator)
+        factory = anvil.deploy(f"deployFactory{mode}", "AccountFactory", "f(address,uint8,address,uint48)",
+                               ENTRY_POINT, str(index), validator, "172800")
         assert factory.lower() == create_address(index + 2).lower()
         factories.append(factory)
     accounts = {}

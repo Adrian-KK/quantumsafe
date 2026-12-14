@@ -30,7 +30,7 @@ contract Phase4ValidationAuditTest is Test {
         ep = EntryPointFixture.mount();
         factory = new MLDSAKeyFactory();
         validator = new MLDSAValidator(address(factory));
-        account = new QuantumSafeAccount(Phase4.OWNER, ep, StorageMode.A, Phase4.SALT, validator);
+        account = new QuantumSafeAccount(Phase4.OWNER, ep, StorageMode.A, Phase4.SALT, validator, 48 hours);
         string memory json = Fixtures.golden();
         golden = Phase4.Proof(
             Fixtures.hexField(json, ".publicKey"),

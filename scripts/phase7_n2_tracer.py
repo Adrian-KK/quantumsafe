@@ -14,8 +14,8 @@ Step 0 Design Specification
      key needed anywhere) in exact nonce order matching `Phase6Operations.sol:63-69`:
        - nonce 0: `MLDSAKeyFactory`
        - nonce 1: `MLDSAValidator(mldsaKeyFactory)`
-       - nonce 2: `AccountFactory` A (`entryPoint`, `StorageMode.A = 0`, `mldsaValidator`)
-       - nonce 3: `AccountFactory` B (`entryPoint`, `StorageMode.B = 1`, `mldsaValidator`)
+       - nonce 2: `AccountFactory` A (`entryPoint`, `StorageMode.A = 0`, `mldsaValidator`, 48 hours)
+       - nonce 3: `AccountFactory` B (`entryPoint`, `StorageMode.B = 1`, `mldsaValidator`, 48 hours)
      Two separate `AccountFactory` instances are required because `enum StorageMode { A, B }`
      (`A = 0`, `B = 1`, `contracts/src/registry/AccountPolicy.sol:4`) is an immutable
      constructor parameter on `AccountFactory` and `createAccount(address owner, bytes32 salt)`
@@ -153,10 +153,10 @@ EXPECTED_TRACER_JS_BYTES = 4742
 EXPECTED_RUNDLER_BIN_SHA256 = "c9cfd5f3aa7b8adaa0ff3392c6702d5e1c4f492c6c3efb6bb33c52f9d28af255"
 EXPECTED_ENTRYPOINT_FIXTURE_SHA256 = "54a04ce7c74b25654603e1705b9d1e99928c8818f2eb89ba9ce2adc93c80ac3a"
 
-# Locked Phase 6 contract bytecode sizes and SHA-256 hashes (preflight.json)
+# Phase 9R compiled runtime sizes and SHA-256 hashes before immutable substitution
 LOCKED_RUNTIME_SHAS = {
-    "QuantumSafeAccount": (13968, "716ff08e1a39acd9a4d37d5c5b0193105ece7af9f03ec2b7527bfb9db5bbedb9"),
-    "AccountFactory": (15594, "80fd7a6a1adae00dc26eb37346643eb6f4978428c79b7dc0759d7ba706d6dd48"),
+    "QuantumSafeAccount": (19089, "92d4a5da73474429b04ab572ad7766f6412f0c9e21e6341a37028d77f78ee9bb"),
+    "AccountFactory": (20996, "bf3143ecbead890fd56612fdcbf8e3cbaa91649113e6ee18852e23079d84af8a"),
     "MLDSAValidator": (14244, "4d17c5cbea7961b29199209c5196b4d1735f8cb26ea17393aebfc6bee0204fff"),
 }
 EXPECTED_A_CODE_LENGTH = 12289
@@ -774,18 +774,18 @@ def encode_account_factory_ctor_args(
     storage_mode: int,
     mldsa_validator: str,
 ) -> bytes:
-    """Encode AccountFactory(address entryPoint_, uint8 storageMode_, address mldsaValidator_) by type."""
+    """Encode AccountFactory(address entryPoint_, uint8 storageMode_, address mldsaValidator_, uint48 delay) by type."""
     if isinstance(storage_mode, bool) or not isinstance(storage_mode, int) or storage_mode not in (STORAGE_MODE_A, STORAGE_MODE_B):
         raise ValueError(f"Invalid StorageMode value {storage_mode!r}; expected {STORAGE_MODE_A} (A) or {STORAGE_MODE_B} (B)")
     ctor = find_constructor(af_abi)
     if ctor is None:
         raise ValueError("AccountFactory ABI missing constructor")
     types = [inp["type"] for inp in ctor.get("inputs", [])]
-    if types != ["address", "uint8", "address"]:
+    if types != ["address", "uint8", "address", "uint48"]:
         raise ValueError(
-            f"Unexpected AccountFactory constructor types: {types} (expected ['address', 'uint8', 'address'])"
+            f"Unexpected AccountFactory constructor types: {types} (expected ['address', 'uint8', 'address', 'uint48'])"
         )
-    return abi_encode_tuple(types, [entry_point, storage_mode, mldsa_validator])
+    return abi_encode_tuple(types, [entry_point, storage_mode, mldsa_validator, 48 * 3600])
 
 
 def encode_account_factory_call(fn_item: dict[str, Any], owner: str, salt: str) -> str:
@@ -1952,7 +1952,7 @@ def run_js_debug_trace_call(
 # ---------------------------------------------------------------------------
 def deploy_locked_contracts(repo: Path, fixture: dict[str, Any], logger: CheckLogger) -> dict[str, Any]:
     """Deploy MLDSAKeyFactory, MLDSAValidator, AccountFactory A/B, and Mode A/B accounts."""
-    # Verify locked Phase 6 runtime bytecode hashes first.
+    # Verify locked Phase 9R runtime bytecode hashes first.
     artifacts: dict[str, dict[str, Any]] = {}
     for name in ("MLDSAKeyFactory", "MLDSAValidator", "AccountFactory", "QuantumSafeAccount"):
         art = load_contract_artifact(repo, name)
@@ -2965,7 +2965,7 @@ def _locate_account_factory_artifact_for_check(
     repo: Path,
     contracts_out: Path | None,
 ) -> Path | None:
-    """Locate locked Phase 6 AccountFactory.json for --check-only regression testing (no hardcoded VM paths)."""
+    """Locate locked Phase 9R AccountFactory.json for --check-only regression testing (no hardcoded VM paths)."""
     rel = Path("AccountFactory.sol") / "AccountFactory.json"
     if contracts_out is not None:
         explicit = contracts_out / rel
@@ -3966,10 +3966,10 @@ def run_check_only(
 
         ep_word = b"\x00" * 12 + bytes.fromhex(ENTRY_POINT_V07.removeprefix("0x"))
         val_word = b"\x00" * 12 + bytes.fromhex(syn_val_create.removeprefix("0x"))
-        exp_a = ep_word + (0).to_bytes(32, "big") + val_word
-        exp_b = ep_word + (1).to_bytes(32, "big") + val_word
-        ctor_a_ok = (len(enc_a) == 96 and enc_a == exp_a)
-        ctor_b_ok = (len(enc_b) == 96 and enc_b == exp_b)
+        exp_a = ep_word + (0).to_bytes(32, "big") + val_word + _u256(48 * 3600)
+        exp_b = ep_word + (1).to_bytes(32, "big") + val_word + _u256(48 * 3600)
+        ctor_a_ok = (len(enc_a) == 128 and enc_a == exp_a)
+        ctor_b_ok = (len(enc_b) == 128 and enc_b == exp_b)
 
         fn_create_chk = find_abi_function(af_abi, ["createAccount"])
         fn_get_chk = find_abi_function(af_abi, ["getAddress"])
@@ -4020,8 +4020,8 @@ def run_check_only(
             for lbl, sm, fac in (("A", STORAGE_MODE_A, syn_af_a), ("B", STORAGE_MODE_B, syn_af_b)):
                 salt_hex = fixture["accounts"][lbl]["salt"]
                 qsa_ctor = abi_encode_tuple(
-                    ["address", "address", "uint8", "bytes32", "address"],
-                    [owner1, ENTRY_POINT_V07, sm, salt_hex, syn_val_create],
+                    ["address", "address", "uint8", "bytes32", "address", "uint48"],
+                    [owner1, ENTRY_POINT_V07, sm, salt_hex, syn_val_create, 48 * 3600],
                 )
                 pred = _compute_create2_address(fac, salt_hex, qsa_bc + qsa_ctor)
                 create2_matches.append(pred.lower() == fixture["accounts"][lbl]["address"].lower())

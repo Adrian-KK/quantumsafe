@@ -62,8 +62,8 @@ abstract contract Phase6Operations is Test {
         vm.startBroadcast(Phase4.OWNER);
         keyFactory = new MLDSAKeyFactory();
         validator = new MLDSAValidator(address(keyFactory));
-        AccountFactory factoryA = new AccountFactory(ep, StorageMode.A, validator);
-        AccountFactory factoryB = new AccountFactory(ep, StorageMode.B, validator);
+        AccountFactory factoryA = new AccountFactory(ep, StorageMode.A, validator, 48 hours);
+        AccountFactory factoryB = new AccountFactory(ep, StorageMode.B, validator, 48 hours);
         vm.stopBroadcast();
         accountA = _deploy(factoryA, ".accounts.A");
         accountB = _deploy(factoryB, ".accounts.B");

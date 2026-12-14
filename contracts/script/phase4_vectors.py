@@ -32,8 +32,8 @@ def create_address(nonce):
 def account_address(storage_mode):
     salt = cast("keccak", SALT_LABEL)
     arguments = cast(
-        "abi-encode", "f(address,address,uint8,bytes32,address)",
-        OWNER, ENTRY_POINT, str(storage_mode), salt, create_address(1),
+        "abi-encode", "f(address,address,uint8,bytes32,address,uint48)",
+        OWNER, ENTRY_POINT, str(storage_mode), salt, create_address(1), "172800",
     )
     init_hash = cast("keccak", creation_code("QuantumSafeAccount") + arguments[2:])
     address = cast(
@@ -52,9 +52,7 @@ def post(host, token, route, payload):
 
 
 def export(signer):
-    cache = CONTRACTS / "cache"
-    cache.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="phase4-signer-", dir=cache) as directory:
+    with tempfile.TemporaryDirectory(prefix="phase4-signer-") as directory:
         storage = Path(directory) / "keys"
         with subprocess.Popen(
             [str(signer), "serve", str(storage), "0", "120"],

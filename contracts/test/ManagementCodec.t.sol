@@ -41,6 +41,27 @@ contract ManagementCodecTest is Test {
         assertEq(Codec.domain(4), keccak256("QuantumSafe.GuardianConfig.v1"));
     }
 
+    function decodeCancel(bytes calldata data) external pure returns (bytes32, uint64) {
+        (, bytes calldata payload) = Codec.decodeHeader(data);
+        return Codec.decodeRecoveryCancel(payload);
+    }
+
+    function testRecoveryCancelDomainAndCanonicalPayload() public {
+        assertEq(Codec.domain(5), keccak256("QuantumSafe.RecoveryCancel.v1"));
+        bytes memory data = _operation(5, 3, abi.encode(ID, VERSION));
+        (bytes32 digest, uint64 nonce) = this.decodeCancel(data);
+        assertEq(digest, ID);
+        assertEq(nonce, VERSION);
+        vm.expectRevert(Codec.NoIndependentPoP.selector);
+        this.decodePoP(data);
+        vm.expectRevert(ABI.NonCanonicalABI.selector);
+        this.decodeCancel(_operation(5, 3, abi.encode(ID, uint256(1) << 64)));
+        vm.expectRevert(ABI.NonCanonicalABI.selector);
+        this.decodeCancel(_operation(5, 3, abi.encode(ID, VERSION, 0)));
+        vm.expectRevert(ABI.NonCanonicalABI.selector);
+        this.decodeCancel(_operation(5, 3, abi.encode(ID)));
+    }
+
     function testRegisterAndMigratePoP() public view {
         bytes memory pk = _material(1312);
         bytes memory pop = _material(2420);
@@ -165,8 +186,8 @@ contract ManagementCodecTest is Test {
 
         vm.expectRevert(Codec.InvalidSelector.selector);
         this.decodeExecution(hex"010203");
-        vm.expectRevert(abi.encodeWithSelector(Codec.UnknownOperation.selector, uint8(5)));
-        this.decodeExecution(_operation(5, 1, payload));
+        vm.expectRevert(abi.encodeWithSelector(Codec.UnknownOperation.selector, uint8(6)));
+        this.decodeExecution(_operation(6, 1, payload));
         vm.expectRevert(ABI.NonCanonicalABI.selector);
         this.decodeExecution(bytes.concat(callData, hex"00"));
 

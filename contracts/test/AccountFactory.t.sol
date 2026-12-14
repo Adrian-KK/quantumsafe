@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.30;
 
+import {IRecoveryManager as R} from "../src/recovery/IRecoveryManager.sol";
 import {Test} from "forge-std/Test.sol";
 import {IEntryPoint} from "@account-abstraction/interfaces/IEntryPoint.sol";
 import {MLDSAKeyFactory} from "mldsa-solidity/MLDSAKeyFactory.sol";
@@ -21,14 +22,14 @@ contract AccountFactoryTest is Test {
 
     function testCreate2IdempotencyAndNoFactoryStorageAccess() public {
         IEntryPoint ep = IEntryPoint(EntryPointFixture.CANONICAL);
-        AccountFactory factory = new AccountFactory(ep, StorageMode.B, validator);
+        AccountFactory factory = new AccountFactory(ep, StorageMode.B, validator, 48 hours);
         address owner = address(0xCAFE);
         bytes32 salt = keccak256("account salt");
         address predicted = factory.getAddress(owner, salt);
         bytes32 initCodeHash = keccak256(
             abi.encodePacked(
                 type(QuantumSafeAccount).creationCode,
-                abi.encode(owner, address(ep), uint8(1), salt, address(validator))
+                abi.encode(owner, address(ep), uint8(1), salt, address(validator), uint48(48 hours))
             )
         );
         assertEq(predicted, vm.computeCreate2Address(salt, initCodeHash, address(factory)));
@@ -61,20 +62,35 @@ contract AccountFactoryTest is Test {
         assertEq(account.publicKeyCopy().length, 0);
     }
 
+    function testRecoveryDelayBounds() public {
+        IEntryPoint ep = IEntryPoint(EntryPointFixture.CANONICAL);
+        uint48[2] memory limits = [uint48(1 days), uint48(30 days)];
+        uint48[2] memory bad = [uint48(1 days - 1), uint48(30 days + 1)];
+        for (uint256 i; i < 2; ++i) {
+            AccountFactory f = new AccountFactory(ep, StorageMode.B, validator, limits[i]);
+            assertEq(f.recoveryDelay(), limits[i]);
+            assertEq(f.createAccount(address(this), 0).recoveryDelay(), limits[i]);
+            vm.expectRevert(R.InvalidRecoveryDelay.selector);
+            new AccountFactory(ep, StorageMode.B, validator, bad[i]);
+            vm.expectRevert(R.InvalidRecoveryDelay.selector);
+            new QuantumSafeAccount(address(this), ep, StorageMode.A, 0, validator, bad[i]);
+        }
+    }
+
     function testRejectsZeroOwnerAndEntryPoint() public {
         IEntryPoint ep = IEntryPoint(EntryPointFixture.CANONICAL);
-        AccountFactory factory = new AccountFactory(ep, StorageMode.A, validator);
+        AccountFactory factory = new AccountFactory(ep, StorageMode.A, validator, 48 hours);
         vm.expectRevert(QuantumSafeAccount.InvalidOwner.selector);
         factory.getAddress(address(0), bytes32(0));
         vm.expectRevert(QuantumSafeAccount.InvalidOwner.selector);
         factory.createAccount(address(0), bytes32(0));
         vm.expectRevert(QuantumSafeAccount.InvalidOwner.selector);
-        new QuantumSafeAccount(address(0), ep, StorageMode.A, bytes32(0), validator);
+        new QuantumSafeAccount(address(0), ep, StorageMode.A, bytes32(0), validator, 48 hours);
         vm.expectRevert(QuantumSafeAccount.InvalidEntryPoint.selector);
-        new AccountFactory(IEntryPoint(address(0)), StorageMode.A, validator);
+        new AccountFactory(IEntryPoint(address(0)), StorageMode.A, validator, 48 hours);
         vm.expectRevert(QuantumSafeAccount.InvalidMLDSAValidator.selector);
-        new AccountFactory(ep, StorageMode.A, IMLDSAValidator(address(0)));
+        new AccountFactory(ep, StorageMode.A, IMLDSAValidator(address(0)), 48 hours);
         vm.expectRevert(QuantumSafeAccount.InvalidMLDSAValidator.selector);
-        new QuantumSafeAccount(address(this), ep, StorageMode.A, bytes32(0), IMLDSAValidator(address(0)));
+        new QuantumSafeAccount(address(this), ep, StorageMode.A, bytes32(0), IMLDSAValidator(address(0)), 48 hours);
     }
 }

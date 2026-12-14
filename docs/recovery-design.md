@@ -2,22 +2,35 @@
 
 **Spec §7.1 security assumption.** Migration relies on the ECDSA private key still being uncompromised at migration time. PoP demonstrates possession of the new key. A party who already controls Legacy ECDSA can authorize an attacker-chosen key. The design makes no safe migration or recovery guarantee after such compromise, including harvest-now-decrypt-later scenarios. [Threat model §10.4](threat-model.md#104-威胁方与残余影响)
 
-## Phase 6 delivery boundary
+## Phase 9R scope
 
-The account implements Guardian configuration and the on-chain PQ gate. The two strongly typed `IRecoveryManager` entries `approvePQRecovery` and `finalizePQRecovery` deterministically revert `RecoveryNotImplemented()` for valid ABI calls. Approval, queuing, timing, cancellation, expiry and finalization below specify future recovery execution.
+[ADR-014](adr/ADR-014.md) specifies the PQ-only relay in `IRecoveryManager` ABI v2.
+Legacy and Hybrid recovery remain gated on M5. The account rejects non-PQ requests.
+The interface version changed because finalization now takes both public material
+and a PoP. The signed request and cancellation formats remain at version 1.
 
 Three account-local records live at `G + 1 + 4*i` for `i = 0, 1, 2`, under `G = keccak256(abi.encode(account, keccak256("QuantumSafe.GuardianRegistry.v1")))`. Each contains a public-key hash, packed algorithm and ECDSA address metadata, and ML-DSA A/T code hashes. The version lives at `G + 0`. Every successful configuration verifies new Guardian PoP, preserves distinct identities and increments both the Guardian set version and policy epoch. The PQ migration gate requires all three to be configured, distinct, separate from the active key, and ML-DSA-44. PQ configuration continues to enforce the algorithm requirement. Account validation reads only the active policy and key slots under `S`.
 
 The account intentionally allows reconfiguring the same `guardianIndex` with the same `pkHash` given valid current-policy authorization and a valid fresh Guardian PoP. This increments both `guardianSetVersion` and `policyEpoch`, invalidating old recovery snapshots even when the Guardian identity is unchanged. `ROTATE` rejects a same-key no-op rotation.
 
-## Future relay authorization invariant
+## N6 relay authorization invariant
 
-Anyone may relay `approvePQRecovery` or `finalizePQRecovery`. On **every call**, before any state change, the future implementation **MUST** reconstruct and verify the full 17-word `QuantumSafe.Recover.v1` digest defined below. The account itself supplies `chainId`, `account` and `entryPoint` from its execution context and configuration. It MUST check the request against the current snapshot and verify the proof over that digest on the spot.
+Any address may relay approval, finalization, guardian cancellation or expiry.
+The account supplies the chain ID, its own address and its immutable EntryPoint.
+It reconstructs the relevant digest during each call. The sender has no authority,
+even if it is the account, EntryPoint or a guardian operator. A rejected call
+changes no state and emits no events. All four actions share the execution
+reentrancy guard. Relayers need only public material and signatures.
 
-- `approvePQRecovery` MUST verify the configured Guardian's ML-DSA-44 signature for the selected index before crediting an approval.
-- `finalizePQRecovery` MUST match the queued digest and verify the replacement key's ML-DSA-44 proof of possession (PoP) before installing that key.
-
-Never authorize by `msg.sender` or omit domain binding. Before Phase 9 or the start of Option A, whichever comes first, synchronize `IRecoveryManager.sol` NatSpec and negative tests with this invariant. Cover sender-only attempts, missing or substituted domain fields, stale snapshots, invalid Guardian signatures and invalid replacement PoPs. Each rejection must leave recovery state unchanged.
+`recoveryState()` returns `(uint64 recoveryNonce, bytes32 queuedDigest, uint48 executeAfter, uint48 queuedValidUntil)`.
+The nonce starts at zero. The last three values are zero whenever the queue is empty.
+Under `R = keccak256(abi.encode(account, keccak256("QuantumSafe.Recovery.v1")))`,
+`R+0` packs the nonce and both times, `R+1` holds the digest, and mappings at
+`R+2` and `R+3` store the first verified guardian key hash per request or cancellation
+digest. A second distinct key transitions immediately. Each terminal action clears
+the queue and its winning approval. Successful guardian cancellation also clears
+its winning cancellation vote. Unmatched first votes have no cleanup entry.
+Their signed nonce or snapshot prevents reuse after invalidation.
 
 ## Request and approval
 
@@ -36,15 +49,52 @@ keccak256(abi.encode(
 ))
 ```
 
-Use version 1, Legacy key ID zero, and a finite approval and execution window. Different requests may gather a first approval. The second valid identity atomically queues the unique digest at the current `recoveryNonce` and sets `executeAfter = block.timestamp + recoveryDelay`. The account determines the delay independently of the relay. The request must remain valid through `executeAfter`. Once queued, competing requests using that nonce cannot acquire the slot. Emit `RecoveryApproved` after each credited approval and `RecoveryQueued` with the digest, nonce, execution time and expiry when the threshold is met.
+Use version 1, mode 3, slot 2 and algorithm `0x0101`. The active key ID, policy
+epoch, guardian version, recovery nonce, current public key hash and PQ key version
+must all match. The replacement hash must be nonzero and distinct from the main
+key and all three guardians. The account rechecks the three guardian identities
+and algorithms at approval and finalization.
+
+The factory and account accept an immutable `uint48 recoveryDelay` in seconds
+from 24 hours through 30 days. Deployment defaults to 48 hours. The approval
+window must contain the current time and span at most 30 days. Different
+requests can collect a first vote. Each credited vote emits `RecoveryApproved`.
+The second distinct approval sets `executeAfter = block.timestamp + recoveryDelay`
+and emits `RecoveryQueued` only if `validUntil >= executeAfter + 24 hours`.
+Failure preserves the first vote. No further approval is accepted while queued.
+Delays above 29 days cannot satisfy both constraints. A 29-day delay requires
+the second approval at the very start of a full 30-day window.
 
 ## Complete, cancel or expire
 
-- Anyone can relay completion at or after `executeAfter` and through the signed expiry. Recheck the queued digest, nonce, current mode, epoch, Guardian version, bound current key and target version. Verify the replacement material, hash and PoP. For ML-DSA, require valid pre-deployed A/T. Atomically install the one replacement, increment the epoch and increment the PQ key version when replacing the PQ key. Preserve the mode and stable PQ key ID. Clear the queue, consume the recovery nonce once and emit `RecoveryFinalized`.
-- The current ordinary policy or two distinct currently configured Guardians can authorize cancellation. The signers commit to the queued digest and nonce plus the current authorization snapshot. Count Guardian cancellations by verified distinct `pkHash` against the current Guardian set. The second valid identity cancels atomically. During loss of a required main key the Guardian majority provides the cancellation path. Clear the queue, consume the nonce once and emit `RecoveryCancelled`.
-- After the signed deadline, any relay can clear the expired request and consume its nonce once. Emit `RecoveryExpired`. Mode, key and Guardian changes invalidate prior approval and completion snapshots. The queued request can still be cleared by valid cancellation or expiry. Scope approval state to the nonce and digest so old approvals cannot apply to a later request.
+- **Finalize** with the same 17-word digest and a current snapshot in the closed
+  interval `[executeAfter, validUntil]`. Both storage modes require exactly 1,312
+  public key bytes with `keccak256(material) == newKeyHash`, ready A/T and a
+  2,420-byte ML-DSA-44 PoP by the replacement key over this digest. Mode A
+  persists the bytes. Both modes update the key hash and A/T hashes, increment
+  the PQ key version and policy epoch, preserve the key ID and PQ mode, leave
+  the ECDSA signer zero and emit `RecoveryFinalized`.
+- **Guardian cancellation** requires two distinct current guardian keys signing
+  the same 13-word digest below. Each signature is 2,420-byte ML-DSA-44.
+  The cancellation has its own inclusive validity window of at most 30 days.
+  A reconfigured set can cancel an older queue using the current set version,
+  active key ID and policy epoch. The main key is unnecessary.
+- **Policy cancellation** uses management operation `RECOVERY_CANCEL = 5`,
+  domain `QuantumSafe.RecoveryCancel.v1` and exactly
+  `abi.encode(bytes32 queuedDigest, uint64 recoveryNonce)` as payload. The
+  UserOp hash commits to the payload. EntryPoint validation checks canonical
+  encoding, policy and signature without reading guardian or recovery storage.
+  Execution rechecks policy, queue and nonce. Either cancellation route emits
+  `RecoveryCancelled`.
+- **Expiry** requires the original request, a locally reconstructed matching
+  digest and `block.timestamp > queuedValidUntil`. No fresh policy snapshot
+  or signature is required. Expiry emits `RecoveryExpired`.
 
-The cancellation ABI binds the current signing context, action and queued request. `validAfter` and `validUntil` define the cancellation signature's own time window.
+Each terminal action consumes the nonce once. Changes to the main key, policy or
+guardian set invalidate old approval and completion snapshots without removing
+the queue. Counters use checked arithmetic.
+
+### Guardian cancellation digest
 
 ```text
 keccak256(abi.encode(
@@ -60,8 +110,8 @@ keccak256(abi.encode(
 
 | Mode | Replaceable key | Recovery constraint |
 |---|---|---|
-| Legacy | ECDSA in slot 1 | Retain Legacy mode and the separate candidate record. |
-| Hybrid | Exactly one missing slot | Retain Hybrid and the other current key. Ordinary dual-signature transactions cannot proceed while one key is unavailable. Two Guardians and the delay allow replacement of that single slot. |
-| PQ | ML-DSA-44 in slot 2 | Two different ML-DSA Guardian identities are mandatory. The ECDSA main slot stays zero. |
+| Legacy (future M5) | ECDSA in slot 1 | Retain Legacy mode and the separate candidate record. |
+| Hybrid (future M5) | Exactly one missing slot | Retain Hybrid and the other current key. Ordinary dual-signature transactions cannot proceed while one key is unavailable. Two Guardians and the delay allow replacement of that single slot. |
+| PQ (implemented) | ML-DSA-44 in slot 2 | Two different ML-DSA Guardian identities are mandatory. The ECDSA main slot stays zero. |
 
-Independent Guardian operators must control the three keys. Effective recovery protection is `min(main-key policy, Guardian threshold scheme)`. Two compromised Guardian identities can authorize recovery, subject to the delay and cancellation paths. Tests for future execution cover threshold, deduplication, competing requests, timelock boundaries, both cancellation paths, expiry and single-key Hybrid recovery. [Architecture](architecture.md#guardian-recovery) · [Migration](migration.md)
+Independent Guardian operators must control the three keys. Effective recovery protection is `min(main-key policy, Guardian threshold scheme)`. Two compromised Guardian identities can authorize recovery, subject to the delay and cancellation paths. The Phase 9R suite covers threshold, deduplication, competing requests, timelock boundaries, both cancellation paths and expiry. [Architecture](architecture.md#guardian-recovery) · [Migration](migration.md)

@@ -15,7 +15,6 @@ from phase4_vectors import CHAIN_ID, CONTRACTS, ENTRY_POINT, FIXTURES, OWNER, ac
 from phase5_vectors import RECIPIENT, ZERO, abi, envelope, key_id_for, packed, route, user_op_hash
 
 ROOT = CONTRACTS.parent
-ARCHIVE = ROOT / "docs" / "archive" / "phase6"
 VECTORS = FIXTURES / "phase6-migration.json"
 TOOLS = CONTRACTS / "lib" / "phase4-tools"
 DOMAINS = ("UserOp", "Register", "Migrate", "Rotate", "GuardianConfig")
@@ -318,8 +317,7 @@ def verify_wrong_pop_contexts(fixture, binary):
 
 def export(binary):
     use_pinned_tools()
-    cache = CONTRACTS / "cache"
-    with tempfile.TemporaryDirectory(prefix="phase6-cont-signer-", dir=cache) as directory:
+    with tempfile.TemporaryDirectory(prefix="phase6-cont-signer-") as directory:
         storage = Path(directory) / "keys"
         with subprocess.Popen(
             [str(binary), "serve", str(storage), "0", "900"],
@@ -347,10 +345,15 @@ def export(binary):
         assert case["authorizationOperations"] == [0, 2, 3, 4] and case["popOperations"] == [1, 2, 3, 4]
     alternate_contexts = verify_wrong_pop_contexts(fixture, binary)
     write_json(VECTORS, fixture)
-    provenance_file = ARCHIVE / "fixture-provenance.json"
-    provenance = json.loads(provenance_file.read_bytes())
+    # The Phase 6 archive describes historical bytecode. Keep fresh CREATE2 provenance beside the vectors.
+    provenance_file = FIXTURES / "migration-provenance.json"
+    artifact = CONTRACTS / "out" / "QuantumSafeAccount.sol" / "QuantumSafeAccount.json"
+    creation = bytes.fromhex(json.loads(artifact.read_bytes())["bytecode"]["object"][2:])
+    provenance = {"accountCreationSha256": hashlib.sha256(creation).hexdigest(), "fixtures": {}}
     for path in (FIXTURES / "phase4-pop.json", FIXTURES / "phase5-userops.json"):
-        assert provenance["fixtures"][path.relative_to(ROOT).as_posix()]["sha256"] == sha256(path)
+        provenance["fixtures"][path.relative_to(ROOT).as_posix()] = {
+            "sha256": sha256(path), "vectors": len(json.loads(path.read_bytes())), "publicFieldsOnly": True,
+        }
     provenance["fixtures"][VECTORS.relative_to(ROOT).as_posix()] = {
         "status": "generated", "sha256": sha256(VECTORS),
         "vectors": sum(len(journey.cases) for journey in journeys.values()), "publicFieldsOnly": True,

@@ -182,8 +182,8 @@ def replay(anvil):
     key_factory = anvil.deploy("deployKeyFactory", "MLDSAKeyFactory")
     validator = anvil.deploy("deployValidator", "MLDSAValidator", "f(address)", key_factory)
     assert [key_factory.lower(), validator.lower()] == [create_address(i).lower() for i in (0, 1)]
-    factories = [anvil.deploy(f"deployFactory{label}", "AccountFactory", "f(address,uint8,address)",
-                              ENTRY_POINT, str(index), validator) for index, label in enumerate("AB")]
+    factories = [anvil.deploy(f"deployFactory{label}", "AccountFactory", "f(address,uint8,address,uint48)",
+                              ENTRY_POINT, str(index), validator, "172800") for index, label in enumerate("AB")]
     # Both Legacy controls transfer to an existing recipient, as do the Hybrid and PQ controls.
     anvil.send("fundTransferRecipient", "0x", RECIPIENT, 1)
     vectors = json.loads(VECTORS.read_bytes())

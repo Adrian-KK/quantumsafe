@@ -34,8 +34,8 @@ contract Phase4RegistrationTest is Test {
         vm.startBroadcast(Phase4.OWNER);
         keyFactory = new MLDSAKeyFactory();
         MLDSAValidator validator = new MLDSAValidator(address(keyFactory));
-        AccountFactory factoryA = new AccountFactory(ep, StorageMode.A, validator);
-        AccountFactory factoryB = new AccountFactory(ep, StorageMode.B, validator);
+        AccountFactory factoryA = new AccountFactory(ep, StorageMode.A, validator, 48 hours);
+        AccountFactory factoryB = new AccountFactory(ep, StorageMode.B, validator, 48 hours);
         vm.stopBroadcast();
         assertEq(address(keyFactory), vm.computeCreateAddress(Phase4.OWNER, 0));
         assertEq(address(factoryA), vm.computeCreateAddress(Phase4.OWNER, 2));

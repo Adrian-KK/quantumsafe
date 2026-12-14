@@ -65,7 +65,7 @@ contract QuantumSafeAccountTest is Test {
     function setUp() public {
         ep = EntryPointFixture.mount();
         validator = new MLDSAValidator(address(new MLDSAKeyFactory()));
-        factory = new AccountFactory(ep, StorageMode.A, validator);
+        factory = new AccountFactory(ep, StorageMode.A, validator, 48 hours);
         // 仅测试密钥. Public Anvil default account #0 is the local fixture owner.
         owner = vm.addr(AnvilTestKeys.FIRST);
         account = factory.createAccount(owner, bytes32(0));
@@ -101,8 +101,8 @@ contract QuantumSafeAccountTest is Test {
         vm.deal(predicted, 1 ether);
         PackedUserOperation memory op =
             Ops.make(predicted, 0, address(target), 0, abi.encodeCall(ExecutionTarget.add, (9)));
-        // Covers the 13,968 B Phase 6 code deposit and two-hop EIP-150 63/64 overhead, below Rundler's 5,000,000 cap.
-        uint256 creationVerificationGas = 4_000_000;
+        // Covers the 19,089 B Phase 9R code deposit and two-hop EIP-150 63/64 overhead, below Rundler's 5,000,000 cap.
+        uint256 creationVerificationGas = 4_500_000;
         op.accountGasLimits = bytes32((creationVerificationGas << 128) | 250_000);
         op.initCode =
             bytes.concat(bytes20(address(factory)), abi.encodeCall(AccountFactory.createAccount, (owner, salt)));
@@ -185,8 +185,8 @@ contract QuantumSafeAccountTest is Test {
             op.callData = Ops.route(operation, 1, bytes32(0), 1, bytes(""));
             _expectAccountRevert(op, abi.encodeWithSelector(ABI.NonCanonicalABI.selector));
         }
-        op.callData = Ops.route(5, 1, bytes32(0), 1, bytes(""));
-        _expectAccountRevert(op, abi.encodeWithSelector(Management.UnknownOperation.selector, uint8(5)));
+        op.callData = Ops.route(6, 1, bytes32(0), 1, bytes(""));
+        _expectAccountRevert(op, abi.encodeWithSelector(Management.UnknownOperation.selector, uint8(6)));
     }
 
     function testHandleOpsRejectsOldEpochWrongModeAndWrongKeyId() public {
@@ -346,7 +346,7 @@ contract QuantumSafeAccountTest is Test {
 
         ExecutionGuardProbe probe = new ExecutionGuardProbe();
         QuantumSafeAccount isolated =
-            new QuantumSafeAccount(owner, IEntryPoint(address(probe)), StorageMode.B, bytes32(0), validator);
+            new QuantumSafeAccount(owner, IEntryPoint(address(probe)), StorageMode.B, bytes32(0), validator, 48 hours);
         PackedUserOperation memory nested =
             Ops.make(address(isolated), 0, address(target), 0, abi.encodeCall(ExecutionTarget.add, (5)));
         PackedUserOperation memory outer = Ops.make(
@@ -366,15 +366,15 @@ contract QuantumSafeAccountTest is Test {
     function testExecutionEntryChecksSelfCallAndUnsupportedOperation() public {
         ExecutionGuardProbe probe = new ExecutionGuardProbe();
         QuantumSafeAccount isolated =
-            new QuantumSafeAccount(owner, IEntryPoint(address(probe)), StorageMode.B, bytes32(0), validator);
+            new QuantumSafeAccount(owner, IEntryPoint(address(probe)), StorageMode.B, bytes32(0), validator, 48 hours);
         PackedUserOperation memory op = Ops.make(address(isolated), 0, address(isolated), 0, bytes(""));
         vm.expectRevert(QuantumSafeAccount.SelfCall.selector);
         probe.forward(isolated, op);
         op.callData = Ops.route(3, 1, bytes32(0), 1, bytes(""));
         vm.expectRevert(ABI.NonCanonicalABI.selector);
         probe.forward(isolated, op);
-        op.callData = Ops.route(5, 1, bytes32(0), 1, bytes(""));
-        vm.expectRevert(abi.encodeWithSelector(Management.UnknownOperation.selector, uint8(5)));
+        op.callData = Ops.route(6, 1, bytes32(0), 1, bytes(""));
+        vm.expectRevert(abi.encodeWithSelector(Management.UnknownOperation.selector, uint8(6)));
         probe.forward(isolated, op);
     }
 

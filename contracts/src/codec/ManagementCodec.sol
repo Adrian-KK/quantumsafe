@@ -16,6 +16,7 @@ library ManagementCodec {
     uint8 internal constant MIGRATE = 2;
     uint8 internal constant ROTATE = 3;
     uint8 internal constant GUARDIAN_CONFIG = 4;
+    uint8 internal constant RECOVERY_CANCEL = 5;
     uint16 internal constant ECDSA = 0x0001;
     uint16 internal constant MLDSA_44 = 0x0101;
 
@@ -76,7 +77,7 @@ library ManagementCodec {
         // ABI.uintWord enforces the target type's upper bound before the cast.
         // forge-lint: disable-next-line(unsafe-typecast)
         header.operation = uint8(ABI.uintWord(args, 0, type(uint8).max));
-        if (header.operation > GUARDIAN_CONFIG) revert UnknownOperation(header.operation);
+        if (header.operation > RECOVERY_CANCEL) revert UnknownOperation(header.operation);
         // ABI.uintWord enforces the target type's upper bound before the cast.
         // forge-lint: disable-next-line(unsafe-typecast)
         header.expectedMode = uint8(ABI.uintWord(args, 32, type(uint8).max));
@@ -224,12 +225,20 @@ library ManagementCodec {
         );
     }
 
+    function decodeRecoveryCancel(bytes calldata payload) internal pure returns (bytes32 digest, uint64 nonce) {
+        ABI.exactEnd(payload, 64);
+        digest = ABI.word(payload, 0);
+        // forge-lint: disable-next-line(unsafe-typecast)
+        nonce = uint64(ABI.uintWord(payload, 32, type(uint64).max));
+    }
+
     function domain(uint8 operation) internal pure returns (bytes32) {
         if (operation == EXECUTE) return keccak256("QuantumSafe.UserOp.v1");
         if (operation == REGISTER) return keccak256("QuantumSafe.Register.v1");
         if (operation == MIGRATE) return keccak256("QuantumSafe.Migrate.v1");
         if (operation == ROTATE) return keccak256("QuantumSafe.Rotate.v1");
         if (operation == GUARDIAN_CONFIG) return keccak256("QuantumSafe.GuardianConfig.v1");
+        if (operation == RECOVERY_CANCEL) return keccak256("QuantumSafe.RecoveryCancel.v1");
         revert UnknownOperation(operation);
     }
 
@@ -290,7 +299,7 @@ library ManagementCodec {
                 epoch
             );
         }
-        if (op == EXECUTE) revert NoIndependentPoP();
+        if (op == EXECUTE || op == RECOVERY_CANCEL) revert NoIndependentPoP();
         revert UnknownOperation(op);
     }
 

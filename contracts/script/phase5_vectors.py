@@ -163,9 +163,7 @@ def solidity_signatures(vectors, requests):
 
 
 def export(signer):
-    cache = CONTRACTS / "cache"
-    cache.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="phase5-signer-", dir=cache) as directory:
+    with tempfile.TemporaryDirectory(prefix="phase5-signer-") as directory:
         storage = Path(directory) / "keys"
         with subprocess.Popen(
             [str(signer), "serve", str(storage), "0", "120"],

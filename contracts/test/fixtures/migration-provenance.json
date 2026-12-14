@@ -1,0 +1,84 @@
+{
+  "accountCreationSha256": "b2a9255810fac9d8ab8284d756e544fe1de75908d217acb747711866b465e7f2",
+  "fixtures": {
+    "contracts/test/fixtures/phase4-pop.json": {
+      "sha256": "0800469f2fbeafbfeeb9d3f8bdff89831a2962161e10b08df6a1ce026e440cb1",
+      "vectors": 4,
+      "publicFieldsOnly": true
+    },
+    "contracts/test/fixtures/phase5-userops.json": {
+      "sha256": "adc8fbb4871388ceb656a957ccd36d45d7999947b98b15eb8b591d64ed02f6e4",
+      "vectors": 40,
+      "publicFieldsOnly": true
+    },
+    "contracts/test/fixtures/phase6-migration.json": {
+      "status": "generated",
+      "sha256": "788753cf2ad6cb9fa5d667bd4fa5a278e7f30ab688505a32c237129cc4216adf",
+      "vectors": 72,
+      "publicFieldsOnly": true
+    }
+  },
+  "phase6RustSolidityDigestComparisons": {
+    "A": {
+      "authorization": 24,
+      "pop": 13,
+      "legacyAuthorizationPreimages": 12,
+      "authorizationOperations": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "popOperations": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "B": {
+      "authorization": 24,
+      "pop": 13,
+      "legacyAuthorizationPreimages": 12,
+      "authorizationOperations": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "popOperations": [
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  },
+  "phase6AlternatePoPContexts": {
+    "A": {
+      "migrateWrongPoPEpoch": {
+        "operation": 2,
+        "epoch": 2,
+        "digest": "0x95e45147acfa995f380a2af0a44f1d8c8e8d0960070a5169cb420f37c0d06a88"
+      },
+      "migrateWrongPoPDomain": {
+        "operation": 1,
+        "epoch": 3,
+        "digest": "0x74be71e506ca29045098e21c88584885a70b556f7bd6ec8070e6447c3e0d0725"
+      }
+    },
+    "B": {
+      "migrateWrongPoPEpoch": {
+        "operation": 2,
+        "epoch": 2,
+        "digest": "0x6959aba4aa8faf1e1993c00df0cc9a7fb1bfeefc6c521ff5071ccce86b84702c"
+      },
+      "migrateWrongPoPDomain": {
+        "operation": 1,
+        "epoch": 3,
+        "digest": "0x0e05d26b15eef2168c16466c01bf78d64f977a3066466e8dd93cadb993b5d982"
+      }
+    }
+  },
+  "phase6Signer": "One temporary Rust daemon on IPv4 loopback. Seven ephemeral ML-DSA-44 keys."
+}

@@ -330,7 +330,7 @@ def inspect_failures(anvil, label, configuration, checkpoint, reverts):
             ("finalizePQRecovery", f"{RECOVERY_REQUEST},bytes,bytes", (request, "0x", "0x")),
         ):
             data = cast("calldata", f"{name}({args})", *values)
-            reverts[f"{label}.{name}"] = reject(anvil, account, data, "RecoveryNotImplemented()", "recovery")
+            reverts[f"{label}.{name}"] = reject(anvil, account, data, "InvalidRecoveryWindow()", "recovery")
 
 
 def replay(anvil, fixture):
@@ -340,8 +340,8 @@ def replay(anvil, fixture):
     mounted = mount_entry_point(anvil)
     factory = anvil.deploy("deployKeyFactory", "MLDSAKeyFactory")
     validator = anvil.deploy("deployValidator", "MLDSAValidator", "f(address)", factory)
-    factories = {label: anvil.deploy(f"deployFactory{label}", "AccountFactory", "f(address,uint8,address)",
-                                    ENTRY_POINT, str(i), validator) for i, label in enumerate("AB")}
+    factories = {label: anvil.deploy(f"deployFactory{label}", "AccountFactory", "f(address,uint8,address,uint48)",
+                                    ENTRY_POINT, str(i), validator, "172800") for i, label in enumerate("AB")}
     accounts = {}
     for label, entry in fixture["accounts"].items():
         account, salt = entry["address"], entry["salt"]

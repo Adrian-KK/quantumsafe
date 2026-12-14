@@ -3,6 +3,7 @@ pragma solidity 0.8.30;
 
 import {IAccount} from "@account-abstraction/interfaces/IAccount.sol";
 import {IAccountExecute} from "@account-abstraction/interfaces/IAccountExecute.sol";
+import {RecoveryStorage as Recovery} from "../recovery/RecoveryStorage.sol";
 import {IEntryPoint} from "@account-abstraction/interfaces/IEntryPoint.sol";
 import {PackedUserOperation} from "@account-abstraction/interfaces/PackedUserOperation.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
@@ -81,18 +82,22 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, IRecoveryManager, Reen
     StorageMode public immutable storageMode;
     bytes32 public immutable keySalt;
     IMLDSAValidator public immutable mldsaValidator;
+    uint48 public immutable recoveryDelay;
 
     constructor(
         address owner,
         IEntryPoint entryPoint_,
         StorageMode storageMode_,
         bytes32 salt,
-        IMLDSAValidator validator
+        IMLDSAValidator validator,
+        uint48 delay
     ) {
         if (owner == address(0)) revert InvalidOwner();
         if (address(entryPoint_) == address(0)) revert InvalidEntryPoint();
         if (address(validator) == address(0)) revert InvalidMLDSAValidator();
         Registry.deriveKeyId(address(this), salt);
+        Recovery.checkDelay(delay);
+        recoveryDelay = delay;
         entryPoint = entryPoint_;
         storageMode = storageMode_;
         keySalt = salt;
@@ -127,8 +132,11 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, IRecoveryManager, Reen
             _validateMigrateHeader(mode, payload);
         } else if (header.operation == Operation.ROTATE) {
             _validateRotateHeader(mode, payload);
-        } else {
+        } else if (header.operation == Operation.GUARDIAN_CONFIG) {
             _validateGuardianHeader(mode, payload);
+        } else {
+            // Authorization covers the canonical payload via userOpHash. Never load R during validation.
+            Operation.decodeRecoveryCancel(payload);
         }
 
         Signature.Envelope memory envelope = Signature.decode(userOp.signature);
@@ -169,6 +177,12 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, IRecoveryManager, Reen
             _rotate(base, mode, pkHash, header, payload);
         } else if (header.operation == Operation.GUARDIAN_CONFIG) {
             _configureGuardian(base, mode, header, payload);
+        } else if (header.operation == Operation.RECOVERY_CANCEL) {
+            (bytes32 digest, uint64 nonce) = Operation.decodeRecoveryCancel(payload);
+            Recovery.State storage s = Recovery.state();
+            Recovery.requireQueue(s, digest, nonce);
+            Recovery.consume(s);
+            emit RecoveryCancelled(digest, nonce);
         } else {
             (address target, uint256 value, bytes calldata data) = Operation.decodeExecution(payload);
             if (target == address(this)) revert SelfCall();
@@ -211,24 +225,162 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, IRecoveryManager, Reen
         }
     }
 
-    function approvePQRecovery(RecoveryRequest calldata, uint8, bytes calldata) external pure override {
-        revert RecoveryNotImplemented();
+    /// @inheritdoc IRecoveryManager
+    function recoveryState() external view override returns (uint64, bytes32, uint48, uint48) {
+        Recovery.State storage s = Recovery.state();
+        return (s.nonce, s.queued, s.executeAfter, s.validUntil);
     }
 
-    function finalizePQRecovery(RecoveryRequest calldata, bytes calldata, bytes calldata) external pure override {
-        revert RecoveryNotImplemented();
+    /// @inheritdoc IRecoveryManager
+    function approvePQRecovery(RecoveryRequest calldata r, uint8 index, bytes calldata proof)
+        external
+        override
+        nonReentrant
+    {
+        ABI.requireReencoding(msg.data[4:], abi.encode(r, index, proof));
+        bytes32 digest = _checkRecovery(r);
+        bytes32 guardian = _guardianApproval(index, digest, proof);
+        Recovery.State storage s = Recovery.state();
+        if (s.queued != 0) revert RecoveryAlreadyQueued();
+        bytes32 first = s.firstApproval[digest];
+        if (first == guardian) revert DuplicateRecoveryApproval();
+        if (first == 0) {
+            s.firstApproval[digest] = guardian;
+            emit RecoveryApproved(digest, s.nonce, guardian);
+            return;
+        }
+
+        uint256 earliest = block.timestamp + recoveryDelay;
+        if (earliest + 1 days > r.validUntil) revert InsufficientRecoveryWindow();
+        // Bounded by the signed uint48 deadline above.
+        // forge-lint: disable-next-line(unsafe-typecast)
+        s.executeAfter = uint48(earliest);
+        s.validUntil = r.validUntil;
+        s.queued = digest;
+        emit RecoveryApproved(digest, s.nonce, guardian);
+        emit RecoveryQueued(digest, s.nonce, s.executeAfter, r.validUntil);
     }
 
-    function approveRecoveryCancellation(RecoveryCancelRequest calldata, uint8, bytes calldata) external pure override {
-        revert RecoveryNotImplemented();
+    /// @inheritdoc IRecoveryManager
+    function finalizePQRecovery(RecoveryRequest calldata r, bytes calldata material, bytes calldata pop)
+        external
+        override
+        nonReentrant
+    {
+        ABI.requireReencoding(msg.data[4:], abi.encode(r, material, pop));
+        bytes32 digest = _checkRecovery(r);
+        Recovery.State storage s = Recovery.state();
+        Recovery.requireQueue(s, digest, r.recoveryNonce);
+        if (block.timestamp < s.executeAfter) revert RecoveryTooEarly();
+        if (material.length != Registry.PUBLIC_KEY_LENGTH || keccak256(material) != r.newKeyHash) {
+            revert InvalidRecoveryMaterial();
+        }
+        (,, bytes32 a, bytes32 t) = mldsaValidator.inspectPrecomputed(r.newKeyHash);
+        if (
+            pop.length != Signature.MLDSA_SIGNATURE_LENGTH
+                || !mldsaValidator.verifyRegistered(r.newKeyHash, digest, pop)
+        ) {
+            revert InvalidRecoveryPoP();
+        }
+
+        bytes32 base = Registry.baseSlot(address(this));
+        uint64 epoch = r.policyEpoch + 1;
+        uint64 version = r.expectedPQKeyVersion + 1;
+        Recovery.consume(s);
+        _installPQKey(base, r.activeKeyId, r.newKeyHash, version, material, a, t);
+        Registry.writePolicy(base, PQ, epoch);
+        emit RecoveryFinalized(digest, r.recoveryNonce, r.targetSlot, r.newKeyHash, epoch);
     }
 
-    function expireRecovery(RecoveryRequest calldata) external pure override {
-        revert RecoveryNotImplemented();
+    /// @inheritdoc IRecoveryManager
+    function approveRecoveryCancellation(RecoveryCancelRequest calldata c, uint8 index, bytes calldata proof)
+        external
+        override
+        nonReentrant
+    {
+        ABI.requireReencoding(msg.data[4:], abi.encode(c, index, proof));
+        _checkWindow(c.version, c.mode, c.validAfter, c.validUntil);
+        _recoverySnapshot(c.activeKeyId, c.policyEpoch, c.guardianSetVersion, c.recoveryNonce);
+        Recovery.State storage s = Recovery.state();
+        Recovery.requireQueue(s, c.queuedRecoveryDigest, c.recoveryNonce);
+        bytes32 digest = keccak256(
+            abi.encode(keccak256("QuantumSafe.RecoverCancel.v1"), block.chainid, address(this), address(entryPoint), c)
+        );
+        bytes32 guardian = _guardianApproval(index, digest, proof);
+        bytes32 first = s.firstCancellation[digest];
+        if (first == guardian) revert DuplicateRecoveryApproval();
+        if (first == 0) {
+            s.firstCancellation[digest] = guardian;
+            return;
+        }
+        Recovery.consume(s);
+        delete s.firstCancellation[digest];
+        emit RecoveryCancelled(c.queuedRecoveryDigest, c.recoveryNonce);
     }
 
-    function recoveryState() external pure override returns (uint64, bytes32, uint48, uint48) {
-        revert RecoveryNotImplemented();
+    /// @inheritdoc IRecoveryManager
+    function expireRecovery(RecoveryRequest calldata r) external override nonReentrant {
+        ABI.exactEnd(msg.data[4:], 13 * 32);
+        bytes32 digest = _recoveryDigest(r);
+        Recovery.State storage s = Recovery.state();
+        Recovery.requireQueue(s, digest, r.recoveryNonce);
+        if (block.timestamp <= s.validUntil) revert RecoveryNotExpired();
+        Recovery.consume(s);
+        emit RecoveryExpired(digest, r.recoveryNonce);
+    }
+
+    // Both request structs are static ABI tuples: their fields are encoded inline.
+    function _recoveryDigest(RecoveryRequest calldata r) private view returns (bytes32) {
+        return keccak256(
+            abi.encode(keccak256("QuantumSafe.Recover.v1"), block.chainid, address(this), address(entryPoint), r)
+        );
+    }
+
+    function _checkWindow(uint8 version, uint8 mode, uint48 start, uint48 end) private view {
+        if (version != 1) revert InvalidRecoveryVersion();
+        if (mode != PQ) revert RecoveryModeMismatch();
+        if (end == 0 || start > block.timestamp || end < block.timestamp || end - start > 30 days) {
+            revert InvalidRecoveryWindow();
+        }
+    }
+
+    function _recoverySnapshot(bytes32 id, uint64 epoch, uint64 setVersion, uint64 nonce)
+        private
+        view
+        returns (bytes32 pkHash, uint64 version)
+    {
+        bytes32 base = Registry.baseSlot(address(this));
+        (uint8 mode, uint64 currentEpoch) = Registry.policy(base);
+        if (mode != PQ) revert RecoveryModeMismatch();
+        bytes32 guardianBase = Guardians.baseSlot(address(this));
+        bytes32 currentId;
+        (currentId, pkHash, version) = _readyKey(base);
+        if (
+            id != currentId || epoch != currentEpoch || setVersion != Guardians.setVersion(guardianBase)
+                || nonce != Recovery.state().nonce || version == 0 || setVersion == 0
+                || Registry.signer(base) != address(0)
+        ) {
+            revert RecoverySnapshotMismatch();
+        }
+        _checkPQGuardians(guardianBase, pkHash);
+    }
+
+    function _checkRecovery(RecoveryRequest calldata r) private view returns (bytes32) {
+        _checkWindow(r.version, r.mode, r.validAfter, r.validUntil);
+        if (r.targetSlot != 2 || r.newAlgorithm != Operation.MLDSA_44) revert RecoveryTargetMismatch();
+        (bytes32 current, uint64 version) =
+            _recoverySnapshot(r.activeKeyId, r.policyEpoch, r.guardianSetVersion, r.recoveryNonce);
+        if (r.currentKeyHash != current || r.expectedPQKeyVersion != version) revert RecoverySnapshotMismatch();
+        if (r.newKeyHash == 0 || r.newKeyHash == current) revert InvalidReplacementKey();
+        _checkDistinctGuardianKey(Guardians.baseSlot(address(this)), Guardians.COUNT, r.newKeyHash);
+        return _recoveryDigest(r);
+    }
+
+    function _guardianApproval(uint8 index, bytes32 digest, bytes calldata proof) private view returns (bytes32 hash) {
+        hash = Guardians.pqKeyHash(Guardians.baseSlot(address(this)), index);
+        if (proof.length != Signature.MLDSA_SIGNATURE_LENGTH || !mldsaValidator.verifyRegistered(hash, digest, proof)) {
+            revert InvalidGuardianApproval();
+        }
     }
 
     function _register(bytes32 base, Operation.Header memory header, bytes calldata payload) private {
@@ -392,6 +544,18 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, IRecoveryManager, Reen
         // The new key is the first tail. ROTATE has seven head words and REGISTER has six.
         uint256 offset = header.operation == Operation.ROTATE ? 5 * 32 : 4 * 32;
         (bytes calldata publicKey,) = ABI.tail(payload, offset, offset + 2 * 32);
+        _installPQKey(base, keyId, pkHash, newVersion, publicKey, aCodeHash, tCodeHash);
+    }
+
+    function _installPQKey(
+        bytes32 base,
+        bytes32 keyId,
+        bytes32 pkHash,
+        uint64 newVersion,
+        bytes calldata publicKey,
+        bytes32 aCodeHash,
+        bytes32 tCodeHash
+    ) private {
         Registry.writeKey(base, keyId, pkHash, newVersion, ML_DSA_44_PARAM_SET, true);
         Registry.writePublicKey(base, storageMode, publicKey);
         Registry.writeCodeHashes(base, aCodeHash, tCodeHash);
@@ -452,6 +616,7 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, IRecoveryManager, Reen
         (mode, epoch) = Registry.policy(base);
         if (mode != LEGACY && mode != HYBRID && mode != PQ) revert UnsupportedMode(mode);
         if (header.operation == Operation.REGISTER && mode != LEGACY) revert UnsupportedMode(mode);
+        if (header.operation == Operation.RECOVERY_CANCEL && mode != PQ) revert RecoveryModeMismatch();
         if (header.operation == Operation.MIGRATE && mode == PQ) revert UnsupportedMode(mode);
         if (header.expectedMode != mode || header.expectedEpoch != epoch) {
             revert PolicySnapshotMismatch();
