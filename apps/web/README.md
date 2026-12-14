@@ -1,41 +1,82 @@
-# QuantumSafe Web（演示层 · 方向 C「钥匙圈」）
+# QuantumSafe Web（方向 C「钥匙圈」· live 桥模式 + mock 回退）
 
 原生零依赖静态页：`index.html` + `styles.css` + `app.js`，无构建步骤、无第三方依赖。
 
-**红线**：纯演示层 mock —— 不接私钥、不真实签名、不上链；不改 `contracts/`、`crypto/`、`apps/cli/`。
-gas 数值：Phase 8 benchmark 校准值（T5 proposal gas（打包预估上限）：send-legacy 690,370；
-send-hybrid / send-pq ~4,330,000；register ~5,070,000；guardian/rotate receipt gasUsed 最高 5,855,273）。
-发送费用按演示 gas price 10 gwei 换算，仅用于 mock 余额扣减。
+有两种模式：
+
+- **live（真实本地链）**：由本地桥 `apps/bridge/` 同源托管本目录（只绑 127.0.0.1）。浏览器只发**意图**（to / value / 操作名），签名、私钥、助记词全部留在本地桥侧；状态来自 `GET /status`，结构与 CLI `--json` 一致。
+- **mock（演示）**：纯前端模拟，不接私钥、不真实签名、不上链。没有桥（静态托管、`file://`）时自动进入 mock，行为与原演示层一致。
+
+## 红线
+
+- **私钥零进浏览器**：页面上没有私钥或助记词的输入框，也没有任何签名逻辑；请求体里只有 `profile` / `to` / `value` / `index` / `algorithm`。
+- 前端只改 `apps/web/`；不改 `apps/bridge/`、`contracts/`、`crypto/`、`apps/cli/`。
+- 零依赖、原生 JS、无构建。
+- 文案诚实区分：live 模式不出现「模拟 / 未上链」，mock 模式不出现「已上链」。
 
 ## 启动
 
-在仓库根目录执行（任选其一）：
+### live（推荐）
+
+按 `apps/bridge/` 的说明启动本地桥。它会同源托管本目录，并注入一次性 token。然后打开桥打印的 `http://127.0.0.1:…/` 地址。
+页面加载时会探测 `GET /status`（超时 2.5 s），探测到就自动进入 live。
+
+### mock（无桥）
 
 ```bash
 python3 -m http.server 8000 --directory apps/web
-# 或
-npx --yes serve apps/web   # 若本机已有 Node；非必需
+# 或直接双击 apps/web/index.html（file:// 下自动 mock）
 ```
 
-浏览器打开 http://localhost:8000/
+### URL 参数
 
-也可以直接双击打开 `apps/web/index.html`（file:// 亦可运行，复制地址功能可能受浏览器限制）。
+| 参数 | 作用 |
+|---|---|
+| `?mock=1` | 强制 mock。如果后台探测到桥，演示条上会出现「切到真实本地链」 |
+| `?live=1` | 强制 live。连不上桥时显示「连接中断，正在重试」，每 5 秒重试一次 |
+| `?token=…` | token 的第三来源 |
 
-## 演示走查
+token 按以下顺序读取：`window.__QS_TOKEN__` → `<meta name="qs-token" content="…">` → `?token=`。每个请求都带 `X-QS-Token` 头（没有 token 时不带）。
 
-1. 顶部演示条一键切换 mock 三状态：**Legacy / Hybrid / PQ**，走完整生命周期。
-2. Legacy：左侧黄色虚线槽「＋ 挂上抗量子钥匙」(register) → 进入边界态「已挂上 · 未参与签名」（空心青绿卡）→「启用双签」进 Hybrid。
-3. Hybrid：ECDSA 卡「卸下」→ 红边确认（后果文案 + 前后钥匙圈对照 + 输入 4 位指纹；焦点锁定在弹窗内，Esc 关闭，关闭后焦点返回触发按钮）→ PQ。ML-DSA「轮换钥匙」同样走红边确认。
-4. 发送页：填收款地址（0x + 40 位十六进制，非法地址拦截报错）与金额 → 独立确认步核对
-   收款地址 / 金额 / gas / 参与签名钥匙 → 确认后左侧钥匙依次亮起 → 模拟成功，
-   mock 余额扣减金额 + gas 费用（余额不足拦截）+ 活动记录（不上链）。
-   切换阶段或页签会清除上次发送成功态。
-5. Guardian 页：头像 + 虚线空位、门限自然语言（「N 人中 M 人同意即可恢复」）、mock 添加/移除；不足门限标警告色。
-6. 检查器底部 `ModePath` 面包屑：Legacy › Hybrid › PQ。
-7. 移动端（≤820px）：检查器为底部弹出面板（bottom sheet，固定于视口底部、可内部滚动），对象区在其上方滚动。
+自动探测的判定规则：拿到 JSON（200，或带 code 的错误 JSON）就进入 live；网络失败、超时或返回 HTML 就回退 mock。
 
-界面中文、术语保留英文（Legacy / Hybrid / PQ / Guardian / EntryPoint / ModePath）。
+## 接口（同源路径；POST 带 `Content-Type: application/json`）
 
-## 数据接口（预留）
+| 界面动作 | 请求 | 请求体 |
+|---|---|---|
+| 页面加载 / 约每 5 秒轮询 / 刷新 | `GET /status?profile=default` | — |
+| 创建演示账户（profile 不存在时） | `POST /account/create` | `{profile, mode:"B", deploy:true}` |
+| 挂上抗量子钥匙 | `POST /register` | `{profile}` |
+| 启用双签（registered → Hybrid） | `POST /migrate` | `{profile}` |
+| 卸下 ECDSA（Hybrid → PQ，红边确认） | `POST /migrate` | `{profile}` |
+| 轮换 ML-DSA（红边确认） | `POST /rotate` | `{profile, algorithm:"ml-dsa-44"}` |
+| 发送（独立确认步） | `POST /send` | `{profile, to, value}`（value 为 wei 十进制字符串，用 BigInt 换算） |
+| 添加 Guardian | `POST /guardian` | `{profile, index, algorithm:"ml-dsa-44"}`（index 取第一个未配置的槽位） |
 
-`app.js` 中 `getAccountState()` 为只读状态接口占位，后续可换 CLI `status --json` / SDK 只读调用，界面不感知。
+非 2xx 的错误会解析 `{code, reason}`，也兼容 `{error}` 和纯文本，界面上显示「reason + code」。已知错误码 PQ_GUARDIANS_NOT_READY 会附带「去 Guardian 页」入口。
+
+## 链上语义（live 与 mock 的差异）
+
+- UI 阶段由链上 mode 推出：
+  - LEGACY，且 pkHash 为零或 ready=false → Legacy
+  - LEGACY，且 ready=true → 已挂上 · 未启用
+  - HYBRID → Hybrid
+  - POST_QUANTUM → PQ
+- 指纹：ECDSA 取 `ecdsaSigner` 的前 4 位，ML-DSA 取 `pkHash` 的前 4 位（大写）。红边确认仍要求输入指纹。
+- Guardian：链上固定 3 个槽位，没有移除，也没有门限设置。live 模式显示每个槽位的真实状态和 `pqGuardiansReady`；3 个 ML-DSA Guardian 就绪后才能迁到 PQ。mock 模式保留添加、移除和门限。
+- 余额、地址、EntryPoint、nonce、deposit、区块高度都来自 status。余额由 wei 换算成 ETH，用 BigInt 计算，最多显示 6 位小数。
+- 写操作进行中，全局 busy 锁会锁定所有操作入口和页签，并暂停轮询。完成后立刻刷新 status 再恢复轮询。
+  - 成功：记一条活动（操作名 · txHash · actualGasUsed · 区块）。
+  - 失败：显示错误，状态以链上为准，不记活动。
+- gas 数值为参考值，来自 Phase 8 benchmark 校准值（T5 proposal gas，即打包预估上限）：send-legacy 690,370；send-hybrid / send-pq ~4,330,000；register ~5,070,000；guardian/rotate 的 receipt gasUsed 最高 5,855,273。live 模式下实际消耗以 receipt 的 `actualGasUsed` 为准。mock 模式按演示 gas price 10 gwei 扣减余额。
+
+## mock 演示走查（与原版一致）
+
+1. 用演示条一键切换 **Legacy / Hybrid / PQ** 三个状态。
+2. Legacy：点「＋ 挂上抗量子钥匙」，进入「已挂上 · 未参与签名」；再点「启用双签」，进入 Hybrid。
+3. Hybrid：卸下 ECDSA，走红边确认（前后钥匙圈对照 + 输入 4 位指纹，焦点锁在弹窗内，Esc 关闭），进入 PQ。轮换 ML-DSA 同样走红边确认。
+4. 发送：校验地址和余额 → 独立确认步 → 钥匙依次亮起 → 扣减 mock 余额并写入活动记录。
+5. Guardian：添加、移除，设置门限；人数不足门限时显示警告色。
+6. 检查器底部显示 ModePath；窄屏（≤820px）下检查器变为底部弹出面板。
+
+界面为中文，术语保留英文（Legacy / Hybrid / PQ / Guardian / EntryPoint / ModePath）。

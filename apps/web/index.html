@@ -7,9 +7,9 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%94%91</text></svg>">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="is-mock">
 <header class="topbar">
-  <div class="brand"><span class="brand-ring" aria-hidden="true">🔑</span><div><strong>QuantumSafe</strong><small>我的钥匙圈 · 演示层（mock）</small></div></div>
+  <div class="brand"><span class="brand-ring" aria-hidden="true">🔑</span><div><strong>QuantumSafe</strong><small id="brandSub">我的钥匙圈 · 演示层（mock）</small></div></div>
   <div class="top-meta">
     <div class="top-acct"><span id="topName">日常账户</span><strong id="topBalance">1.284 ETH</strong></div>
     <span id="modeBadge" class="badge">Legacy</span>
@@ -17,15 +17,21 @@
   </div>
 </header>
 
-<section class="demo-bar" aria-label="演示状态切换">
-  <span>演示状态一键切换：</span>
-  <div class="seg" role="group" aria-label="mock 三状态">
+<section class="demo-bar" id="demoBar" aria-label="运行模式与演示状态">
+  <span id="envPill" class="env-pill mock">mock 演示</span>
+  <span class="mock-only">演示状态一键切换：</span>
+  <div class="seg mock-only" role="group" aria-label="mock 三状态">
     <button type="button" data-demo="legacy">Legacy</button>
     <button type="button" data-demo="hybrid">Hybrid</button>
     <button type="button" data-demo="pq">PQ</button>
   </div>
-  <span class="demo-note">mock 数据 · 不接私钥 · 不真实签名 · 不上链</span>
+  <span class="demo-note mock-only">mock 数据 · 不接私钥 · 不真实签名 · 不上链</span>
+  <span class="demo-note live-only">浏览器只发意图（to / value / 操作名）· 私钥只在本地桥 · 约每 5 秒同步链上状态</span>
+  <button type="button" id="refreshBtn" class="btn btn-ghost btn-sm live-only">刷新</button>
+  <span id="connFlag" class="conn-flag live-only" role="status" hidden>连接中断，正在重试</span>
+  <button type="button" id="modeSwitch" class="btn btn-ghost btn-sm push" hidden>切到真实本地链</button>
 </section>
+<div id="opBar" class="op-bar" hidden></div>
 
 <main class="layout">
   <!-- 左：对象区 -->
@@ -56,7 +62,7 @@
     <div id="panel"></div>
     <footer class="inspector-foot">
       <div id="modePath" class="mode-path" aria-label="迁移进度 ModePath"></div>
-      <p class="foot-note">演示层：所有操作均为 mock 模拟，不接私钥、不真实签名、不上链。gas 数值：Phase 8 benchmark 校准值。</p>
+      <p class="foot-note" id="footNote">演示层：所有操作均为 mock 模拟，不接私钥、不真实签名、不上链。gas 数值：Phase 8 benchmark 校准值。</p>
     </footer>
   </section>
 </main>

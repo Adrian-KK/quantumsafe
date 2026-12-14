@@ -1,6 +1,7 @@
 "use strict";
-/* QuantumSafe 演示层（mock）：不接私钥、不真实签名、不上链。
-   数据接口 getAccountState() 预留，后续可换 CLI status --json / SDK 只读调用。 */
+/* QuantumSafe 钥匙圈前端：mock 演示 + live（同源本地桥 apps/bridge，只绑 127.0.0.1）。
+   私钥零进浏览器：浏览器只发意图（to / value / 操作名），密钥生成、签名、上链全部在本地桥。
+   mock 模式：不接私钥、不真实签名、不上链（与基线行为一致）。 */
 
 const ACCOUNT = {
   name: "日常账户",
@@ -27,10 +28,28 @@ const GAS_T5 = {
 const GAS_NOTE = "Phase 8 benchmark 校准值";
 const MOCK_GAS_PRICE_GWEI = 10; // 演示假设的 gas price，仅用于把 proposal gas 换算成 mock 费用扣减
 const ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/; // 0x + 40 位十六进制
+const FOOT_MOCK = "演示层：所有操作均为 mock 模拟，不接私钥、不真实签名、不上链。gas 数值：Phase 8 benchmark 校准值。";
+const FOOT_LIVE = "真实本地链：操作经本地桥（127.0.0.1）签名并发到本地 Anvil 链，私钥只在本地桥、不进浏览器。gas 参考值为 Phase 8 benchmark 校准值，实际消耗以 receipt actualGasUsed 为准。";
+
+/* ---------- live 配置与状态 ---------- */
+const Q = new URLSearchParams(location.search);
+const PROFILE = Q.get("profile") || "default";
+const ZERO_HASH_RE = /^0x0*$/i;
+const GUARDIAN_SLOTS = 3;
+const POLL_MS = 5000, PROBE_MS = 2500, GET_TIMEOUT_MS = 10000, POST_TIMEOUT_MS = 300000;
+let env = "mock";        // mock | live
+let bridgeSeen = false;  // 是否探测到本地桥（mock 模式下决定是否显示「切到真实本地链」）
+let liveGen = 0;         // 模式切换代数：切换后丢弃过期的异步结果
+let pollTimer = null, refreshing = null;
+const live = {
+  status: null, sig: "", missing: false, loadError: null,
+  connLost: false, connReason: "", busy: null, error: null, activity: [],
+};
+const isLive = () => env === "live";
 
 // phase: legacy | registered（已挂上·未参与签名）| hybrid | pq
 let state = null;
-let sending = false; // 发送模拟进行中：锁定界面 + doSend 重入 guard
+let sending = false; // mock 发送模拟进行中：锁定界面 + doSend 重入 guard
 function freshState(phase) {
   return {
     phase,
@@ -45,7 +64,7 @@ function freshState(phase) {
     signed: [],    // 已亮起的 key id
     sendResult: null,
     sendStep: "form", // form | confirm（独立确认步）
-    sendDraft: null,  // 待确认的发送草稿 {to, amt, phase, gas, approx, feeEth, signerIds}
+    sendDraft: null,  // 待确认的发送草稿
     mldsaFp: KEYS.mldsa.fp, // ML-DSA 指纹随 state：演示切换重置，轮换只更新 state 内指纹
   };
 }
@@ -53,7 +72,7 @@ function getAccountState() {
   return { account: ACCOUNT, phase: state.phase, balanceEth: state.balanceEth,
     guardians: state.guardians, threshold: state.threshold };
 }
-/* Guardian 唯一数据来源：左栏条、账户页、Guardian 页都从这里取人数/门限，保证一致 */
+/* Guardian 唯一数据来源（mock）：左栏条、账户页、Guardian 页都从这里取人数/门限，保证一致 */
 function guardianSummary() {
   const n = state.guardians.length, t = state.threshold;
   return { n, t, enough: n >= t,
@@ -81,6 +100,85 @@ const fmtEth = (n) => String(Number(n.toFixed(6)));
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+/* ---------- 大整数 / 金额（BigInt，禁止浮点乘法；不用 n 字面量以免旧浏览器整页语法错误） ---------- */
+const B = (x) => BigInt(x);
+const WEI_PER_ETH = () => B(10) ** B(18);
+function big(v) {
+  if (v === null || v === undefined || v === "") return null;
+  if (typeof v === "bigint") return v;
+  if (typeof v === "number") return Number.isFinite(v) ? B(Math.trunc(v)) : null;
+  const s = String(v).trim();
+  if (/^0x[0-9a-f]+$/i.test(s)) return B(s);
+  if (/^-?\d+$/.test(s)) return B(s);
+  if (/^-?\d+(\.\d+)?(e[+-]?\d+)?$/i.test(s)) { const n = Number(s); return Number.isFinite(n) ? B(Math.trunc(n)) : null; }
+  return null;
+}
+/* wei → ETH 字符串，至多 6 位小数（截断），无法解析返回 null */
+function fmtWei(v) {
+  const b = big(v); if (b === null) return null;
+  const neg = b < B(0), a = neg ? -b : b, W = WEI_PER_ETH();
+  const frac = (a % W).toString().padStart(18, "0").slice(0, 6).replace(/0+$/, "");
+  return (neg ? "-" : "") + (a / W).toString() + (frac ? "." + frac : "");
+}
+/* ETH 十进制字符串 → wei 十进制字符串（纯字符串/BigInt 运算），非法返回 null */
+function ethToWei(str) {
+  const m = /^(\d*)(?:\.(\d*))?$/.exec(String(str).trim());
+  if (!m || (!m[1] && !m[2])) return null;
+  const frac = m[2] || "";
+  if (frac.length > 18) return null;
+  return (B(m[1] || "0") * WEI_PER_ETH() + B((frac + "0".repeat(18)).slice(0, 18))).toString();
+}
+const fmtInt = (b) => b.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+const val = (x) => (x === undefined || x === null || x === "" ? "—" : esc(String(x)));
+const num = (x) => { const b = big(x); return b !== null ? b.toString() : val(x); };
+const short = (h) => { const s = String(h || ""); return s.length > 18 ? s.slice(0, 10) + "…" + s.slice(-6) : (s || "—"); };
+
+/* ---------- 链上语义映射 ---------- */
+function chainMode(s) {
+  let m = s && s.mode;
+  if (typeof m === "number" || /^\d+$/.test(String(m))) m = ["LEGACY", "HYBRID", "POST_QUANTUM"][Number(m)];
+  m = String(m || "LEGACY").toUpperCase();
+  if (m.startsWith("POST") || m === "PQ") return "POST_QUANTUM";
+  if (m.startsWith("HYB")) return "HYBRID";
+  return "LEGACY";
+}
+function livePhase(s) {
+  const m = chainMode(s);
+  if (m === "POST_QUANTUM") return "pq";
+  if (m === "HYBRID") return "hybrid";
+  const pk = s && s.pkHash;
+  const zero = pk !== undefined && pk !== null && ZERO_HASH_RE.test(String(pk));
+  const ready = s && (s.ready === true || s.ready === "true");
+  return !zero && ready ? "registered" : "legacy";
+}
+function liveGuardians() {
+  const raw = live.status && Array.isArray(live.status.guardians) ? live.status.guardians : [];
+  const out = [];
+  for (let i = 0; i < GUARDIAN_SLOTS; i++) {
+    const g = raw.find((x) => x && x.index !== undefined && Number(x.index) === i)
+      || (raw[i] && raw[i].index === undefined ? raw[i] : null) || {};
+    const name = String(g.algorithmName || g.algorithm || "");
+    const configured = g.configured !== undefined ? g.configured === true || g.configured === "true"
+      : (!!name && name.toUpperCase() !== "UNCONFIGURED");
+    out.push({ index: i, configured, alg: configured ? (name || "已配置") : "UNCONFIGURED",
+      ml: configured && /ML-?DSA/i.test(name), pkHash: g.pkHash, addr: g.ecdsaAddress });
+  }
+  return out;
+}
+function guardianInfo() {
+  const s = live.status || {}, gs = liveGuardians();
+  const n = gs.filter((g) => g.configured).length, ml = gs.filter((g) => g.ml).length;
+  const r = s.pqGuardiansReady;
+  const ready = r !== undefined && r !== null ? r === true || r === "true" : ml === GUARDIAN_SLOTS;
+  return { gs, n, ml, ready, free: gs.findIndex((g) => !g.configured) };
+}
+function keyFp(id) {
+  if (!isLive()) return id === "mldsa" ? state.mldsaFp : KEYS[id].fp;
+  const s = live.status || {};
+  const h = String((id === "mldsa" ? s.pkHash : s.ecdsaSigner) || "").replace(/^0x/i, "").slice(0, 4).toUpperCase();
+  return /^[0-9A-F]{4}$/.test(h) ? h : "0000";
+}
+
 function modeLabel(phase) {
   return { legacy: "Legacy", registered: "已挂上 · 未启用", hybrid: "Hybrid", pq: "PQ" }[phase];
 }
@@ -102,10 +200,150 @@ function toast(msg) {
   clearTimeout(toast._h); toast._h = setTimeout(() => { t.hidden = true; }, 3200);
 }
 
+/* ---------- 本地桥 API ---------- */
+function getToken() {
+  if (typeof window.__QS_TOKEN__ === "string" && window.__QS_TOKEN__) return window.__QS_TOKEN__;
+  const m = document.querySelector('meta[name="qs-token"]');
+  if (m && m.content) return m.content;
+  return Q.get("token") || "";
+}
+function reqHeaders(json) {
+  const h = {};
+  if (json) h["Content-Type"] = "application/json";
+  const tok = getToken(); if (tok) h["X-QS-Token"] = tok;
+  return h;
+}
+function qsErr(code, reason, network) {
+  const e = new Error(reason); e.code = code; e.reason = reason; e.network = !!network; return e;
+}
+function parseJson(text) { try { return JSON.parse(text); } catch (_) { return undefined; } }
+function errFrom(status, data, text) {
+  const o = data && typeof data === "object" ? data : null;
+  const inner = o && o.error && typeof o.error === "object" ? o.error : null;
+  const code = (o && o.code) || (inner && inner.code) || `HTTP_${status}`;
+  let reason = (o && (o.reason || o.message)) || (inner && (inner.reason || inner.message))
+    || (o && typeof o.error === "string" && o.error) || "";
+  if (!reason) reason = (typeof data === "string" ? data : String(text || "")).replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ").trim().slice(0, 200) || `HTTP ${status}`;
+  return qsErr(String(code), String(reason));
+}
+const looksStatus = (s) => !!s && typeof s === "object" && !Array.isArray(s)
+  && ("account" in s || "mode" in s || "deployed" in s || "profile" in s);
+const statusPath = () => `/status?profile=${encodeURIComponent(PROFILE)}`;
+async function api(method, path, body) {
+  const ctl = new AbortController(), post = body !== undefined;
+  const timer = setTimeout(() => ctl.abort(), post ? POST_TIMEOUT_MS : GET_TIMEOUT_MS);
+  let res, text;
+  try {
+    res = await fetch(path, { method, headers: reqHeaders(post), body: post ? JSON.stringify(body) : undefined,
+      signal: ctl.signal, cache: "no-store" });
+    text = await res.text();
+  } catch (e) {
+    const aborted = e && e.name === "AbortError";
+    throw qsErr("NETWORK", aborted ? (post ? "请求超时：结果未知，请刷新状态核对" : "请求超时，本地桥未响应")
+      : "无法连接本地桥（127.0.0.1）", true);
+  } finally { clearTimeout(timer); }
+  const data = parseJson(text);
+  if (!res.ok) throw errFrom(res.status, data, text);
+  if (!data || typeof data !== "object") throw qsErr("BAD_RESPONSE", "本地桥返回的不是 JSON 对象：" + String(text).slice(0, 120));
+  return data;
+}
+/* 探测：拿到 status JSON 或带 code 的错误 JSON → 有桥；网络失败/超时/HTML → null（mock 回退） */
+async function probe() {
+  if (location.protocol === "file:") return null;
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), PROBE_MS);
+  try {
+    const res = await fetch(statusPath(), { headers: reqHeaders(false), signal: ctl.signal, cache: "no-store" });
+    const text = await res.text(), data = parseJson(text);
+    if (!data || typeof data !== "object") return null;
+    if (res.ok) return looksStatus(data) ? { kind: "ok", data } : null;
+    if (data.code || data.error || data.reason) return { kind: "err", err: errFrom(res.status, data, text) };
+    return null;
+  } catch (_) { return null; } finally { clearTimeout(timer); }
+}
+function applyStatus(s) {
+  const sig = JSON.stringify(s);
+  if (sig === live.sig) return false;
+  live.sig = sig; live.status = s;
+  const p = livePhase(s);
+  if (p !== state.phase) { clearSendTransient(); state.phase = p; }
+  return true;
+}
+function refreshStatus(opts = {}) {
+  if (refreshing) return refreshing;
+  const gen = liveGen;
+  refreshing = (async () => {
+    let changed = false;
+    try {
+      const s = await api("GET", statusPath());
+      if (gen !== liveGen) return;
+      if (!looksStatus(s)) throw qsErr("BAD_RESPONSE", "status 返回结构无法识别");
+      changed = applyStatus(s) || live.missing || !!live.loadError;
+      live.missing = false; live.loadError = null; live.connLost = false; live.connReason = ""; bridgeSeen = true;
+    } catch (e) {
+      if (gen !== liveGen) return;
+      if (e.code === "PROFILE_NOT_FOUND") {
+        changed = !live.missing || !!live.status;
+        live.missing = true; live.status = null; live.sig = ""; live.connLost = false; live.loadError = null;
+      } else {
+        live.connLost = true; live.connReason = `${e.reason}（${e.code}）`;
+        if (!live.status && !e.network) { changed = true; live.loadError = e; }
+      }
+    } finally { refreshing = null; }
+    if (gen === liveGen && isLive()) {
+      if (changed || opts.force) render({ keep: !!opts.keep }); else renderEnv();
+    }
+  })();
+  return refreshing;
+}
+function startPoll() {
+  stopPoll();
+  pollTimer = setInterval(() => { if (isLive() && !live.busy) refreshStatus({ keep: true }); }, POLL_MS);
+}
+function stopPoll() { if (pollTimer) clearInterval(pollTimer); pollTimer = null; }
+function activityLine(cn, res, r) {
+  const parts = [`${new Date().toLocaleTimeString("zh-CN", { hour12: false })} ${cn}`];
+  const tx = r.txHash || r.transactionHash;
+  if (tx) parts.push(`tx ${short(tx)}`);
+  if (big(r.actualGasUsed) !== null) parts.push(`actualGasUsed ${fmtInt(big(r.actualGasUsed))}`);
+  if (big(r.blockNumber) !== null) parts.push(`区块 #${big(r.blockNumber)}`);
+  if (res.before && res.after && res.before.mode && res.after.mode) parts.push(`${res.before.mode} → ${res.after.mode}`);
+  if (!tx && res.account) parts.push(`账户 ${short(res.account)}`);
+  return parts.join(" · ");
+}
+/* 写操作：全局 busy 锁 + 暂停轮询 → 成功记活动/刷新 status；失败显示 reason+code，状态保持操作前 */
+async function runOp({ op, path, body, cn, after }) {
+  if (!isLive() || live.busy) return;
+  const gen = liveGen;
+  live.busy = op; live.error = null; stopPoll(); render();
+  try {
+    const res = await api("POST", path, Object.assign({ profile: PROFILE }, body || {}));
+    const r = res.receipt && typeof res.receipt === "object" ? res.receipt : res;
+    if (r.success === false || r.success === "false")
+      throw qsErr("EXECUTION_REVERTED", `UserOperation 已打包但执行失败（success=false${r.txHash ? "，tx " + short(r.txHash) : ""}）`);
+    if (gen !== liveGen) return;
+    live.activity.unshift(activityLine(cn, res, r));
+    if (after) after(res, r);
+    toast(`${cn}：成功上链`);
+  } catch (e) {
+    if (gen !== liveGen) return;
+    live.error = { opKey: op, op: cn, code: e.code || "ERROR", reason: e.reason || e.message || String(e) };
+    toast(live.error.code === "PQ_GUARDIANS_NOT_READY"
+      ? "需 3 个 ML-DSA Guardian 就绪才能迁入 PQ：请先到 Guardian 页添加" : `${cn} 失败（${live.error.code}）`);
+  } finally {
+    if (gen === liveGen) {
+      live.busy = null;
+      if (refreshing) await refreshing;
+      await refreshStatus({ force: true });
+      startPoll();
+    }
+  }
+}
+
 /* ---------- 左栏：钥匙圈 ---------- */
 function keyCard(id, opts = {}) {
   const k = KEYS[id];
-  const fp = id === "mldsa" ? state.mldsaFp : k.fp;
+  const fp = keyFp(id);
   const cls = ["key-card", id, opts.registered ? "registered" : "",
     state.signing === id ? "signing" : "", state.signed.includes(id) ? "signed" : ""].join(" ");
   const tag = opts.registered
@@ -135,6 +373,7 @@ function renderKeyring() {
       actions: `<button class="btn btn-ghost btn-sm" data-act="rotate-mldsa">轮换钥匙</button>` });
   }
   $("#keyring").innerHTML = html;
+  applyLock();
 }
 function renderGuardiansStrip() {
   const { n, t, enough, countLabel } = guardianSummary();
@@ -150,6 +389,16 @@ function renderGuardiansStrip() {
     warn.textContent = `⚠️ Guardian 不足（${countLabel}）：钥匙丢失时可能无法恢复账户。`;
   } else warn.hidden = true;
 }
+function renderGuardiansStripLive() {
+  const { gs, n, ml, ready } = guardianInfo();
+  $("#guardianCount").textContent = `${n}/${GUARDIAN_SLOTS} 槽已配置 · 链上固定 3 槽`;
+  $("#guardianStrip").innerHTML = gs.map((g) => g.configured
+    ? `<span class="g-avatar" style="background:${GUARDIAN_COLORS[g.index]}" title="槽位 #${g.index} · ${esc(g.alg)}">${g.ml ? "M" : "E"}</span>`
+    : `<button type="button" class="g-slot" data-act="goto-guardian" aria-label="槽位 #${g.index} 空位，去添加 Guardian">＋</button>`).join("");
+  const warn = $("#guardianWarn");
+  warn.hidden = ready || state.phase === "pq";
+  warn.textContent = `⚠️ ML-DSA Guardian ${ml}/${GUARDIAN_SLOTS}：3 个 ML-DSA Guardian 全部就绪后才能卸下 ECDSA 迁入 PQ。`;
+}
 function renderModePath() {
   const order = ["legacy", "hybrid", "pq"];
   const nowIdx = state.phase === "registered" ? 0 : order.indexOf(state.phase);
@@ -160,7 +409,7 @@ function renderModePath() {
   }).join("");
 }
 
-/* ---------- 右栏：检查器 ---------- */
+/* ---------- 右栏：检查器（mock） ---------- */
 function panelAccount() {
   const g = guardianSummary();
   return `<h2>账户状态</h2>
@@ -177,11 +426,14 @@ function panelAccount() {
       <p class="mono">${ACCOUNT.entryPoint}</p>
       <p><small>演示层只读展示，不连接链上状态。</small></p></details>
     <details><summary>gas 参考（${GAS_NOTE}）</summary>
-      <p><small>T5 proposal gas（打包预估上限）：send-legacy ${fmtGas(GAS_T5.sendLegacy)} · send-hybrid ${fmtGas(GAS_T5.sendHybrid)} ·
-      send-pq ${fmtGas(GAS_T5.sendPq)} · register ${fmtGas(GAS_T5.register)}；
-      guardian/rotate receipt gasUsed 最高 ${fmtGas(GAS_T5.guardianRotateMax)}。${GAS_NOTE}。</small></p></details>
+      <p><small>${gasRefText()}</small></p></details>
     ${state.activity.length ? `<h3>活动记录（模拟）</h3><ul class="activity">${state.activity.map((a) =>
       `<li>${esc(a)}</li>`).join("")}</ul>` : "<p><small>暂无活动记录。发送一笔模拟交易后会显示在这里。</small></p>"}`;
+}
+function gasRefText() {
+  return `T5 proposal gas（打包预估上限）：send-legacy ${fmtGas(GAS_T5.sendLegacy)} · send-hybrid ${fmtGas(GAS_T5.sendHybrid)} ·
+      send-pq ${fmtGas(GAS_T5.sendPq)} · register ${fmtGas(GAS_T5.register)}；
+      guardian/rotate receipt gasUsed 最高 ${fmtGas(GAS_T5.guardianRotateMax)}。${GAS_NOTE}。`;
 }
 function panelSend() {
   const signers = signingKeys(state.phase).map((id) => KEYS[id].en).join(" + ");
@@ -242,25 +494,220 @@ function panelGuardian() {
         `<option value="${v}" ${v === t ? "selected" : ""}>${v} 人同意</option>`).join("")}</select></label>
     <p><small>移除 Guardian 若使人数低于门限，将标警告色提示恢复风险（mock，不上链）。</small></p>`;
 }
-function renderPanel() {
+
+/* ---------- 右栏：检查器（live） ---------- */
+function panelAccountLive() {
+  const s = live.status, gi = guardianInfo();
+  const bal = fmtWei(s.ethBalance), dep = fmtWei(s.deposit);
+  return `<h2>账户状态</h2>
+    <p class="who">${whoLine(state.phase)}</p>
+    <dl class="kv">
+      <dt>余额</dt><dd id="panelBalance">${bal !== null ? bal + " ETH" : "—"}</dd>
+      <dt>地址</dt><dd><span class="mono">${val(s.account)}</span>
+        ${s.account ? '<button class="btn btn-ghost btn-sm" data-act="copy">复制</button>' : ""}</dd>
+      <dt>模式 Mode</dt><dd>${modeLabel(state.phase)} <small class="mono">（链上 ${esc(chainMode(s))}）</small></dd>
+      <dt>签名钥匙</dt><dd>${signingKeys(state.phase).map((id) => KEYS[id].en).join(" + ")}</dd>
+      <dt>部署</dt><dd>${s.deployed === false ? "未部署" : s.deployed === true ? "已部署" : "—"}</dd>
+      <dt>Guardian</dt><dd id="panelGuardian">${gi.n}/${GUARDIAN_SLOTS} 槽已配置（ML-DSA ${gi.ml}）· ${gi.ready
+        ? "pqGuardiansReady：可迁入 PQ" : "pqGuardiansReady 未就绪：暂不能迁入 PQ"}</dd>
+      <dt>policyEpoch</dt><dd>${num(s.policyEpoch)} · keyVersion ${num(s.keyVersion)} · guardianSetVersion ${num(s.guardianSetVersion)}</dd>
+    </dl>
+    <details><summary>高级：链上参数（ERC-4337）</summary><dl class="kv">
+      <dt>EntryPoint</dt><dd class="mono">${val(s.entryPoint)}</dd>
+      <dt>chainId</dt><dd>${num(s.chainId)}</dd>
+      <dt>blockNumber</dt><dd>${num(s.blockNumber)}</dd>
+      <dt>nonce</dt><dd>${num(s.nonce)}</dd>
+      <dt>deposit</dt><dd>${dep !== null ? dep + " ETH" : "—"}</dd>
+      <dt>ecdsaSigner</dt><dd class="mono">${val(s.ecdsaSigner)}</dd>
+      <dt>keyId</dt><dd class="mono">${val(s.keyId)}</dd>
+      <dt>pkHash</dt><dd class="mono">${val(s.pkHash)}</dd>
+      <dt>profile</dt><dd>${val(s.profile || PROFILE)} · storageMode ${val(s.storageMode)}</dd></dl></details>
+    <details><summary>gas 参考（${GAS_NOTE}）</summary>
+      <p><small>${gasRefText()} 实际消耗以每笔 receipt 的 actualGasUsed 为准。</small></p></details>
+    ${live.activity.length ? `<h3>活动记录（链上）</h3><ul class="activity">${live.activity.map((a) =>
+      `<li>${esc(a)}</li>`).join("")}</ul>` : "<p><small>暂无活动记录。操作成功上链后会显示在这里。</small></p>"}`;
+}
+function sendErrHtml() {
+  const e = live.error && live.error.opKey === "send" ? live.error : null;
+  return `<p id="sendError" class="warn" role="alert"${e ? "" : " hidden"}>${e ? `发送失败：${esc(e.reason)}（${esc(e.code)}）` : ""}</p>`;
+}
+function panelSendLive() {
+  const s = live.status, bal = fmtWei(s.ethBalance);
+  const signers = signingKeys(state.phase).map((id) => KEYS[id].en).join(" + ");
+  const gas = sendGas(state.phase);
+  const gasRef = `<strong id="gasEstimate">${fmtGas(gas)}</strong> gas 参考值
+    <small>（${GAS_NOTE}；${gas.label} proposal gas 打包预估上限）· 实际以 receipt actualGasUsed 为准</small>`;
+  if (state.sendStep === "confirm" && state.sendDraft) {
+    const d = state.sendDraft;
+    return `<h2 id="sendConfirmTitle" tabindex="-1">确认发送</h2>
+    <p>请核对以下内容。确认后由本地桥用账户钥匙签名并真实上链（chainId ${num(s.chainId)}）。</p>
+    <dl class="kv" id="sendConfirmStep">
+      <dt>收款地址</dt><dd class="mono" id="confirmTo">${esc(d.to)}</dd>
+      <dt>金额</dt><dd id="confirmAmt">${esc(d.amtStr)} ETH <small class="mono">（${esc(d.wei)} wei）</small></dd>
+      <dt>预估 gas</dt><dd id="confirmGas">${gasRef}</dd>
+      <dt>当前余额</dt><dd id="confirmTotal">${bal !== null ? bal + " ETH" : "—"}</dd>
+      <dt>参与签名钥匙</dt><dd id="confirmSigners">${d.signerIds.map((id) => KEYS[id].en).join(" + ")}</dd>
+    </dl>
+    ${sendErrHtml()}
+    <p id="sendStatus" class="ok"${live.busy === "send" ? "" : " hidden"}>正在上链：send…（本地桥签名并等待 receipt）</p>
+    <div class="row">
+      <button class="btn btn-ghost" type="button" id="sendBack">返回修改</button>
+      <button class="btn btn-sun" type="button" id="sendConfirmBtn">确认签名并发送</button>
+    </div>`;
+  }
+  const d = state.sendDraft, r = state.sendResult;
+  return `<h2>发送</h2>
+    <p>签名方式：<strong>${signers}</strong>（${whoLine(state.phase)}）</p>
+    <p>当前余额：<strong id="sendBalance">${bal !== null ? bal + " ETH" : "—"}</strong>（链上实时，约每 5 秒同步）</p>
+    <form id="sendForm" novalidate>
+      <label class="field">收款地址 <small>（0x + 40 位十六进制）</small>
+        <input id="sendTo" class="mono" placeholder="0x…" autocomplete="off" spellcheck="false"
+          value="${esc(d ? d.to : "0x9B1C44D208F73A6E5C0D1E2F30415263748596A7")}" required></label>
+      <label class="field">金额（ETH）
+        <input id="sendAmt" inputmode="decimal" autocomplete="off" value="${esc(d ? d.amtStr : "0.05")}" required></label>
+      <p>预估 gas：${gasRef}</p>
+      ${sendErrHtml()}
+      <button class="btn btn-sun" type="submit" id="sendBtn">下一步：确认发送</button>
+    </form>
+    <div id="sendResult">${r && typeof r === "object" ? `<div class="success-box"><strong>✅ 已上链 · 发送成功</strong>
+      <p>向 <span class="mono">${esc(r.to)}</span> 发送 ${esc(r.amt)} ETH · 由 ${r.signers.map((id) => KEYS[id].en).join(" + ")} 签名</p>
+      <p>txHash：<span class="mono">${val(r.tx)}</span></p>
+      <p>actualGasUsed：${big(r.gas) !== null ? fmtInt(big(r.gas)) : "—"} · 区块 ${big(r.block) !== null ? "#" + big(r.block) : "—"}</p></div>` : ""}</div>`;
+}
+function panelGuardianLive() {
+  const { gs, ml, ready, free } = guardianInfo();
+  return `<h2>Guardian 守护人</h2>
+    <p id="guardianSentence" class="${ready ? "ok" : "warn"}">${ready
+      ? "pqGuardiansReady：3 个 ML-DSA Guardian 已就绪，可以卸下 ECDSA 迁入 PQ。"
+      : `pqGuardiansReady 未就绪（ML-DSA ${ml}/${GUARDIAN_SLOTS}）：链上要求 3 个槽位全部配置为 ML-DSA Guardian，才能卸下 ECDSA 迁入 PQ。`}</p>
+    <ul class="g-list">${gs.map((g) => {
+      const detail = g.ml ? g.pkHash : (g.addr || g.pkHash);
+      return `<li>
+      <span class="g-avatar" style="background:${g.configured ? GUARDIAN_COLORS[g.index] : "#C9CED8"}">${g.configured ? (g.ml ? "M" : "E") : g.index + 1}</span>
+      <div><strong>槽位 #${g.index} · ${g.configured ? esc(g.alg) : "空位"}</strong><br>
+        <small class="mono">${g.configured ? (detail ? (g.ml ? "pkHash " : "地址 ") + esc(short(detail)) : "—") : "UNCONFIGURED"}</small></div>
+      <span style="margin-left:auto">${g.configured ? "" : `<button class="btn btn-sm" type="button" data-act="add-guardian-live"${
+        g.index === free ? "" : ' data-off="1" disabled title="按槽位顺序配置"'}>添加 ML-DSA Guardian</button>`}</span></li>`;
+    }).join("")}</ul>
+    <p><small>链上固定 3 个槽位：不支持移除，门限不可在此设置（由合约固定）。添加时 index 取第一个空槽位，algorithm 固定 ml-dsa-44；Guardian 密钥由本地桥生成与保管，不进浏览器。</small></p>`;
+}
+function liveEmptyHtml(where) {
+  const err = live.error;
+  if (live.missing) return where === "panel"
+    ? `<h2>创建演示账户</h2>
+      <p>本地链上还没有 profile「${esc(PROFILE)}」的账户。点击下方按钮，由本地桥生成密钥并部署 ERC-4337 智能账户（storage mode B）。私钥只保存在本地桥，不进浏览器。</p>
+      ${err ? `<p class="warn" role="alert">创建失败：${esc(err.reason)}（${esc(err.code)}）</p>` : ""}
+      <button type="button" class="btn btn-sun" data-act="create-account">${live.busy ? "正在创建并部署…" : "创建演示账户"}</button>`
+    : `<button type="button" class="next-slot" data-act="create-account">＋ 创建演示账户
+      <small>POST /account/create：本地桥生成密钥并部署账户</small></button>`;
+  const head = where === "panel" ? "<h2>账户状态</h2>" : "";
+  if (live.loadError) return `${head}<p class="warn" role="alert">无法读取链上状态：${esc(live.loadError.reason)}（${esc(live.loadError.code)}）</p>
+    <button type="button" class="btn btn-ghost btn-sm" data-act="refresh">重试</button>`;
+  return `${head}<p>${live.connLost ? "无法连接本地桥，正在重试…" : "正在连接本地桥，读取链上状态…"}</p>`;
+}
+
+/* ---------- 渲染 ---------- */
+function snapInputs() {
+  const panel = $("#panel"), a = document.activeElement, vals = {};
+  panel.querySelectorAll("input[id], select[id]").forEach((i) => { vals[i.id] = i.value; });
+  let sel = null;
+  try { sel = a && a.id ? [a.selectionStart, a.selectionEnd] : null; } catch (_) { sel = null; }
+  return { vals, focus: a && a.id && panel.contains(a) ? a.id : null, sel };
+}
+function restoreInputs(s) {
+  for (const id of Object.keys(s.vals)) {
+    const i = document.getElementById(id); if (i && $("#panel").contains(i)) i.value = s.vals[id];
+  }
+  const f = s.focus && document.getElementById(s.focus);
+  if (f) { f.focus(); try { if (s.sel && s.sel[0] != null) f.setSelectionRange(s.sel[0], s.sel[1]); } catch (_) { /* number 输入不支持选区 */ } }
+}
+function renderPanel(keep) {
   document.querySelectorAll(".tabs button").forEach((b) =>
     b.classList.toggle("active", b.dataset.tab === state.tab));
-  $("#panel").innerHTML =
-    state.tab === "send" ? panelSend() : state.tab === "guardian" ? panelGuardian() : panelAccount();
-  bindPanel();
+  const saved = keep ? snapInputs() : null;
+  let html;
+  if (isLive()) html = !live.status ? liveEmptyHtml("panel")
+    : state.tab === "send" ? panelSendLive() : state.tab === "guardian" ? panelGuardianLive() : panelAccountLive();
+  else html = state.tab === "send" ? panelSend() : state.tab === "guardian" ? panelGuardian() : panelAccount();
+  $("#panel").innerHTML = html;
+  if (saved) restoreInputs(saved);
+  bindPanel(); applyLock();
 }
-function render() {
+function renderOpBar() {
+  const bar = $("#opBar");
+  if (!isLive()) { bar.hidden = true; bar.innerHTML = ""; return; }
+  if (live.busy) {
+    bar.hidden = false; bar.className = "op-bar busy";
+    bar.innerHTML = `<span>⏳ 正在上链：${esc(live.busy)}…（本地桥签名并等待 receipt，请勿关闭页面）</span>`;
+  } else if (live.error) {
+    const e = live.error;
+    bar.hidden = false; bar.className = "op-bar error";
+    bar.innerHTML = `<span role="alert">❌ ${esc(e.op)} 失败：${esc(e.reason)} <code class="mono">${esc(e.code)}</code></span>
+      ${e.code === "PQ_GUARDIANS_NOT_READY" ? '<button type="button" class="btn btn-sm" data-act="goto-guardian">去 Guardian 页添加</button>' : ""}
+      <button type="button" class="btn btn-ghost btn-sm" data-act="dismiss-error">知道了</button>`;
+  } else { bar.hidden = true; bar.innerHTML = ""; }
+}
+function renderEnv() {
+  const L = isLive();
+  document.body.classList.toggle("is-live", L); document.body.classList.toggle("is-mock", !L);
+  const pill = $("#envPill");
+  pill.className = "env-pill " + (L ? "live" : "mock");
+  pill.textContent = L ? "真实本地链 · 127.0.0.1" : "mock 演示";
+  $("#brandSub").textContent = L ? "我的钥匙圈 · 真实本地链（live）" : "我的钥匙圈 · 演示层（mock）";
+  $("#footNote").textContent = L ? FOOT_LIVE : FOOT_MOCK;
+  document.querySelectorAll(".mock-only").forEach((e) => { e.hidden = L; });
+  document.querySelectorAll(".live-only").forEach((e) => { if (e.id !== "connFlag") e.hidden = !L; });
+  const cf = $("#connFlag"); cf.hidden = !(L && live.connLost); cf.title = live.connReason || "";
+  const ms = $("#modeSwitch"); ms.hidden = !(L || bridgeSeen);
+  ms.textContent = L ? "切到 mock 演示" : "切到真实本地链";
+  renderOpBar();
+}
+/* 统一锁：mock 发送中只锁演示条/页签（基线行为）；live 写操作中锁定全部操作按钮 */
+function applyLock() {
+  const liveBusy = isLive() && !!live.busy;
+  document.querySelectorAll("[data-demo], [data-tab]").forEach((b) => { b.disabled = sending || liveBusy; });
+  if (!isLive()) {
+    $("#topSend").disabled = false; $("#modeSwitch").disabled = sending; $("#refreshBtn").disabled = false;
+    return;
+  }
+  document.querySelectorAll("#keyring button, #guardianStrip button, #panel button, #panel input, #panel select, #topSend, #refreshBtn, #modeSwitch, #opBar button")
+    .forEach((b) => { b.disabled = liveBusy || b.dataset.off === "1"; });
+}
+function renderLiveEmpty() {
+  for (const el of [$("#modeBadge"), $("#acctMode")]) { el.textContent = live.missing ? "未创建" : "—"; el.className = "badge"; }
+  $("#topBalance").textContent = "—"; $("#acctBalance").textContent = "—"; $("#acctAddrShort").textContent = "";
+  $("#whoLine").textContent = live.missing ? `本地链上还没有 profile「${PROFILE}」的账户。` : "尚未读取到链上状态。";
+  $("#keyring").innerHTML = liveEmptyHtml("keyring");
+  $("#guardianStrip").innerHTML = ""; $("#guardianCount").textContent = "";
+  $("#guardianWarn").hidden = true; $("#modePath").innerHTML = "";
+  renderPanel();
+}
+function render(opts = {}) {
+  renderEnv();
+  $("#topName").textContent = isLive() ? `${ACCOUNT.name} · ${PROFILE}` : ACCOUNT.name;
+  $("#acctName").textContent = ACCOUNT.name;
+  if (isLive() && !live.status) { renderLiveEmpty(); applyLock(); return; }
   const p = state.phase;
   for (const el of [$("#modeBadge"), $("#acctMode")]) {
     el.textContent = modeLabel(p); el.className = "badge " + p;
   }
-  $("#topBalance").textContent = fmtEth(state.balanceEth) + " ETH";
-  $("#acctBalance").textContent = fmtEth(state.balanceEth);
-  $("#acctAddrShort").textContent = ACCOUNT.address.slice(0, 14) + "…";
+  if (isLive()) {
+    const s = live.status, bal = fmtWei(s.ethBalance), addr = String(s.account || "");
+    $("#topBalance").textContent = bal !== null ? bal + " ETH" : "—";
+    $("#acctBalance").textContent = bal !== null ? bal : "—";
+    $("#acctAddrShort").textContent = addr ? addr.slice(0, 10) + "…" + addr.slice(-4) : "";
+  } else {
+    $("#topBalance").textContent = fmtEth(state.balanceEth) + " ETH";
+    $("#acctBalance").textContent = fmtEth(state.balanceEth);
+    $("#acctAddrShort").textContent = ACCOUNT.address.slice(0, 14) + "…";
+  }
   $("#whoLine").textContent = whoLine(p);
   document.querySelectorAll("[data-demo]").forEach((b) =>
     b.classList.toggle("active", b.dataset.demo === p));
-  renderKeyring(); renderGuardiansStrip(); renderModePath(); renderPanel();
+  renderKeyring();
+  if (isLive()) renderGuardiansStripLive(); else renderGuardiansStrip();
+  renderModePath(); renderPanel(opts.keep);
+  applyLock();
 }
 
 /* ---------- 防错确认（红边 + 前后对照 + 4 位指纹） ---------- */
@@ -292,6 +739,7 @@ function openConfirm({ title, body, fromPhase, toPhase, fp, onOk, trigger }) {
   $("#afterRing").innerHTML = miniRing(toPhase);
   $("#fpExpected").textContent = fp;
   $("#fpInput").value = ""; $("#fpError").hidden = true;
+  $("#confirmOk").textContent = isLive() ? "确认执行（将上链）" : "确认执行（mock）";
   $("#confirmOk").disabled = true;
   $("#confirmOverlay").hidden = false;
   $("#fpInput").focus();
@@ -323,7 +771,7 @@ document.addEventListener("keydown", (e) => {
   else if (!focusables.includes(document.activeElement)) { e.preventDefault(); first.focus(); }
 });
 
-/* ---------- 动作 ---------- */
+/* ---------- 动作（mock） ---------- */
 function showSendError(msg) {
   const err = $("#sendError");
   if (err) { err.hidden = false; err.textContent = msg; }
@@ -338,6 +786,7 @@ function validateSend(to, amt, feeEth) {
   return null;
 }
 function bindPanel() {
+  if (isLive()) { bindPanelLive(); return; }
   const sf = $("#sendForm");
   if (sf) sf.onsubmit = (e) => {
     e.preventDefault();
@@ -374,6 +823,7 @@ function bindPanel() {
 }
 function setSendLock(locked) {
   document.querySelectorAll("[data-demo], [data-tab]").forEach((b) => { b.disabled = locked; });
+  $("#modeSwitch").disabled = locked;
 }
 /* 确认步之后才执行：钥匙依次亮起 → 扣减 mock 余额（金额+gas）→ 成功态 */
 async function doSend() {
@@ -406,15 +856,111 @@ async function doSend() {
     sending = false; setSendLock(false);
   }
 }
+
+/* ---------- 动作（live：只发意图，不碰私钥） ---------- */
+function validateSendLive(to, amtStr) {
+  if (!ADDRESS_RE.test(to))
+    return { error: "收款地址不合法：须为 0x + 40 位十六进制（共 42 个字符），请检查后重试。" };
+  const wei = ethToWei(amtStr);
+  if (wei === null) return { error: "金额格式不正确：请输入十进制数字（如 0.05），最多 18 位小数。" };
+  if (!(B(wei) > B(0))) return { error: "金额须大于 0。" };
+  const bal = big(live.status && live.status.ethBalance);
+  if (bal !== null && B(wei) > bal)
+    return { error: `余额不足：金额 ${amtStr} ETH 超过当前链上余额 ${fmtWei(bal)} ETH，已拦截。` };
+  return { wei };
+}
+function bindPanelLive() {
+  const sf = $("#sendForm");
+  if (sf) sf.onsubmit = (e) => {
+    e.preventDefault();
+    if (live.busy) return;
+    const to = $("#sendTo").value.trim(), amtStr = $("#sendAmt").value.trim();
+    const v = validateSendLive(to, amtStr);
+    $("#sendTo").setAttribute("aria-invalid", String(!ADDRESS_RE.test(to)));
+    if (v.error) { showSendError(v.error); return; }
+    if (live.error && live.error.opKey === "send") { live.error = null; renderOpBar(); }
+    state.sendResult = null; state.signed = [];
+    state.sendDraft = { to, amtStr, wei: v.wei, signerIds: signingKeys(state.phase) };
+    state.sendStep = "confirm";
+    renderKeyring(); renderPanel();
+    const title = $("#sendConfirmTitle"); if (title) title.focus();
+  };
+  const back = $("#sendBack");
+  if (back) back.onclick = () => {
+    if (live.busy) return;
+    state.sendStep = "form"; renderPanel();
+    const btn = $("#sendBtn"); if (btn) btn.focus();
+  };
+  const confirmBtn = $("#sendConfirmBtn");
+  if (confirmBtn) confirmBtn.onclick = () => { doSendLive(); };
+}
+function doSendLive() {
+  const d = state.sendDraft;
+  if (live.busy || !d || state.sendStep !== "confirm") return;
+  const v = validateSendLive(d.to, d.amtStr); // 确认时再校验（余额可能已被轮询更新）
+  if (v.error) { showSendError(v.error); return; }
+  const signerIds = d.signerIds.slice();
+  runOp({ op: "send", path: "/send", body: { to: d.to, value: v.wei }, cn: `发送 ${d.amtStr} ETH → ${short(d.to)}`,
+    after: (res, r) => {
+      state.sendResult = { to: d.to, amt: d.amtStr, tx: r.txHash || r.transactionHash, gas: r.actualGasUsed,
+        block: r.blockNumber, signers: signerIds };
+      state.sendStep = "form"; state.sendDraft = null; state.signed = signerIds;
+    } });
+}
+function liveAct(act, el) {
+  const s = live.status || {};
+  if (act === "create-account") {
+    runOp({ op: "account/create", path: "/account/create", body: { mode: "B", deploy: true }, cn: "创建演示账户",
+      after: (res) => { if (looksStatus(res)) { live.missing = false; applyStatus(res); } } });
+  } else if (act === "refresh") {
+    refreshStatus({ force: true, keep: true });
+  } else if (act === "dismiss-error") {
+    live.error = null; render({ keep: true });
+  } else if (act === "register") {
+    runOp({ op: "register", path: "/register", cn: "挂上抗量子钥匙（register）" });
+  } else if (act === "enable-hybrid") {
+    runOp({ op: "migrate", path: "/migrate", cn: "启用双签（migrate → Hybrid）" });
+  } else if (act === "remove-ecdsa") {
+    const ready = guardianInfo().ready;
+    openConfirm({
+      title: "⚠️ 卸下 ECDSA 钥匙？",
+      body: "卸下后进入 PQ 模式（migrate）：只有 ML-DSA 能签名，ECDSA 将无法再动这个账户。此操作将经本地桥真实上链，请确认 ML-DSA 钥匙已在本地桥妥善备份。"
+        + (ready ? "" : "注意：3 个 ML-DSA Guardian 尚未全部就绪，链上将拒绝（PQ_GUARDIANS_NOT_READY），请先到 Guardian 页添加。"),
+      fromPhase: "hybrid", toPhase: "pq", fp: keyFp("ecdsa"), trigger: el,
+      onOk: () => { runOp({ op: "migrate", path: "/migrate", cn: "卸下 ECDSA（migrate → PQ）" }); },
+    });
+  } else if (act === "rotate-mldsa") {
+    openConfirm({
+      title: "⚠️ 轮换 ML-DSA 钥匙？",
+      body: "轮换后旧 ML-DSA 钥匙失效，由本地桥新生成的 ML-DSA-44 钥匙接管签名（rotate，将真实上链）。新私钥只保存在本地桥，请确认已备份。",
+      fromPhase: state.phase, toPhase: state.phase, fp: keyFp("mldsa"), trigger: el,
+      onOk: () => { runOp({ op: "rotate", path: "/rotate", body: { algorithm: "ml-dsa-44" }, cn: "轮换 ML-DSA（rotate）" }); },
+    });
+  } else if (act === "add-guardian-live") {
+    const idx = guardianInfo().free;
+    if (idx < 0) { toast("3 个 Guardian 槽位均已配置（链上固定 3 槽）"); return true; }
+    runOp({ op: "guardian", path: "/guardian", body: { index: idx, algorithm: "ml-dsa-44" },
+      cn: `添加 ML-DSA Guardian（槽位 #${idx}）` });
+  } else return false;
+  void s;
+  return true;
+}
+
+/* ---------- 事件 ---------- */
 document.addEventListener("click", (e) => {
   const demo = e.target.closest("[data-demo]");
   const tabBtn = e.target.closest("[data-tab]");
   const el = e.target.closest("[data-act]");
   if (sending && (demo || tabBtn || el)) { toast("正在模拟发送，请稍候…"); return; }
-  if (demo) { const tab = state.tab; state = freshState(demo.dataset.demo); state.tab = tab; render(); return; }
+  if (isLive() && live.busy && (demo || tabBtn || el)) { toast(`正在上链：${live.busy}…，请稍候`); return; }
+  if (demo) {
+    if (isLive()) return;
+    const tab = state.tab; state = freshState(demo.dataset.demo); state.tab = tab; render(); return;
+  }
   if (tabBtn) { switchTab(tabBtn.dataset.tab); return; }
   if (!el) return;
   const act = el.dataset.act;
+  if (isLive() && liveAct(act, el)) return;
   if (act === "register") {
     clearSendTransient(); state.phase = "registered"; render();
     toast("ML-DSA 已挂上（register，mock）——尚未参与签名");
@@ -445,17 +991,61 @@ document.addEventListener("click", (e) => {
     switchTab("guardian");
     document.querySelector(".inspector").scrollIntoView({ behavior: "smooth" });
   } else if (act === "copy") {
+    const addr = isLive() ? String((live.status && live.status.account) || "") : ACCOUNT.address.replace(/\s/g, "");
     const done = () => toast("地址已复制");
-    if (navigator.clipboard) navigator.clipboard.writeText(ACCOUNT.address.replace(/\s/g, "")).then(done, done);
+    if (navigator.clipboard && addr) navigator.clipboard.writeText(addr).then(done, done);
     else done();
   }
 });
 $("#topSend").onclick = () => {
-  if (sending) return;
+  if (sending || (isLive() && live.busy)) return;
   switchTab("send");
   document.querySelector(".inspector").scrollIntoView({ behavior: "smooth" });
 };
-$("#accountCard").onclick = () => { if (sending) return; switchTab("account"); };
+$("#accountCard").onclick = () => { if (sending || (isLive() && live.busy)) return; switchTab("account"); };
+$("#refreshBtn").onclick = async () => {
+  if (!isLive() || live.busy) return;
+  await refreshStatus({ force: true, keep: true });
+  if (isLive() && !live.connLost && !live.loadError) toast("已同步链上状态");
+};
+$("#modeSwitch").onclick = () => {
+  if (sending || (isLive() && live.busy)) return;
+  if (isLive()) { enterMock(); setQuery("mock"); toast("已切到 mock 演示（不上链）"); }
+  else { enterLive(null); setQuery("live"); toast("已切到真实本地链"); }
+};
 
-state = freshState("legacy");
-render();
+/* ---------- 模式切换与启动 ---------- */
+function setQuery(mode) {
+  try {
+    const u = new URL(location.href);
+    u.searchParams.delete("mock"); u.searchParams.delete("live"); u.searchParams.set(mode, "1");
+    history.replaceState(null, "", u.toString());
+  } catch (_) { /* file:// 等环境忽略 */ }
+}
+function enterMock() {
+  stopPoll(); liveGen++; env = "mock"; live.busy = null;
+  if ($("#confirmOverlay").hidden === false) closeConfirm();
+  const tab = state.tab; state = freshState("legacy"); state.tab = tab;
+  render();
+}
+function enterLive(p) {
+  stopPoll(); liveGen++; env = "live";
+  if ($("#confirmOverlay").hidden === false) closeConfirm();
+  const tab = state.tab; state = freshState("legacy"); state.tab = tab;
+  Object.assign(live, { status: null, sig: "", missing: false, loadError: null, connLost: false, connReason: "", busy: null, error: null });
+  if (p && p.kind === "ok") applyStatus(p.data);
+  else if (p && p.kind === "err") { if (p.err.code === "PROFILE_NOT_FOUND") live.missing = true; else live.loadError = p.err; }
+  render();
+  if (!p) refreshStatus({ force: true });
+  startPoll();
+}
+async function init() {
+  state = freshState("legacy");
+  render(); // 先渲染 mock：无桥/file:// 时立即可用，不白屏
+  const p = await probe();
+  if (p) bridgeSeen = true;
+  if (Q.get("mock") === "1") { renderEnv(); applyLock(); return; }
+  if (p || Q.get("live") === "1") enterLive(p);
+  else { renderEnv(); applyLock(); }
+}
+init();
