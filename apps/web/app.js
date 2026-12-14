@@ -13,17 +13,19 @@ const KEYS = {
   mldsa: { id: "mldsa", name: "ML-DSA 抗量子钥匙", en: "ML-DSA", fp: "C21E", desc: "后量子签名 · 抗量子攻击" },
 };
 const GUARDIAN_COLORS = ["#1F6F5C", "#FFB547", "#1F9D8A", "#8D96A8", "#E07A5F", "#5B7DB1"];
-/* T5 实测 receipt gasUsed（占位数值，待 Phase 8 benchmark 校准）。
-   send-hybrid / send-pq / register 为约数（~），其余为实测值。 */
+/* T5 实测占位数值，待 Phase 8 benchmark 校准。
+   send-legacy / send-hybrid / send-pq / register 为 T5 归档 proposal.gas
+   （打包预估上限，非 receipt 实耗），其中 send-hybrid / send-pq / register 为约数（~）；
+   仅 guardian/rotate 最高 5,855,273 为真实 receipt gasUsed。 */
 const GAS_T5 = {
-  sendLegacy: { gasUsed: 690370, approx: false, label: "send-legacy" },
-  sendHybrid: { gasUsed: 4330000, approx: true, label: "send-hybrid" },
-  sendPq: { gasUsed: 4330000, approx: true, label: "send-pq" },
-  register: { gasUsed: 5070000, approx: true, label: "register" },
-  guardianRotateMax: { gasUsed: 5855273, approx: false, label: "guardian/rotate 最高" },
+  sendLegacy: { gas: 690370, approx: false, label: "send-legacy" },
+  sendHybrid: { gas: 4330000, approx: true, label: "send-hybrid" },
+  sendPq: { gas: 4330000, approx: true, label: "send-pq" },
+  register: { gas: 5070000, approx: true, label: "register" },
+  guardianRotateMax: { gas: 5855273, approx: false, label: "guardian/rotate 最高" },
 };
 const GAS_NOTE = "T5 实测占位，待 Phase 8 校准";
-const MOCK_GAS_PRICE_GWEI = 10; // 演示假设的 gas price，仅用于把 gasUsed 换算成 mock 费用扣减
+const MOCK_GAS_PRICE_GWEI = 10; // 演示假设的 gas price，仅用于把 proposal gas 换算成 mock 费用扣减
 const ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/; // 0x + 40 位十六进制
 
 // phase: legacy | registered（已挂上·未参与签名）| hybrid | pq
@@ -43,7 +45,7 @@ function freshState(phase) {
     signed: [],    // 已亮起的 key id
     sendResult: null,
     sendStep: "form", // form | confirm（独立确认步）
-    sendDraft: null,  // 待确认的发送草稿 {to, amt, phase, gasUsed, approx, feeEth, signerIds}
+    sendDraft: null,  // 待确认的发送草稿 {to, amt, phase, gas, approx, feeEth, signerIds}
     mldsaFp: KEYS.mldsa.fp, // ML-DSA 指纹随 state：演示切换重置，轮换只更新 state 内指纹
   };
 }
@@ -71,9 +73,9 @@ function switchTab(tab) {
 function sendGas(phase) {
   const g = phase === "hybrid" ? GAS_T5.sendHybrid
     : phase === "pq" ? GAS_T5.sendPq : GAS_T5.sendLegacy; // legacy/registered 均只有 ECDSA 签名
-  return { ...g, feeEth: g.gasUsed * MOCK_GAS_PRICE_GWEI / 1e9 };
+  return { ...g, feeEth: g.gas * MOCK_GAS_PRICE_GWEI / 1e9 };
 }
-const fmtGas = (g) => `${g.approx ? "~" : ""}${g.gasUsed.toLocaleString("en-US")}`;
+const fmtGas = (g) => `${g.approx ? "~" : ""}${g.gas.toLocaleString("en-US")}`;
 const fmtEth = (n) => String(Number(n.toFixed(6)));
 
 const $ = (s) => document.querySelector(s);
@@ -175,9 +177,9 @@ function panelAccount() {
       <p class="mono">${ACCOUNT.entryPoint}</p>
       <p><small>演示层只读展示，不连接链上状态。</small></p></details>
     <details><summary>gas 参考（${GAS_NOTE}）</summary>
-      <p><small>receipt gasUsed：send-legacy ${fmtGas(GAS_T5.sendLegacy)} · send-hybrid ${fmtGas(GAS_T5.sendHybrid)} ·
-      send-pq ${fmtGas(GAS_T5.sendPq)} · register ${fmtGas(GAS_T5.register)} ·
-      guardian/rotate 最高 ${fmtGas(GAS_T5.guardianRotateMax)}。${GAS_NOTE}。</small></p></details>
+      <p><small>T5 proposal gas（打包预估上限）：send-legacy ${fmtGas(GAS_T5.sendLegacy)} · send-hybrid ${fmtGas(GAS_T5.sendHybrid)} ·
+      send-pq ${fmtGas(GAS_T5.sendPq)} · register ${fmtGas(GAS_T5.register)}；
+      guardian/rotate receipt gasUsed 最高 ${fmtGas(GAS_T5.guardianRotateMax)}。${GAS_NOTE}。</small></p></details>
     ${state.activity.length ? `<h3>活动记录（模拟）</h3><ul class="activity">${state.activity.map((a) =>
       `<li>${esc(a)}</li>`).join("")}</ul>` : "<p><small>暂无活动记录。发送一笔模拟交易后会显示在这里。</small></p>"}`;
 }
@@ -192,7 +194,7 @@ function panelSend() {
     <dl class="kv" id="sendConfirmStep">
       <dt>收款地址</dt><dd class="mono" id="confirmTo">${esc(d.to)}</dd>
       <dt>金额</dt><dd id="confirmAmt">${fmtEth(d.amt)} ETH</dd>
-      <dt>预估 gas</dt><dd id="confirmGas">${fmtGas(d)} gasUsed · 费用约 ${fmtEth(d.feeEth)} ETH
+      <dt>预估 gas</dt><dd id="confirmGas">${fmtGas(d)} proposal gas（打包预估上限）· 费用约 ${fmtEth(d.feeEth)} ETH
         <small>（${GAS_NOTE}；${esc(d.label)}，演示 gas price ${MOCK_GAS_PRICE_GWEI} gwei）</small></dd>
       <dt>合计扣减</dt><dd id="confirmTotal">${fmtEth(d.amt + d.feeEth)} ETH（余额 ${fmtEth(state.balanceEth)} ETH）</dd>
       <dt>参与签名钥匙</dt><dd id="confirmSigners">${dSigners}</dd>
@@ -214,7 +216,7 @@ function panelSend() {
           value="${esc(d ? d.to : "0x9B1C44D208F73A6E5C0D1E2F30415263748596A7")}" required></label>
       <label class="field">金额（ETH）
         <input id="sendAmt" type="number" min="0" step="0.001" value="${d ? d.amt : "0.05"}" required></label>
-      <p>预估 gas：<strong id="gasEstimate">${fmtGas(gas)}</strong> gasUsed · 费用约 ${fmtEth(gas.feeEth)} ETH
+      <p>预估 gas：<strong id="gasEstimate">${fmtGas(gas)}</strong> proposal gas（打包预估上限）· 费用约 ${fmtEth(gas.feeEth)} ETH
         <small>（${GAS_NOTE}；${gas.label}，演示 gas price ${MOCK_GAS_PRICE_GWEI} gwei）</small></p>
       <p id="sendError" class="warn" role="alert" hidden></p>
       <button class="btn btn-sun" type="submit" id="sendBtn">下一步：确认发送</button>
@@ -306,8 +308,9 @@ $("#confirmOk").onclick = () => {
   if (cb) cb();
   returnConfirmFocus();
 };
-/* 焦点锁定：弹窗打开时 Tab 只在弹窗内循环，Esc 关闭 */
-$("#confirmOverlay").addEventListener("keydown", (e) => {
+/* 焦点锁定：监听挂 document（点击遮罩后焦点落 body 时 Esc/Tab 仍生效）；
+   弹窗打开（未 hidden）时 Tab 只在弹窗内循环，Esc 关闭 */
+document.addEventListener("keydown", (e) => {
   if ($("#confirmOverlay").hidden) return;
   if (e.key === "Escape") { e.preventDefault(); closeConfirm(); return; }
   if (e.key !== "Tab") return;
@@ -347,6 +350,7 @@ function bindPanel() {
     state.sendResult = null; state.signed = [];
     state.sendDraft = { to, amt, phase: state.phase, ...gas, signerIds: signingKeys(state.phase) };
     state.sendStep = "confirm";
+    renderKeyring(); // 进确认步清除上次发送钥匙 .signed 亮起残留（第二次发送）
     renderPanel();
     const title = $("#sendConfirmTitle"); if (title) title.focus();
   };

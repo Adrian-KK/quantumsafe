@@ -3,8 +3,8 @@
 原生零依赖静态页：`index.html` + `styles.css` + `app.js`，无构建步骤、无第三方依赖。
 
 **红线**：纯演示层 mock —— 不接私钥、不真实签名、不上链；不改 `contracts/`、`crypto/`、`apps/cli/`。
-gas 数值：T5 实测占位，待 Phase 8 校准（receipt gasUsed：send-legacy 690,370；
-send-hybrid / send-pq ~4,330,000；register ~5,070,000；guardian/rotate 最高 5,855,273）。
+gas 数值：T5 实测占位，待 Phase 8 校准（T5 proposal gas（打包预估上限）：send-legacy 690,370；
+send-hybrid / send-pq ~4,330,000；register ~5,070,000；guardian/rotate receipt gasUsed 最高 5,855,273）。
 发送费用按演示 gas price 10 gwei 换算，仅用于 mock 余额扣减。
 
 ## 启动
