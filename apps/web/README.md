@@ -4,12 +4,12 @@
 
 有两种模式：
 
-- **live（真实本地链）**：由本地桥 `apps/bridge/` 同源托管本目录（只绑 127.0.0.1）。浏览器只发**意图**（to / value / 操作名），签名、私钥、助记词全部留在本地桥侧；状态来自 `GET /status`，结构与 CLI `--json` 一致。
+- **live（真实本地链）**：由本地桥 `apps/bridge/` 同源托管本目录（只绑 127.0.0.1）。浏览器只发**意图**，状态来自 `GET /status`，结构与 CLI `--json` 一致。
 - **mock（演示）**：纯前端模拟，不接私钥、不真实签名、不上链。没有桥（静态托管、`file://`）时自动进入 mock，行为与原演示层一致。
 
 ## 红线
 
-- **私钥零进浏览器**：页面上没有私钥或助记词的输入框，也没有任何签名逻辑；请求体里只有 `profile` / `to` / `value` / `index` / `algorithm`。
+- **私钥零进浏览器**：页面上没有私钥或助记词的输入框，也没有签名逻辑。各操作的请求字段见下方接口表。
 - 前端只改 `apps/web/`；不改 `apps/bridge/`、`contracts/`、`crypto/`、`apps/cli/`。
 - 零依赖、原生 JS、无构建。
 - 文案诚实区分：live 模式不出现「模拟 / 未上链」，mock 模式不出现「已上链」。
@@ -18,8 +18,9 @@
 
 ### live（推荐）
 
-按 `apps/bridge/` 的说明启动本地桥。它会同源托管本目录，并注入一次性 token。然后打开桥打印的 `http://127.0.0.1:…/` 地址。
-页面加载时会探测 `GET /status`（超时 2.5 s），探测到就自动进入 live。
+按 `apps/bridge/` 的说明启动演示，打开终端打印的地址（默认 `http://127.0.0.1:4173/?profile=demo`）。桥每次启动都生成新 token 并注入页面，设置 `QS_BRIDGE_TOKEN` 会导致启动失败。
+
+临时签名服务生成并保管 ML-DSA 私钥，演示不提供备份或导出功能。按 Ctrl+C 停止演示时，ML-DSA 私钥销毁，本地 profile 和 ECDSA 密钥库文件保留。重启后本地链和签名服务都会重置，请使用新 profile 从头创建账户。若已有 profile 的账户尚未部署，页面会提供重新部署按钮。若创建时报 `PROFILE_MISMATCH` 或 `MLDSA_MISMATCH`，请用未使用过的名称重新打开页面，例如 `?profile=demo-2`。
 
 ### mock（无桥）
 
@@ -34,21 +35,21 @@ python3 -m http.server 8000 --directory apps/web
 |---|---|
 | `?mock=1` | 强制 mock。如果后台探测到桥，演示条上会出现「切到真实本地链」 |
 | `?live=1` | 强制 live。连不上桥时显示「连接中断，正在重试」，每 5 秒重试一次 |
-| `?token=…` | token 的第三来源 |
+| `?profile=demo` | 选择本地 profile，默认为 `demo` |
 
-token 按以下顺序读取：`window.__QS_BRIDGE_TOKEN__` → `<meta name="qs-bridge-token" content="…">` → `?token=`。每个请求都带 `X-QS-Token` 头（没有 token 时不带）。
+页面先读取 `window.__QS_BRIDGE_TOKEN__`，再读取 `<meta name="qs-bridge-token" content="…">`。有 token 时通过 `X-QS-Token` 请求头发送。页面会在启动和切换模式时清除网址中的 token 参数。
 
-自动探测的判定规则：拿到 JSON（200，或带 code 的错误 JSON）就进入 live；网络失败、超时或返回 HTML 就回退 mock。
+除非显式选择 `?mock=1`，有注入 token 的页面会直接进入 live。首次读取状态超时（2.5 秒）、网络失败或返回非 JSON 时，页面显示连接错误和重试按钮，每 5 秒自动重试。没有注入 token 时，页面根据状态或错误 JSON 识别本地桥，探测失败则默认进入 mock。
 
 ## 接口（同源路径；POST 带 `Content-Type: application/json`）
 
 | 界面动作 | 请求 | 请求体 |
 |---|---|---|
-| 页面加载 / 约每 5 秒轮询 / 刷新 | `GET /status?profile=default` | — |
-| 创建演示账户（profile 不存在时） | `POST /account/create` | `{profile, mode:"B", deploy:true}` |
+| 页面加载 / 约每 5 秒轮询 / 刷新 | `GET /status?profile=demo` | — |
+| 创建演示账户或尝试重新部署（`deployed: false`） | `POST /account/create` | `{profile, mode:"B", deploy:true}` |
 | 挂上抗量子钥匙 | `POST /register` | `{profile}` |
-| 启用双签（registered → Hybrid） | `POST /migrate` | `{profile}` |
-| 卸下 ECDSA（Hybrid → PQ，红边确认） | `POST /migrate` | `{profile}` |
+| 启用双签（registered → Hybrid） | `POST /migrate` | `{profile, expectedMode:"LEGACY"}` |
+| 卸下 ECDSA（Hybrid → PQ，红边确认） | `POST /migrate` | `{profile, expectedMode:"HYBRID"}` |
 | 轮换 ML-DSA（红边确认） | `POST /rotate` | `{profile, algorithm:"ml-dsa-44"}` |
 | 发送（独立确认步） | `POST /send` | `{profile, to, valueWei}`（value 为 wei 十进制字符串，用 BigInt 换算） |
 | 添加 Guardian | `POST /guardian` | `{profile, index, algorithm:"ml-dsa-44"}`（index 取第一个未配置的槽位） |

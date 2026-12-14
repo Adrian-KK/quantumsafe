@@ -1,22 +1,26 @@
 # Local demo bridge
 
-Use a private checkout and [build the project](../../README.md#reproduce-the-phase-7-local-bundler-and-cli-demo) first. Launch `.\scripts\demo_up.ps1` or `./scripts/demo_up.sh`. Open the printed URL and keep the token private. Ctrl+C drains pending transactions and stops the temporary stack. Use PowerShell on Windows. If a Windows terminal suppresses Ctrl+C, Node also handles Ctrl+Break. Choose a new profile each time because the chain and temporary ML-DSA signer start fresh while the CLI profiles and ECDSA keys persist.
+Use a private checkout and [build the project](../../README.md#reproduce-the-phase-7-local-bundler-and-cli-demo) first. Launch `.\scripts\demo_up.ps1` or `./scripts/demo_up.sh`. Open the printed URL (`?profile=demo`) and keep the token private. Ctrl+C drains pending transactions and stops the temporary stack. Use PowerShell on Windows. If a Windows terminal suppresses Ctrl+C, Node also handles Ctrl+Break.
+
+The temporary signer generates and holds ML-DSA private keys. Stopping the demo destroys them. There is no backup or export flow. Choose a fresh profile after each restart (for example `?profile=demo-2`) because the chain and signer start fresh while the CLI profiles and ECDSA keystore files persist.
 
 The launcher uses the Phase 7 Ubuntu launcher when Windows or `wsl.exe` is available. Native POSIX needs Node 26, a native signer binary, the same contract outputs and fixture, Python 3, `cast` on PATH, and the [pinned Anvil and Rundler](../../bundler/README.md#start-and-check-rundler). Set `ANVIL_BIN` and `RUNDLER_BIN` to absolute executable paths if they differ from the Python launcher's defaults. The demo uses the ADR009 profile on ports 8545, 3000 and 8080 and a temporary signer with a 3600-second TTL.
 
 ## Requests
 
-Use the same origin as the page. All API calls require `x-qs-token`. POST requests require an `application/json` object of at most 16 KiB. Send `{}` for defaults. Every route accepts an optional `profile` (default `demo`). Use 1–64 lowercase letters, digits, underscores or hyphens starting with a letter or digit, avoiding reserved Windows device names. Extra fields are rejected.
+Use the same origin as the page. All API calls require `x-qs-token`. POST requests require an `application/json` object of at most 16 KiB. Every route accepts an optional `profile` (default `demo`). Use 1–64 lowercase letters, digits, underscores or hyphens starting with a letter or digit, avoiding reserved Windows device names. Extra fields are rejected.
 
 | Method and path | Body besides profile | Result |
 | --- | --- | --- |
 | POST /account/create | `{"mode":"B","deploy":true}` (defaults, A also supported) | Account prediction or funded deployment and public state |
 | GET /status?profile=demo | No body | Current profile and chain state |
 | POST /register | `{}` | Candidate registration and preparation receipts |
-| POST /migrate | `{}` | Policy transition |
+| POST /migrate | `{"expectedMode":"LEGACY"}` or `{"expectedMode":"HYBRID"}` (required) | LEGACY → HYBRID or HYBRID → POST_QUANTUM |
 | POST /send | `{"to":"0x000000000000000000000000000000000000beef","valueWei":"1000000000000000"}` | Execution receipt |
 | POST /guardian | `{"index":0,"algorithm":"ml-dsa-44"}` | Guardian update, index 0, 1 or 2 |
 | POST /rotate | `{"algorithm":"ml-dsa-44"}` | Signing key rotation |
+
+Migration requires the source mode. A missing or invalid value returns 400 `INVALID_REQUEST`. Inside the mutation queue, the bridge checks deployment and current mode before migrating. An undeployed account returns 409 `ACCOUNT_NOT_DEPLOYED`. A stale tab returns 409 `MODE_MISMATCH`. Refresh status before choosing the next action.
 
 Guardian and rotate default to `ml-dsa-44` and also accept `ecdsa` where policy permits. The signer generates new ML-DSA keys for these operations. The browser cannot provide keys, file paths or handles.
 
@@ -37,10 +41,11 @@ The server binds only to 127.0.0.1. Host must be that address or localhost with 
 
 From the repository root, run `node apps/bridge/index.ts` against existing local services. The standalone server checks Anvil chain 31337 and EntryPoint v0.7 at startup. Mutations are serialized and each checks the bundler. Status can run concurrently. The CLI keystore uses `.quantumsafe-local/`. Both launch modes discard `QS_ECDSA_KEY` and `QS_NEW_ECDSA_KEY`.
 
+Both launch modes generate and print a fresh 32-byte bridge token on every launch. Setting `QS_BRIDGE_TOKEN` (even to an empty string) prevents startup. Unset it before launching.
+
 | Environment variable | Use |
 | --- | --- |
 | `QS_BRIDGE_PORT` | HTTP port, default 4173 |
-| `QS_BRIDGE_TOKEN` | Optional fresh hex token of at least 32 bytes. Normally generated per launch. Standalone prints only generated tokens. |
 | `QS_SIGNER_BIN` | Demo signer executable, default `target/debug/quantumsafe-mldsa` with .exe on Windows |
 | `QS_RPC_URL`, `QS_BUNDLER_URL` | Standalone HTTP endpoints on 127.0.0.1, default ports 8545 and 3000 respectively |
 | `QS_SIGNER_ENDPOINT`, `QS_SIGNER_TOKEN_FILE` | Standalone signer at 127.0.0.1:port and private session token file. Set both for signing or omit both for status. The launcher wires its own signer. |

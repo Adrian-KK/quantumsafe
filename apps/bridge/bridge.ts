@@ -8,7 +8,9 @@ import { networkError } from "../cli/chain.ts";
 import { address, CliError, profileName, reportError, storageMode, wei } from "../cli/local.ts";
 
 type Intent = {
-  [K in "create" | "status" | "send" | "manage"]: (...args: Parameters<Actions[K]>) => Promise<unknown>;
+  [K in "create" | "send" | "manage"]: (...args: Parameters<Actions[K]>) => Promise<unknown>;
+} & {
+  status(name: string): Promise<{ mode: string; deployed: boolean }>;
 };
 type Dependencies = {
   actions: Intent;
@@ -23,7 +25,7 @@ const fields = {
   "/guardian": ["index", "algorithm"],
   "/rotate": ["algorithm"],
   "/register": [],
-  "/migrate": [],
+  "/migrate": ["expectedMode"],
 };
 type Route = keyof typeof fields;
 const limit = 16 * 1024;
@@ -77,7 +79,21 @@ function mutation(actions: Intent, route: Route, body: Record<string, unknown>) 
       return () => actions.send(name, target, amount, {});
     }
     case "/register": return () => actions.manage("register", name, {});
-    case "/migrate": return () => actions.manage("migrate", name, {});
+    case "/migrate": {
+      const { expectedMode } = body;
+      if (expectedMode !== "LEGACY" && expectedMode !== "HYBRID") {
+        throw new CliError("INVALID_REQUEST", "expectedMode must be LEGACY or HYBRID.");
+      }
+      // Read inside the queue so a previous tab's migration is already visible.
+      return async () => {
+        const status = await actions.status(name);
+        if (!status.deployed) throw new CliError("ACCOUNT_NOT_DEPLOYED", "Deploy this account before migrating.");
+        if (status.mode !== expectedMode) {
+          throw new CliError("MODE_MISMATCH", "Account mode changed. Refresh status before migrating.");
+        }
+        return actions.manage("migrate", name, {});
+      };
+    }
     case "/guardian":
     case "/rotate":
       if (algorithm !== "ml-dsa-44" && algorithm !== "ecdsa") {

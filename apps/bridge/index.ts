@@ -4,7 +4,7 @@ import { PQCSignerClient } from "../../packages/sdk/signer/index.ts";
 import { Actions } from "../cli/actions.ts";
 import { Chain } from "../cli/chain.ts";
 import { createBridge } from "./bridge.ts";
-import { configuration, host, root, shutdownSignal } from "./config.ts";
+import { configuration, host, root, shutdownSignal, TokenOverrideError } from "./config.ts";
 
 export async function startBridge({ token, port }: ReturnType<typeof configuration>, env = process.env) {
   if (process.cwd() !== root) throw new Error("Run from the repository root");
@@ -29,11 +29,12 @@ if (import.meta.main) {
     const config = configuration();
     const done = shutdownSignal();
     const bridge = await startBridge(config);
-    console.log("QuantumSafe bridge: " + config.url + (config.generated ? "  x-qs-token: " + config.token : ""));
+    console.log("QuantumSafe bridge: " + config.url + "  x-qs-token: " + config.token);
     await done;
     await bridge.stop();
-  } catch {
-    console.error("Bridge failed. Check repo root, bridge port/token, signer settings and local Anvil 31337 with EntryPoint v0.7.");
+  } catch (error) {
+    console.error(error instanceof TokenOverrideError ? error.message :
+      "Bridge failed. Check repo root, bridge port, signer settings and local Anvil 31337 with EntryPoint v0.7.");
     process.exitCode = 1;
   }
 }

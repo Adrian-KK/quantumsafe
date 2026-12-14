@@ -24,7 +24,13 @@ async function fixture(t: TestContext) {
     calls.push(args);
     return { receipt: { success: true, actualGasUsed: 12345678901234567890n } };
   };
-  const actions: Parameters<typeof createBridge>[0]["actions"] = { create: record, status: record, send: record, manage: record };
+  const actions: Parameters<typeof createBridge>[0]["actions"] = {
+    create: record, send: record, manage: record,
+    async status(name) {
+      calls.push([name]);
+      return { mode: "LEGACY", deployed: true };
+    },
+  };
   const deps = { token, webRoot, actions, assertBundler: async (): Promise<void> => { calls.push(["check"]); } };
   const bridge = createBridge(deps);
   t.after(async () => {
@@ -100,15 +106,47 @@ test("forward validated intent only and serialize CLI results without a wrapper"
   await call("/status?profile=alice");
   await post("/send", { to, valueWei: "21" });
   await post("/register");
-  await post("/migrate");
+  assert.equal((await post("/migrate", { profile: "alice", expectedMode: "LEGACY" })).status, 200);
   await post("/guardian", { index: 0 });
   await post("/rotate", { algorithm: "ecdsa" });
   assert.deepEqual(calls, [
     ["check"], ["demo", "B", true, {}], ["alice"], ["check"], ["demo", to, 21n, {}],
-    ["check"], ["register", "demo", {}], ["check"], ["migrate", "demo", {}],
+    ["check"], ["register", "demo", {}], ["check"], ["alice"], ["migrate", "alice", {}],
     ["check"], ["guardian", "demo", { index: 0, algorithm: "ml-dsa-44" }],
     ["check"], ["rotate", "demo", { algorithm: "ecdsa" }],
   ]);
+});
+
+test("require a valid migration source mode before any RPC", async t => {
+  const { post, calls } = await fixture(t);
+  for (const expectedMode of [undefined, null, 0, "", "legacy", "POST_QUANTUM", ["LEGACY"]]) {
+    const result = await post("/migrate", { expectedMode });
+    assert.equal(result.status, 400);
+    assert.equal(JSON.parse(result.text).code, "INVALID_REQUEST");
+  }
+  assert.deepEqual(calls, []);
+});
+
+test("reject migration of undeployed accounts and stale tabs without calling manage", async t => {
+  const { post, actions, calls } = await fixture(t);
+  const migrate = () => post("/migrate", { expectedMode: "LEGACY" });
+  actions.status = async () => ({ mode: "LEGACY", deployed: false });
+  const undeployed = await migrate();
+  assert.equal(undeployed.status, 409);
+  assert.equal(JSON.parse(undeployed.text).code, "ACCOUNT_NOT_DEPLOYED");
+  assert.deepEqual(calls, [["check"]]);
+
+  let mode = "LEGACY";
+  actions.status = async () => ({ mode, deployed: true });
+  actions.manage = async (op, name) => {
+    calls.push([op, name]);
+    mode = "HYBRID";
+    return {};
+  };
+  const results = await Promise.all([migrate(), migrate()]);
+  assert.deepEqual(results.map(r => r.status).sort(), [200, 409]);
+  assert.equal(JSON.parse(results.find(r => r.status === 409)!.text).code, "MODE_MISMATCH");
+  assert.deepEqual(calls, [["check"], ["check"], ["migrate", "demo"], ["check"]]);
 });
 
 test("map safe CLI errors, hide internal messages and recover the queue", async t => {
@@ -152,6 +190,10 @@ test("queue mutations through completion, allow concurrent status", { timeout: 5
   const started = Promise.withResolvers<void>();
   const release = Promise.withResolvers<void>();
   const order: string[] = [];
+  actions.status = async name => {
+    if (name === "alice") order.push("migration status");
+    return { mode: "HYBRID", deployed: true };
+  };
   actions.manage = async (op: string) => {
     order.push(op);
     if (op === "register") { started.resolve(); await release.promise; }
@@ -160,23 +202,33 @@ test("queue mutations through completion, allow concurrent status", { timeout: 5
   };
   const first = post("/register");
   await started.promise;
-  const second = post("/migrate");
+  const second = post("/migrate", { profile: "alice", expectedMode: "HYBRID" });
   try {
     assert.equal((await call("/status")).status, 200);
     assert.deepEqual(order, ["register"]);
   } finally { release.resolve(); }
-  await Promise.all([first, second]);
-  assert.deepEqual(order, ["register", "register done", "migrate", "migrate done"]);
+  assert.equal((await first).status, 200);
+  assert.equal((await second).status, 200);
+  assert.deepEqual(order, ["register", "register done", "migration status", "migrate", "migrate done"]);
 });
 
 test("scrub ECDSA sources and issue independent 32-byte launch tokens", () => {
-  delete process.env.QS_BRIDGE_TOKEN;
+  for (const override of [token, ""]) {
+    process.env.QS_BRIDGE_TOKEN = override;
+    process.env.QS_ECDSA_KEY = process.env.QS_NEW_ECDSA_KEY = "unused";
+    assert.throws(configuration, /Unset QS_BRIDGE_TOKEN/u);
+    assert.equal(process.env.QS_BRIDGE_TOKEN, undefined);
+    assert.equal(process.env.QS_ECDSA_KEY, undefined);
+    assert.equal(process.env.QS_NEW_ECDSA_KEY, undefined);
+  }
   process.env.QS_ECDSA_KEY = process.env.QS_NEW_ECDSA_KEY = "unused";
   const first = configuration();
   assert.equal(process.env.QS_ECDSA_KEY, undefined);
   assert.equal(process.env.QS_NEW_ECDSA_KEY, undefined);
   assert.match(first.token, /^[a-f0-9]{64}$/u);
-  assert.notEqual(first.token, configuration().token);
+  const second = configuration();
+  assert.match(second.token, /^[a-f0-9]{64}$/u);
+  assert.notEqual(first.token, second.token);
 });
 
 test("shutdown drains an accepted mutation even if the client disconnects", { timeout: 5000 }, async t => {

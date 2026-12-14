@@ -1,6 +1,6 @@
 "use strict";
 /* QuantumSafe 钥匙圈前端：mock 演示 + live（同源本地桥 apps/bridge，只绑 127.0.0.1）。
-   私钥零进浏览器：浏览器只发意图（to / value / 操作名），密钥生成、签名、上链全部在本地桥。
+   私钥零进浏览器：浏览器只发意图，ML-DSA 私钥由临时签名服务生成和保管。
    mock 模式：不接私钥、不真实签名、不上链（与基线行为一致）。 */
 
 const ACCOUNT = {
@@ -29,11 +29,13 @@ const GAS_NOTE = "Phase 8 benchmark 校准值";
 const MOCK_GAS_PRICE_GWEI = 10; // 演示假设的 gas price，仅用于把 proposal gas 换算成 mock 费用扣减
 const ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/; // 0x + 40 位十六进制
 const FOOT_MOCK = "演示层：所有操作均为 mock 模拟，不接私钥、不真实签名、不上链。gas 数值：Phase 8 benchmark 校准值。";
-const FOOT_LIVE = "真实本地链：操作经本地桥（127.0.0.1）签名并发到本地 Anvil 链，私钥只在本地桥、不进浏览器。gas 参考值为 Phase 8 benchmark 校准值，实际消耗以 receipt actualGasUsed 为准。";
+const KEY_NOTICE = "ML-DSA 私钥由临时签名服务生成和保管，无法备份或导出。按 Ctrl+C 停止演示时，私钥随即销毁。重启后请用新 profile 重新创建账户。";
+const FOOT_LIVE = "真实本地链：操作通过本地桥（127.0.0.1）发到 Anvil 链，私钥不进浏览器。" + KEY_NOTICE
+  + "gas 参考值为 Phase 8 benchmark 校准值，实际消耗以 receipt actualGasUsed 为准。";
 
 /* ---------- live 配置与状态 ---------- */
 const Q = new URLSearchParams(location.search);
-const PROFILE = Q.get("profile") || "default";
+const PROFILE = Q.get("profile") || "demo";
 const ZERO_HASH_RE = /^0x0*$/i;
 const GUARDIAN_SLOTS = 3;
 const POLL_MS = 5000, PROBE_MS = 2500, GET_TIMEOUT_MS = 10000, POST_TIMEOUT_MS = 900000;
@@ -46,6 +48,7 @@ const live = {
   connLost: false, connReason: "", busy: null, error: null, activity: [],
 };
 const isLive = () => env === "live";
+const hasLiveAccount = () => live.status && live.status.deployed !== false;
 
 // phase: legacy | registered（已挂上·未参与签名）| hybrid | pq
 let state = null;
@@ -203,10 +206,7 @@ function toast(msg) {
 /* ---------- 本地桥 API ---------- */
 function getToken() {
   if (typeof window.__QS_BRIDGE_TOKEN__ === "string" && window.__QS_BRIDGE_TOKEN__) return window.__QS_BRIDGE_TOKEN__;
-  if (typeof window.__QS_TOKEN__ === "string" && window.__QS_TOKEN__) return window.__QS_TOKEN__;
-  const m = document.querySelector('meta[name="qs-bridge-token"]') || document.querySelector('meta[name="qs-token"]');
-  if (m && m.content) return m.content;
-  return Q.get("token") || "";
+  return document.querySelector('meta[name="qs-bridge-token"]')?.content || "";
 }
 function reqHeaders(json) {
   const h = {};
@@ -214,8 +214,8 @@ function reqHeaders(json) {
   const tok = getToken(); if (tok) h["X-QS-Token"] = tok;
   return h;
 }
-function qsErr(code, reason, network) {
-  const e = new Error(reason); e.code = code; e.reason = reason; e.network = !!network; return e;
+function qsErr(code, reason) {
+  const e = new Error(reason); e.code = code; e.reason = reason; return e;
 }
 function parseJson(text) { try { return JSON.parse(text); } catch (_) { return undefined; } }
 function errFrom(status, data, text) {
@@ -231,9 +231,9 @@ function errFrom(status, data, text) {
 const looksStatus = (s) => !!s && typeof s === "object" && !Array.isArray(s)
   && ("account" in s || "mode" in s || "deployed" in s || "profile" in s);
 const statusPath = () => `/status?profile=${encodeURIComponent(PROFILE)}`;
-async function api(method, path, body) {
+async function api(method, path, body, timeout) {
   const ctl = new AbortController(), post = body !== undefined;
-  const timer = setTimeout(() => ctl.abort(), post ? POST_TIMEOUT_MS : GET_TIMEOUT_MS);
+  const timer = setTimeout(() => ctl.abort(), timeout ?? (post ? POST_TIMEOUT_MS : GET_TIMEOUT_MS));
   let res, text;
   try {
     res = await fetch(path, { method, headers: reqHeaders(post), body: post ? JSON.stringify(body) : undefined,
@@ -242,14 +242,14 @@ async function api(method, path, body) {
   } catch (e) {
     const aborted = e && e.name === "AbortError";
     throw qsErr("NETWORK", aborted ? (post ? "请求超时：结果未知，请刷新状态核对" : "请求超时，本地桥未响应")
-      : "无法连接本地桥（127.0.0.1）", true);
+      : "无法连接本地桥（127.0.0.1）");
   } finally { clearTimeout(timer); }
   const data = parseJson(text);
   if (!res.ok) throw errFrom(res.status, data, text);
   if (!data || typeof data !== "object") throw qsErr("BAD_RESPONSE", "本地桥返回的不是 JSON 对象：" + String(text).slice(0, 120));
   return data;
 }
-/* 探测：拿到 status JSON 或带 code 的错误 JSON → 有桥；网络失败/超时/HTML → null（mock 回退） */
+/* 仅在没有注入 token 时探测本地桥，探测不到则默认使用 mock。 */
 async function probe() {
   if (location.protocol === "file:") return null;
   const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), PROBE_MS);
@@ -276,7 +276,7 @@ function refreshStatus(opts = {}) {
   refreshing = (async () => {
     let changed = false;
     try {
-      const s = await api("GET", statusPath());
+      const s = await api("GET", statusPath(), undefined, opts.timeout);
       if (gen !== liveGen) return;
       if (!looksStatus(s)) throw qsErr("BAD_RESPONSE", "status 返回结构无法识别");
       changed = applyStatus(s) || live.missing || !!live.loadError;
@@ -288,7 +288,7 @@ function refreshStatus(opts = {}) {
         live.missing = true; live.status = null; live.sig = ""; live.connLost = false; live.loadError = null;
       } else {
         live.connLost = true; live.connReason = `${e.reason}（${e.code}）`;
-        if (!live.status && !e.network) { changed = true; live.loadError = e; }
+        if (!live.status) { changed = true; live.missing = false; live.loadError = e; }
       }
     } finally { refreshing = null; }
     if (gen === liveGen && isLive()) {
@@ -541,7 +541,7 @@ function panelSendLive() {
   if (state.sendStep === "confirm" && state.sendDraft) {
     const d = state.sendDraft;
     return `<h2 id="sendConfirmTitle" tabindex="-1">确认发送</h2>
-    <p>请核对以下内容。确认后由本地桥用账户钥匙签名并真实上链（chainId ${num(s.chainId)}）。</p>
+    <p>请核对以下内容。确认后将按账户策略在本地签名并真实上链（chainId ${num(s.chainId)}）。</p>
     <dl class="kv" id="sendConfirmStep">
       <dt>收款地址</dt><dd class="mono" id="confirmTo">${esc(d.to)}</dd>
       <dt>金额</dt><dd id="confirmAmt">${esc(d.amtStr)} ETH <small class="mono">（${esc(d.wei)} wei）</small></dd>
@@ -550,7 +550,7 @@ function panelSendLive() {
       <dt>参与签名钥匙</dt><dd id="confirmSigners">${d.signerIds.map((id) => KEYS[id].en).join(" + ")}</dd>
     </dl>
     ${sendErrHtml()}
-    <p id="sendStatus" class="ok"${live.busy === "send" ? "" : " hidden"}>正在上链：send…（本地桥签名并等待 receipt）</p>
+    <p id="sendStatus" class="ok"${live.busy === "send" ? "" : " hidden"}>正在上链：send…（本地签名并等待 receipt）</p>
     <div class="row">
       <button class="btn btn-ghost" type="button" id="sendBack">返回修改</button>
       <button class="btn btn-sun" type="button" id="sendConfirmBtn">确认签名并发送</button>
@@ -590,17 +590,23 @@ function panelGuardianLive() {
       <span style="margin-left:auto">${g.configured ? "" : `<button class="btn btn-sm" type="button" data-act="add-guardian-live"${
         g.index === free ? "" : ' data-off="1" disabled title="按槽位顺序配置"'}>添加 ML-DSA Guardian</button>`}</span></li>`;
     }).join("")}</ul>
-    <p><small>链上固定 3 个槽位：不支持移除，门限不可在此设置（由合约固定）。添加时 index 取第一个空槽位，algorithm 固定 ml-dsa-44；Guardian 密钥由本地桥生成与保管，不进浏览器。</small></p>`;
+    <p><small>链上固定 3 个槽位：不支持移除，门限不可在此设置（由合约固定）。添加时 index 取第一个空槽位，algorithm 固定 ml-dsa-44。Guardian 私钥由临时签名服务生成和保管，不进浏览器。</small></p>`;
 }
 function liveEmptyHtml(where) {
   const err = live.error;
-  if (live.missing) return where === "panel"
-    ? `<h2>创建演示账户</h2>
-      <p>本地链上还没有 profile「${esc(PROFILE)}」的账户。点击下方按钮，由本地桥生成密钥并部署 ERC-4337 智能账户（storage mode B）。私钥只保存在本地桥，不进浏览器。</p>
+  const undeployed = live.status?.deployed === false;
+  if (live.missing || undeployed) {
+    const label = undeployed ? "尝试重新部署账户" : "创建演示账户";
+    if (where !== "panel") return `<button type="button" class="next-slot" data-act="create-account">＋ ${label}
+      <small>POST /account/create：部署 ERC-4337 智能账户（storage mode B）</small></button>`;
+    return `<h2>${label}</h2>
+      <p>${undeployed
+        ? `本地已保存 profile「${esc(PROFILE)}」，但账户尚未部署到当前链。演示重启后，本地链和临时签名服务都会重置。若创建时提示 PROFILE_MISMATCH 或 MLDSA_MISMATCH，请用未使用过的名称重新打开页面，例如 <code>?profile=demo-2</code>。`
+        : `本地还没有 profile「${esc(PROFILE)}」。点击下方按钮创建并部署 ERC-4337 智能账户（storage mode B）。`}</p>
+      <p>${KEY_NOTICE}私钥不会进入浏览器。</p>
       ${err ? `<p class="warn" role="alert">创建失败：${esc(err.reason)}（${esc(err.code)}）</p>` : ""}
-      <button type="button" class="btn btn-sun" data-act="create-account">${live.busy ? "正在创建并部署…" : "创建演示账户"}</button>`
-    : `<button type="button" class="next-slot" data-act="create-account">＋ 创建演示账户
-      <small>POST /account/create：本地桥生成密钥并部署账户</small></button>`;
+      <button type="button" class="btn btn-sun" data-act="create-account">${live.busy ? "正在创建并部署…" : label}</button>`;
+  }
   const head = where === "panel" ? "<h2>账户状态</h2>" : "";
   if (live.loadError) return `${head}<p class="warn" role="alert">无法读取链上状态：${esc(live.loadError.reason)}（${esc(live.loadError.code)}）</p>
     <button type="button" class="btn btn-ghost btn-sm" data-act="refresh">重试</button>`;
@@ -627,7 +633,7 @@ function renderPanel(keep) {
     b.classList.toggle("active", b.dataset.tab === state.tab));
   const saved = keep ? snapInputs() : null;
   let html;
-  if (isLive()) html = !live.status ? liveEmptyHtml("panel")
+  if (isLive()) html = !hasLiveAccount() ? liveEmptyHtml("panel")
     : state.tab === "send" ? panelSendLive() : state.tab === "guardian" ? panelGuardianLive() : panelAccountLive();
   else html = state.tab === "send" ? panelSend() : state.tab === "guardian" ? panelGuardian() : panelAccount();
   $("#panel").innerHTML = html;
@@ -639,7 +645,7 @@ function renderOpBar() {
   if (!isLive()) { bar.hidden = true; bar.innerHTML = ""; return; }
   if (live.busy) {
     bar.hidden = false; bar.className = "op-bar busy";
-    bar.innerHTML = `<span>⏳ 正在上链：${esc(live.busy)}…（本地桥签名并等待 receipt，请勿关闭页面）</span>`;
+    bar.innerHTML = `<span>⏳ 正在上链：${esc(live.busy)}…（本地签名并等待 receipt，请勿关闭页面）</span>`;
   } else if (live.error) {
     const e = live.error;
     bar.hidden = false; bar.className = "op-bar error";
@@ -675,9 +681,11 @@ function applyLock() {
     .forEach((b) => { b.disabled = liveBusy || b.dataset.off === "1"; });
 }
 function renderLiveEmpty() {
-  for (const el of [$("#modeBadge"), $("#acctMode")]) { el.textContent = live.missing ? "未创建" : "—"; el.className = "badge"; }
+  const undeployed = live.status?.deployed === false;
+  for (const el of [$("#modeBadge"), $("#acctMode")]) { el.textContent = undeployed ? "未部署" : live.missing ? "未创建" : "—"; el.className = "badge"; }
   $("#topBalance").textContent = "—"; $("#acctBalance").textContent = "—"; $("#acctAddrShort").textContent = "";
-  $("#whoLine").textContent = live.missing ? `本地链上还没有 profile「${PROFILE}」的账户。` : "尚未读取到链上状态。";
+  $("#whoLine").textContent = undeployed ? `profile「${PROFILE}」的账户尚未部署到当前链。`
+    : live.missing ? `本地链上还没有 profile「${PROFILE}」的账户。` : "尚未读取到链上状态。";
   $("#keyring").innerHTML = liveEmptyHtml("keyring");
   $("#guardianStrip").innerHTML = ""; $("#guardianCount").textContent = "";
   $("#guardianWarn").hidden = true; $("#modePath").innerHTML = "";
@@ -687,7 +695,7 @@ function render(opts = {}) {
   renderEnv();
   $("#topName").textContent = isLive() ? `${ACCOUNT.name} · ${PROFILE}` : ACCOUNT.name;
   $("#acctName").textContent = ACCOUNT.name;
-  if (isLive() && !live.status) { renderLiveEmpty(); applyLock(); return; }
+  if (isLive() && !hasLiveAccount()) { renderLiveEmpty(); applyLock(); return; }
   const p = state.phase;
   for (const el of [$("#modeBadge"), $("#acctMode")]) {
     el.textContent = modeLabel(p); el.className = "badge " + p;
@@ -920,20 +928,20 @@ function liveAct(act, el) {
   } else if (act === "register") {
     runOp({ op: "register", path: "/register", cn: "挂上抗量子钥匙（register）" });
   } else if (act === "enable-hybrid") {
-    runOp({ op: "migrate", path: "/migrate", cn: "启用双签（migrate → Hybrid）" });
+    runOp({ op: "migrate", path: "/migrate", body: { expectedMode: "LEGACY" }, cn: "启用双签（migrate → Hybrid）" });
   } else if (act === "remove-ecdsa") {
     const ready = guardianInfo().ready;
     openConfirm({
       title: "⚠️ 卸下 ECDSA 钥匙？",
-      body: "卸下后进入 PQ 模式（migrate）：只有 ML-DSA 能签名，ECDSA 将无法再动这个账户。此操作将经本地桥真实上链，请确认 ML-DSA 钥匙已在本地桥妥善备份。"
+      body: "此操作将真实上链。进入 PQ 模式后，只有 ML-DSA 能签名，ECDSA 将无法再操作这个账户。" + KEY_NOTICE
         + (ready ? "" : "注意：3 个 ML-DSA Guardian 尚未全部就绪，链上将拒绝（PQ_GUARDIANS_NOT_READY），请先到 Guardian 页添加。"),
       fromPhase: "hybrid", toPhase: "pq", fp: keyFp("ecdsa"), trigger: el,
-      onOk: () => { runOp({ op: "migrate", path: "/migrate", cn: "卸下 ECDSA（migrate → PQ）" }); },
+      onOk: () => { runOp({ op: "migrate", path: "/migrate", body: { expectedMode: "HYBRID" }, cn: "卸下 ECDSA（migrate → PQ）" }); },
     });
   } else if (act === "rotate-mldsa") {
     openConfirm({
       title: "⚠️ 轮换 ML-DSA 钥匙？",
-      body: "轮换后旧 ML-DSA 钥匙失效，由本地桥新生成的 ML-DSA-44 钥匙接管签名（rotate，将真实上链）。新私钥只保存在本地桥，请确认已备份。",
+      body: "此操作将真实上链。轮换后旧 ML-DSA 钥匙失效，新 ML-DSA-44 钥匙接管签名。" + KEY_NOTICE,
       fromPhase: state.phase, toPhase: state.phase, fp: keyFp("mldsa"), trigger: el,
       onOk: () => { runOp({ op: "rotate", path: "/rotate", body: { algorithm: "ml-dsa-44" }, cn: "轮换 ML-DSA（rotate）" }); },
     });
@@ -971,14 +979,14 @@ document.addEventListener("click", (e) => {
   } else if (act === "remove-ecdsa") {
     openConfirm({
       title: "⚠️ 卸下 ECDSA 钥匙？",
-      body: "卸下后进入 PQ 模式：只有 ML-DSA 能签名，ECDSA 将无法再动这个账户。此为演示 mock，不上链；真实操作前请确认 ML-DSA 钥匙已妥善备份。",
+      body: "本次仅模拟进入 PQ 模式，不上链。卸下后只有 ML-DSA 能签名。在真实本地链演示中，" + KEY_NOTICE,
       fromPhase: "hybrid", toPhase: "pq", fp: KEYS.ecdsa.fp, trigger: el,
       onOk: () => { clearSendTransient(); state.phase = "pq"; render(); toast("已卸下 ECDSA，进入 PQ（mock）"); },
     });
   } else if (act === "rotate-mldsa") {
     openConfirm({
       title: "⚠️ 轮换 ML-DSA 钥匙？",
-      body: "轮换后旧 ML-DSA 钥匙失效，新钥匙接管签名。此为演示 mock，不生成真实密钥；真实操作前请确认新钥匙已备份。",
+      body: "本次仅模拟用新钥匙替换旧钥匙，不生成真实密钥。在真实本地链演示中，" + KEY_NOTICE,
       fromPhase: state.phase, toPhase: state.phase, fp: state.mldsaFp, trigger: el,
       onOk: () => { state.mldsaFp = "D84B"; render(); toast(`ML-DSA 已轮换，新指纹 ${state.mldsaFp}（mock）`); },
     });
@@ -1019,8 +1027,11 @@ $("#modeSwitch").onclick = () => {
 function setQuery(mode) {
   try {
     const u = new URL(location.href);
-    u.searchParams.delete("mock"); u.searchParams.delete("live"); u.searchParams.set(mode, "1");
-    history.replaceState(null, "", u.toString());
+    u.searchParams.delete("token");
+    if (mode) {
+      u.searchParams.delete("mock"); u.searchParams.delete("live"); u.searchParams.set(mode, "1");
+    }
+    history.replaceState(history.state, "", u.toString());
   } catch (_) { /* file:// 等环境忽略 */ }
 }
 function enterMock() {
@@ -1029,7 +1040,7 @@ function enterMock() {
   const tab = state.tab; state = freshState("legacy"); state.tab = tab;
   render();
 }
-function enterLive(p) {
+function enterLive(p, timeout) {
   stopPoll(); liveGen++; env = "live";
   if ($("#confirmOverlay").hidden === false) closeConfirm();
   const tab = state.tab; state = freshState("legacy"); state.tab = tab;
@@ -1037,11 +1048,19 @@ function enterLive(p) {
   if (p && p.kind === "ok") applyStatus(p.data);
   else if (p && p.kind === "err") { if (p.err.code === "PROFILE_NOT_FOUND") live.missing = true; else live.loadError = p.err; }
   render();
-  if (!p) refreshStatus({ force: true });
+  if (!p) refreshStatus({ force: true, timeout });
   startPoll();
 }
 async function init() {
+  if (Q.has("token")) { Q.delete("token"); setQuery(); }
   state = freshState("legacy");
+  // 注入的 token 已表明页面来自本地桥。首次探测也走 live 的错误提示和重试流程。
+  if (getToken()) {
+    bridgeSeen = true;
+    if (Q.get("mock") === "1") render();
+    else enterLive(null, PROBE_MS);
+    return;
+  }
   render(); // 先渲染 mock：无桥/file:// 时立即可用，不白屏
   const p = await probe();
   if (p) bridgeSeen = true;

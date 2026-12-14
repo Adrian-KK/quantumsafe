@@ -7,7 +7,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { promisify } from "node:util";
 import { profile, withStack } from "../../scripts/phase7_e2e_stack.ts";
 import { signerBinary, startDaemon } from "../../packages/sdk/signer/test-daemon.ts";
-import { configuration, host, root, shutdownSignal } from "./config.ts";
+import { configuration, host, root, shutdownSignal, TokenOverrideError } from "./config.ts";
 
 const build = String.raw`npm ci
 $env:RUSTFLAGS = '-C target-feature=+crt-static'
@@ -114,14 +114,14 @@ async function main() {
     try {
       const bridge = await startBridge(config, { QS_SIGNER_ENDPOINT: daemon.host, QS_SIGNER_TOKEN_FILE: daemon.tokenFile });
       try {
-        const health = await fetch(config.url + "status", {
+        const health = await fetch(config.url + "status?profile=demo", {
           headers: { "x-qs-token": config.token }, redirect: "error", signal: AbortSignal.timeout(15000),
         });
         const body = await health.json() as { code?: string };
         if (!health.ok && !(health.status === 404 && body.code === "PROFILE_NOT_FOUND")) {
           throw new StartupError("Bridge status check failed.");
         }
-        console.log("QuantumSafe demo: " + config.url);
+        console.log("QuantumSafe demo: " + config.url + "?profile=demo");
         console.log("x-qs-token: " + config.token);
         console.log("Ctrl+C stops the bridge, signer and local chain.");
         await Promise.race([shutdown, daemon.exited.then(() => { throw new StartupError("Signer exited unexpectedly."); })]);
@@ -150,7 +150,7 @@ async function verifyShutdown(ports: number[], wsl: boolean) {
 
 try { await main(); }
 catch (error) {
-  console.error(error instanceof StartupError ? error.message :
+  console.error(error instanceof StartupError || error instanceof TokenOverrideError ? error.message :
     "Demo failed. Check bridge settings, local signer, Cast, Anvil and Rundler per README.");
   process.exitCode = 1;
 }
