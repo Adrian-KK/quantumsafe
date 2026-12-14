@@ -39,6 +39,8 @@ Complete [build step 1](#reproduce-the-phase-7-local-bundler-and-cli-demo) with 
 
 Open the printed URL (default `http://127.0.0.1:4173/`). The bridge serves the web UI and starts with no automatic account creation. Use a fresh profile each launch. Create a mode B account, register its ML-DSA key, migrate to Hybrid, send test ETH, then configure a guardian and rotate the key. These operations use real local UserOperations on Anvil chain 31337 after deployment. The Phase 8 gas defaults are built in.
 
+Hybrid guardian/rotate operations each take roughly two minutes locally (three ML-DSA UserOperations); allow time when demonstrating. A static mock preview of the UI (no chain, no signing) is at https://adrian-kk.github.io/quantumsafe-demo/ .
+
 Use disposable funds only. Keep the loopback URL and per-launch token private. Signing keys stay outside the browser. Press **Ctrl+C** to drain requests and stop the bridge, temporary signer and stack. The chain and ML-DSA keys are temporary. Local profiles and ECDSA keystore files persist.
 
 For a standalone bridge, start [the local stack and signer](bundler/README.md#run-the-cli-demo), set `QS_SIGNER_ENDPOINT` and `QS_SIGNER_TOKEN_FILE`, then run from the repository root. In a second terminal replace `TOKEN` with the printed token. An absent profile returns `PROFILE_NOT_FOUND`.
