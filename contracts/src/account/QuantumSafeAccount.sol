@@ -239,6 +239,7 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, IRecoveryManager, Reen
     {
         ABI.requireReencoding(msg.data[4:], abi.encode(r, index, proof));
         bytes32 digest = _checkRecovery(r);
+        if (r.recoveryNonce == type(uint64).max) revert RecoverySnapshotMismatch();
         bytes32 guardian = _guardianApproval(index, digest, proof);
         Recovery.State storage s = Recovery.state();
         if (s.queued != 0) revert RecoveryAlreadyQueued();
@@ -272,23 +273,30 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, IRecoveryManager, Reen
         Recovery.State storage s = Recovery.state();
         Recovery.requireQueue(s, digest, r.recoveryNonce);
         if (block.timestamp < s.executeAfter) revert RecoveryTooEarly();
-        if (material.length != Registry.PUBLIC_KEY_LENGTH || keccak256(material) != r.newKeyHash) {
+        bool ecdsa = r.targetSlot == 1;
+        if (material.length != (ecdsa ? 20 : Registry.PUBLIC_KEY_LENGTH) || keccak256(material) != r.newKeyHash) {
             revert InvalidRecoveryMaterial();
-        }
-        (,, bytes32 a, bytes32 t) = mldsaValidator.inspectPrecomputed(r.newKeyHash);
-        if (
-            pop.length != Signature.MLDSA_SIGNATURE_LENGTH
-                || !mldsaValidator.verifyRegistered(r.newKeyHash, digest, pop)
-        ) {
-            revert InvalidRecoveryPoP();
         }
 
         bytes32 base = Registry.baseSlot(address(this));
         uint64 epoch = r.policyEpoch + 1;
-        uint64 version = r.expectedPQKeyVersion + 1;
+        if (ecdsa) {
+            address signer = address(bytes20(material));
+            if (signer == address(0)) revert InvalidReplacementKey();
+            if (pop.length != ECDSAValidator.SIGNATURE_LENGTH || !ECDSAValidator.isValid(signer, digest, pop)) {
+                revert InvalidRecoveryPoP();
+            }
+            Registry.writeSigner(base, signer);
+        } else {
+            (,, bytes32 a, bytes32 t) = mldsaValidator.inspectPrecomputed(r.newKeyHash);
+            if (
+                pop.length != Signature.MLDSA_SIGNATURE_LENGTH
+                    || !mldsaValidator.verifyRegistered(r.newKeyHash, digest, pop)
+            ) revert InvalidRecoveryPoP();
+            _installPQKey(base, r.activeKeyId, r.newKeyHash, r.expectedPQKeyVersion + 1, material, a, t);
+        }
+        Registry.writePolicy(base, r.mode, epoch);
         Recovery.consume(s);
-        _installPQKey(base, r.activeKeyId, r.newKeyHash, version, material, a, t);
-        Registry.writePolicy(base, PQ, epoch);
         emit RecoveryFinalized(digest, r.recoveryNonce, r.targetSlot, r.newKeyHash, epoch);
     }
 
@@ -300,7 +308,7 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, IRecoveryManager, Reen
     {
         ABI.requireReencoding(msg.data[4:], abi.encode(c, index, proof));
         _checkWindow(c.version, c.mode, c.validAfter, c.validUntil);
-        _recoverySnapshot(c.activeKeyId, c.policyEpoch, c.guardianSetVersion, c.recoveryNonce);
+        _recoverySnapshot(c.mode, c.activeKeyId, c.policyEpoch, c.guardianSetVersion, c.recoveryNonce);
         Recovery.State storage s = Recovery.state();
         Recovery.requireQueue(s, c.queuedRecoveryDigest, c.recoveryNonce);
         bytes32 digest = keccak256(
@@ -338,40 +346,61 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, IRecoveryManager, Reen
 
     function _checkWindow(uint8 version, uint8 mode, uint48 start, uint48 end) private view {
         if (version != 1) revert InvalidRecoveryVersion();
-        if (mode != PQ) revert RecoveryModeMismatch();
+        if (mode < LEGACY || mode > PQ) revert RecoveryModeMismatch();
         if (end == 0 || start > block.timestamp || end < block.timestamp || end - start > 30 days) {
             revert InvalidRecoveryWindow();
         }
     }
 
-    function _recoverySnapshot(bytes32 id, uint64 epoch, uint64 setVersion, uint64 nonce)
+    function _recoverySnapshot(uint8 mode, bytes32 id, uint64 epoch, uint64 setVersion, uint64 nonce)
         private
         view
-        returns (bytes32 pkHash, uint64 version)
+        returns (bytes32 signerHash, bytes32 pkHash, uint64 version)
     {
         bytes32 base = Registry.baseSlot(address(this));
-        (uint8 mode, uint64 currentEpoch) = Registry.policy(base);
-        if (mode != PQ) revert RecoveryModeMismatch();
+        (uint8 currentMode, uint64 currentEpoch) = Registry.policy(base);
+        if (mode != currentMode) revert RecoveryModeMismatch();
         bytes32 guardianBase = Guardians.baseSlot(address(this));
-        bytes32 currentId;
-        (currentId, pkHash, version) = _readyKey(base);
+        address signer = Registry.signer(base);
         if (
-            id != currentId || epoch != currentEpoch || setVersion != Guardians.setVersion(guardianBase)
-                || nonce != Recovery.state().nonce || version == 0 || setVersion == 0
-                || Registry.signer(base) != address(0)
-        ) {
-            revert RecoverySnapshotMismatch();
+            epoch != currentEpoch || setVersion == 0 || setVersion != Guardians.setVersion(guardianBase)
+                || nonce != Recovery.state().nonce || (mode == PQ) != (signer == address(0))
+        ) revert RecoverySnapshotMismatch();
+
+        // A registered Legacy candidate is inactive, but its version and collisions still count.
+        bytes32 activeId = bytes32(0);
+        if (mode == LEGACY) {
+            pkHash = Registry.publicKeyHash(base);
+            (version,,) = Registry.keyMetadata(base);
+            if ((version == 0) != (pkHash == 0) || (version == 0) != (Registry.keyId(base) == 0)) {
+                revert RecoverySnapshotMismatch();
+            }
+        } else {
+            (activeId, pkHash, version) = _readyKey(base);
+            if (version == 0) revert RecoverySnapshotMismatch();
         }
-        _checkPQGuardians(guardianBase, pkHash);
+        if (id != activeId) revert RecoverySnapshotMismatch();
+        if (signer != address(0)) signerHash = _ecdsaHash(signer);
+        _checkPQGuardians(guardianBase, pkHash, signerHash);
     }
 
     function _checkRecovery(RecoveryRequest calldata r) private view returns (bytes32) {
         _checkWindow(r.version, r.mode, r.validAfter, r.validUntil);
-        if (r.targetSlot != 2 || r.newAlgorithm != Operation.MLDSA_44) revert RecoveryTargetMismatch();
-        (bytes32 current, uint64 version) =
-            _recoverySnapshot(r.activeKeyId, r.policyEpoch, r.guardianSetVersion, r.recoveryNonce);
-        if (r.currentKeyHash != current || r.expectedPQKeyVersion != version) revert RecoverySnapshotMismatch();
-        if (r.newKeyHash == 0 || r.newKeyHash == current) revert InvalidReplacementKey();
+        (bytes32 signerHash, bytes32 pkHash, uint64 version) =
+            _recoverySnapshot(r.mode, r.activeKeyId, r.policyEpoch, r.guardianSetVersion, r.recoveryNonce);
+        bool ecdsa = r.targetSlot == 1;
+        if (ecdsa
+                ? r.mode == PQ || r.newAlgorithm != Operation.ECDSA
+                : r.targetSlot != 2 || r.mode == LEGACY || r.newAlgorithm != Operation.MLDSA_44) {
+            revert RecoveryTargetMismatch();
+        }
+        if (r.currentKeyHash != (ecdsa ? signerHash : pkHash) || r.expectedPQKeyVersion != version) {
+            revert RecoverySnapshotMismatch();
+        }
+        if (
+            r.newKeyHash == 0 || r.newKeyHash == signerHash || r.newKeyHash == pkHash
+                || (ecdsa && r.newKeyHash == _ecdsaHash(address(0)))
+        ) revert InvalidReplacementKey();
         _checkDistinctGuardianKey(Guardians.baseSlot(address(this)), Guardians.COUNT, r.newKeyHash);
         return _recoveryDigest(r);
     }
@@ -416,7 +445,7 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, IRecoveryManager, Reen
             _verifyPQPoP(pkHash, header, payload, p.newKeyPoP);
         } else {
             if (p.guardianSetVersion != setVersion || setVersion == 0) revert PQGuardiansNotReady();
-            _checkPQGuardians(guardianBase, pkHash);
+            _checkPQGuardians(guardianBase, pkHash, 0);
             Registry.writeSigner(base, address(0));
         }
         uint64 newEpoch = header.expectedEpoch + 1;
@@ -565,7 +594,7 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, IRecoveryManager, Reen
         if (Guardians.containsKey(base, skipIndex, keyHash)) revert DuplicateGuardianKey();
     }
 
-    function _checkPQGuardians(bytes32 base, bytes32 mainKeyHash) private view {
+    function _checkPQGuardians(bytes32 base, bytes32 mainKeyHash, bytes32 signerHash) private view {
         bytes32 first = Guardians.pqKeyHash(base, 0);
         bytes32 second = Guardians.pqKeyHash(base, 1);
         bytes32 third = Guardians.pqKeyHash(base, 2);
@@ -574,7 +603,8 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, IRecoveryManager, Reen
             let missing := or(iszero(first), or(iszero(second), iszero(third)))
             let mainKeyCollision := or(eq(first, mainKeyHash), or(eq(second, mainKeyHash), eq(third, mainKeyHash)))
             let duplicate := or(eq(first, second), or(eq(first, third), eq(second, third)))
-            rejected := or(missing, or(mainKeyCollision, duplicate))
+            let signerCollision := or(eq(first, signerHash), or(eq(second, signerHash), eq(third, signerHash)))
+            rejected := or(or(missing, signerCollision), or(mainKeyCollision, duplicate))
         }
         if (rejected) revert PQGuardiansNotReady();
     }
@@ -616,7 +646,6 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, IRecoveryManager, Reen
         (mode, epoch) = Registry.policy(base);
         if (mode != LEGACY && mode != HYBRID && mode != PQ) revert UnsupportedMode(mode);
         if (header.operation == Operation.REGISTER && mode != LEGACY) revert UnsupportedMode(mode);
-        if (header.operation == Operation.RECOVERY_CANCEL && mode != PQ) revert RecoveryModeMismatch();
         if (header.operation == Operation.MIGRATE && mode == PQ) revert UnsupportedMode(mode);
         if (header.expectedMode != mode || header.expectedEpoch != epoch) {
             revert PolicySnapshotMismatch();

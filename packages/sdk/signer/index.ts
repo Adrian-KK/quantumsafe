@@ -197,6 +197,8 @@ export class PQCSignerClient {
     const body = input(() => structuredClone(value));
     const digest = input(() => {
       if (Object.keys(body).length !== 3) throw new TypeError();
+      // The local signer has ML-DSA handles only. Keep its recovery policy PQ-only.
+      if ((body.kind === "guardian-cancel" ? body.cancelRequest : body.request).mode !== 3) throw new TypeError();
       switch (body.kind) {
         case "guardian-cancel": return recoveryCancelDigest(body.context, body.cancelRequest);
         case "guardian-approve": case "replacement-pop": return recoveryDigest(body.context, body.request);

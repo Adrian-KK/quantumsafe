@@ -97,7 +97,7 @@ SKALE 的 `MLDSAKeyRegistry.keyIdOf` 定义 `keccak256(abi.encode(registrant,sal
 
 初始化与 `GuardianConfig` 强制三个 Guardian 公钥身份 `pkHash` 两两不等。新增或替换任一钥时，比较其 `pkHash` 与其余已配置的两把钥，任一相等即 revert；初始化完成时检查三组配对。执行期 PQ 迁移门禁要求三名 Guardian 均为人工配置、符合互异检查的 ML-DSA-44 身份，旧批准随策略变更失效。PQ 恢复有效强度 = min(主密钥, Guardian 门槛方案)。完整恢复启用前完成 Guardian 准备与逐个 PoP，现行主策略可经 Guardian 配置域更新单个 Guardian，成功时增加组版本与策略 epoch。若启用 Hybrid 下的 ECDSA Guardian，须逐个升级为 ML-DSA 后才能进入 PQ。
 
-Phase 6 交付链上 `GUARDIAN_CONFIG` 和 PQ 迁移门禁。Guardian 在账户部署后逐个配置。PQ Guardian 使用 1,312 B ML-DSA-44 公钥和 2,420 B PoP。Phase 9R 已实现 PQ 模式的恢复批准、排队、完成、取消与过期。两名不同 Guardian 分别提交 2,420 B ML-DSA-44 签名。完成恢复时两种存储模式均须提交 1,312 B 新公钥和 2,420 B 新钥 PoP。Legacy 和 Hybrid 恢复留待 M5。来源为规格 §5.1、§7.7、§10.2–10.4 和 Step 1 §3、§6。[恢复设计](recovery-design.md)
+Phase 6 交付链上 `GUARDIAN_CONFIG` 和 PQ 迁移门禁。Guardian 在账户部署后逐个配置。PQ Guardian 使用 1,312 B ML-DSA-44 公钥和 2,420 B PoP。Phase 9R M5 支持 Legacy、Hybrid、PQ 三种模式。三名 Guardian 均须配置独立的 ML-DSA-44 密钥，其中两名分别提交 2,420 B 签名。Legacy 只能恢复槽位 1，PQ 只能恢复槽位 2。Hybrid 每次恢复一个槽位，两把密钥需依次发起两次独立恢复。槽位 1 提交 20 B 地址和 65 B ECDSA PoP，槽位 2 在两种存储模式下均提交 1,312 B 公钥和 2,420 B ML-DSA-44 PoP。本地签名服务与网页恢复演示仅支持 PQ。来源为规格 §5.1、§7.7、§10.2–10.4 和 Step 1 §3、§6。[恢复设计](recovery-design.md)
 
 ### Phase 6/9 恢复端到端用例
 

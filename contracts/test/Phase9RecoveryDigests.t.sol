@@ -24,7 +24,7 @@ contract Phase9RecoveryDigestsTest is RecoveryFixture {
             _vector(json, root);
             ++count;
         }
-        assertEq(count, 6);
+        assertEq(count, 12);
     }
 
     // Seed the snapshot at the vector address, preserving the account's immutable EntryPoint.
@@ -56,6 +56,7 @@ contract Phase9RecoveryDigestsTest is RecoveryFixture {
         r.validAfter = uint48(vm.parseJsonUint(json, string.concat(p, "validAfter")));
         r.validUntil = uint48(vm.parseJsonUint(json, string.concat(p, "validUntil")));
         vm.warp(r.validAfter);
+        if (r.mode != 3) _store(k, bytes32(uint256(uint160(0x1111111111111111111111111111111111111111))));
         _store(k + 1, bytes32((uint256(r.policyEpoch) << 8) | r.mode));
         _store(k + 2, r.activeKeyId);
         _store(g, bytes32(uint256(r.guardianSetVersion)));
@@ -68,8 +69,10 @@ contract Phase9RecoveryDigestsTest is RecoveryFixture {
         bytes memory proof = _proof(0, expected);
         if (cancel) {
             bytes32 queued = bytes32(_hex(json, string.concat(p, "queuedRecoveryDigest")));
-            _store(k + 3, keccak256(_key(10)));
-            _store(k + 4, bytes32(uint256(1 << 72 | 1)));
+            if (r.mode != 1) {
+                _store(k + 3, keccak256(_key(10)));
+                _store(k + 4, bytes32(uint256(1 << 72 | 1)));
+            }
             _store(base, bytes32(uint256(r.recoveryNonce) | (uint256(r.validUntil) << 112)));
             _store(base + 1, queued);
             R.RecoveryCancelRequest memory c = R.RecoveryCancelRequest(
@@ -90,9 +93,19 @@ contract Phase9RecoveryDigestsTest is RecoveryFixture {
             r.expectedPQKeyVersion = uint64(_hex(json, string.concat(p, "expectedPQKeyVersion")));
             r.newAlgorithm = uint16(vm.parseJsonUint(json, string.concat(p, "newAlgorithm")));
             r.newKeyHash = bytes32(_hex(json, string.concat(p, "newKeyHash")));
-            _store(k + 3, r.currentKeyHash);
-            _store(k + 4, bytes32(uint256(1 << 72) | r.expectedPQKeyVersion));
+            if (r.expectedPQKeyVersion != 0) {
+                _store(k + 3, r.targetSlot == 2 ? r.currentKeyHash : keccak256(_key(10)));
+                _store(k + 4, bytes32(uint256(1 << 72) | r.expectedPQKeyVersion));
+            }
             _store(base, bytes32(uint256(r.recoveryNonce)));
+            if (r.recoveryNonce == type(uint64).max) {
+                // Keep the original width-limit digest vector while forbidding any vote at exhaustion.
+                assertEq(keccak256(abi.encode(DOMAIN, block.chainid, target, ep, r)), expected);
+                bytes32 beforeHash = _snapshot(expected, 0);
+                _reject(abi.encodeCall(R.approvePQRecovery, (r, 0, proof)), R.RecoverySnapshotMismatch.selector);
+                assertEq(_snapshot(expected, 0), beforeHash);
+                return;
+            }
             account.approvePQRecovery(r, 0, proof);
         }
         assertEq(_first(expected, cancel), account.guardianState(0).pkHash);

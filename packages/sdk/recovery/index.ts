@@ -1,5 +1,5 @@
 import { decodeHex, keccak } from "../signer/digest.ts";
-import { ML_DSA_44, PUBLIC_KEY_BYTES, SIGNATURE_BYTES } from "../types/index.ts";
+import { ECDSA_SECP256K1, Mode, ML_DSA_44, PUBLIC_KEY_BYTES, SIGNATURE_BYTES } from "../types/index.ts";
 import type { Hex, RpcHex } from "../types/index.ts";
 import { bigEndian, bytes, dynamic, hex, selector, tuple, uint, word, words } from "../userop/abi.ts";
 import type { WalletSnapshot } from "../wallet/state.ts";
@@ -13,7 +13,7 @@ export interface RecoveryContext {
 
 interface SnapshotFields {
   version: 1;
-  mode: 3;
+  mode: Mode;
   activeKeyId: Hex;
   policyEpoch: Hex;
   guardianSetVersion: Hex;
@@ -26,10 +26,10 @@ interface Window {
 }
 
 export interface RecoveryRequest extends SnapshotFields, Window {
-  targetSlot: 2;
+  targetSlot: 1 | 2;
   currentKeyHash: Hex;
   expectedPQKeyVersion: Hex;
-  newAlgorithm: typeof ML_DSA_44;
+  newAlgorithm: typeof ML_DSA_44 | typeof ECDSA_SECP256K1;
   newKeyHash: Hex;
 }
 
@@ -74,6 +74,8 @@ function rpcBytes(value: RpcHex, size: number, field: string) {
 }
 
 const day = 86400;
+const zeroId = "00".repeat(32);
+const zeroAddressHash = keccak(Buffer.alloc(20)).toString("hex");
 const u48 = (n: number) => Number.isInteger(n) && n >= 0 && n < 2 ** 48;
 
 function windowWords(w: Window) {
@@ -101,19 +103,25 @@ const common = ["version", "mode", "activeKeyId", "policyEpoch", "guardianSetVer
 
 function snapshotWords(r: SnapshotFields) {
   check(r.version === 1, "version");
-  check(r.mode === 3, "mode");
-  return [word(r.version), word(r.mode), fixed(r.activeKeyId, 32, "activeKeyId"),
+  check(r.mode === Mode.Legacy || r.mode === Mode.Hybrid || r.mode === Mode.PostQuantum, "mode");
+  check((r.mode === Mode.Legacy) === (r.activeKeyId === zeroId), "activeKeyId");
+  return [word(r.version), word(r.mode), fixed(r.activeKeyId, 32, "activeKeyId", false),
     fixed(r.policyEpoch, 8, "policyEpoch", false), fixed(r.guardianSetVersion, 8, "guardianSetVersion"),
     fixed(r.recoveryNonce, 8, "recoveryNonce", false)];
 }
 
 function requestWords(r: RecoveryRequest) {
   exact(r, [...common, "targetSlot", "currentKeyHash", "expectedPQKeyVersion", "newAlgorithm", "newKeyHash"]);
-  check(r.targetSlot === 2, "targetSlot");
-  check(r.newAlgorithm === ML_DSA_44, "newAlgorithm");
+  check((r.targetSlot === 1 && r.mode !== Mode.PostQuantum) ||
+    (r.targetSlot === 2 && r.mode !== Mode.Legacy), "targetSlot");
+  check(r.newAlgorithm === (r.targetSlot === 1 ? ECDSA_SECP256K1 : ML_DSA_44), "newAlgorithm");
+  if (r.targetSlot === 1) {
+    check(r.currentKeyHash !== zeroAddressHash, "currentKeyHash");
+    check(r.newKeyHash !== zeroAddressHash, "newKeyHash");
+  }
   check(r.newKeyHash !== r.currentKeyHash, "newKeyHash");
   return [...snapshotWords(r), word(r.targetSlot), fixed(r.currentKeyHash, 32, "currentKeyHash"),
-    fixed(r.expectedPQKeyVersion, 8, "expectedPQKeyVersion"), word(r.newAlgorithm),
+    fixed(r.expectedPQKeyVersion, 8, "expectedPQKeyVersion", r.mode !== Mode.Legacy), word(r.newAlgorithm),
     fixed(r.newKeyHash, 32, "newKeyHash"), ...windowWords(r)];
 }
 
@@ -145,28 +153,49 @@ export function recoveryContext(snapshot: Pick<WalletSnapshot, "account" | "entr
 
 type Snapshot = Pick<WalletSnapshot, "registry" | "guardianSetVersion" | "guardians">;
 
-function snapshotFields(s: Snapshot, state: RecoveryState): SnapshotFields {
-  check(s.registry.mode === 3 && s.registry.ready, "registry");
-  return { version: 1, mode: 3, activeKeyId: rpcBytes(s.registry.keyId, 32, "activeKeyId").toString("hex"),
+function snapshotFields(s: Snapshot, state: RecoveryState) {
+  const { mode, ecdsaSigner, publicKeyHash, keyId, keyVersion, ready, paramSet } = s.registry;
+  const signer = rpcBytes(ecdsaSigner, 20, "ecdsaSigner");
+  check(signer.some(b => b !== 0) === (mode !== Mode.PostQuantum), "ecdsaSigner");
+  const signerHash = mode === Mode.PostQuantum ? zeroId : keccak(signer).toString("hex");
+  const pqHash = rpcBytes(publicKeyHash, 32, "publicKeyHash").toString("hex");
+  const id = rpcBytes(keyId, 32, "keyId").toString("hex");
+  const registered = keyVersion > 0n;
+  check((pqHash !== zeroId) === registered && (id !== zeroId) === registered, "registry");
+  check(mode === Mode.Legacy || (registered && ready && paramSet === 0), "registry");
+  const hashes = s.guardians.map(g => {
+    check(g.configured && g.algorithm === ML_DSA_44, "guardians");
+    const hash = rpcBytes(g.pkHash, 32, "guardianHash").toString("hex");
+    check(hash !== zeroId && hash !== signerHash && hash !== pqHash, "guardianHash");
+    return hash;
+  });
+  check(hashes.length === 3 && new Set(hashes).size === 3, "guardians");
+  const fields: SnapshotFields = { version: 1, mode, activeKeyId: mode === Mode.Legacy ? zeroId : id,
     policyEpoch: integerHex(s.registry.policyEpoch, 64), guardianSetVersion: integerHex(s.guardianSetVersion, 64),
     recoveryNonce: integerHex(state.recoveryNonce, 64) };
+  return { fields, hashes, signerHash, pqHash };
 }
 
+/** Hybrid callers must specify the single missing slot. Legacy and PQ have one legal target each. */
 export function buildRecoveryRequest(s: Snapshot, state: RecoveryState, newHash: RpcHex,
-  w: Window, queueTime: number, delay: number): RecoveryRequest {
+  w: Window, queueTime: number, delay: number, slot?: 1 | 2): RecoveryRequest {
   validateRecoveryWindow(w, queueTime, delay);
+  const { fields, hashes, signerHash, pqHash } = snapshotFields(s, state);
+  check(state.recoveryNonce < (1n << 64n) - 1n, "recoveryNonce");
+  check(fields.mode !== Mode.Hybrid || slot !== undefined, "targetSlot");
+  const targetSlot = slot ?? (fields.mode === Mode.Legacy ? 1 : 2);
   const newKeyHash = rpcBytes(newHash, 32, "newKeyHash").toString("hex");
-  check(!s.guardians.some(g => g.pkHash.toLowerCase() === "0x" + newKeyHash), "newKeyHash");
-  const r: RecoveryRequest = { ...snapshotFields(s, state), targetSlot: 2,
-    currentKeyHash: rpcBytes(s.registry.publicKeyHash, 32, "currentKeyHash").toString("hex"),
-    expectedPQKeyVersion: integerHex(s.registry.keyVersion, 64), newAlgorithm: ML_DSA_44, newKeyHash,
+  check(!hashes.includes(newKeyHash) && newKeyHash !== signerHash && newKeyHash !== pqHash, "newKeyHash");
+  const r: RecoveryRequest = { ...fields, targetSlot, currentKeyHash: targetSlot === 1 ? signerHash : pqHash,
+    expectedPQKeyVersion: integerHex(s.registry.keyVersion, 64),
+    newAlgorithm: targetSlot === 1 ? ECDSA_SECP256K1 : ML_DSA_44, newKeyHash,
     validAfter: w.validAfter, validUntil: w.validUntil };
   requestWords(r);
   return r;
 }
 
 export function buildRecoveryCancelRequest(s: Snapshot, state: RecoveryState, w: Window): RecoveryCancelRequest {
-  const c = { ...snapshotFields(s, state),
+  const c = { ...snapshotFields(s, state).fields,
     queuedRecoveryDigest: rpcBytes(state.queuedDigest, 32, "queuedDigest").toString("hex"),
     validAfter: w.validAfter, validUntil: w.validUntil };
   cancelWords(c);
@@ -192,9 +221,12 @@ export function encodeApproveRecoveryCancellation(c: RecoveryCancelRequest, inde
 }
 
 export function encodeFinalizePQRecovery(r: RecoveryRequest, material: RpcHex, pop: RpcHex) {
+  const fields = requestWords(r);
+  const ecdsa = r.targetSlot === 1;
+  const key = rpcBytes(material, ecdsa ? 20 : PUBLIC_KEY_BYTES, "newKeyMaterial");
+  check(keccak(key).toString("hex") === r.newKeyHash, "newKeyMaterial");
   return hex(Buffer.concat([selector("finalizePQRecovery(" + requestType + ",bytes,bytes)"),
-    tuple(...requestWords(r), dynamic(rpcBytes(material, PUBLIC_KEY_BYTES, "newKeyMaterial")),
-      dynamic(rpcBytes(pop, SIGNATURE_BYTES, "newKeyPoP")))]));
+    tuple(...fields, dynamic(key), dynamic(rpcBytes(pop, ecdsa ? 65 : SIGNATURE_BYTES, "newKeyPoP")))]));
 }
 
 export function encodeExpireRecovery(r: RecoveryRequest) {

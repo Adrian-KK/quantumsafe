@@ -4,10 +4,19 @@
 
 ## Phase 9R scope
 
-[ADR-014](adr/ADR-014.md) specifies the PQ-only relay in `IRecoveryManager` ABI v2.
-Legacy and Hybrid recovery remain gated on M5. The account rejects non-PQ requests.
-The interface version changed because finalization now takes both public material
-and a PoP. The signed request and cancellation formats remain at version 1.
+[ADR-014](adr/ADR-014.md) covers Legacy, Hybrid and PQ recovery in ABI v2.
+The PQ in the relay names is historical. Selectors, static tuples and version 1
+digests are unchanged. The contract, SDK and gas-only relayer support all modes.
+The structured signer, bridge and web recovery demo support PQ only. Legacy and
+Hybrid require external signatures. Slot 1 needs a signer that signs the raw
+digest without a personal-message prefix.
+
+Configure **three distinct ML-DSA-44 guardians before losing a main key**.
+An empty slot or ECDSA guardian blocks recovery in every mode. Reconfigure using
+the ordinary policy while the required main keys are available. Guardian hashes
+must differ from the packed signer hash and any registered PQ hash, including
+a Legacy candidate. Two distinct ML-DSA-44 signatures are required to queue or
+to cancel by guardians. There is no ECDSA guardian authorization path.
 
 Three account-local records live at `G + 1 + 4*i` for `i = 0, 1, 2`, under `G = keccak256(abi.encode(account, keccak256("QuantumSafe.GuardianRegistry.v1")))`. Each contains a public-key hash, packed algorithm and ECDSA address metadata, and ML-DSA A/T code hashes. The version lives at `G + 0`. Every successful configuration verifies new Guardian PoP, preserves distinct identities and increments both the Guardian set version and policy epoch. The PQ migration gate requires all three to be configured, distinct, separate from the active key, and ML-DSA-44. PQ configuration continues to enforce the algorithm requirement. Account validation reads only the active policy and key slots under `S`.
 
@@ -49,11 +58,20 @@ keccak256(abi.encode(
 ))
 ```
 
-Use version 1, mode 3, slot 2 and algorithm `0x0101`. The active key ID, policy
-epoch, guardian version, recovery nonce, current public key hash and PQ key version
-must all match. The replacement hash must be nonzero and distinct from the main
-key and all three guardians. The account rechecks the three guardian identities
-and algorithms at approval and finalization.
+Version 1 binds the current mode, policy epoch, nonzero guardian set version,
+recovery nonce, active ID and PQ key version. The active ID is zero in Legacy
+even with a registered candidate. Hybrid and PQ require the ready registry key ID.
+The PQ version is zero only for Legacy without a registered key. Slot 1 uses
+algorithm `0x0001` and `keccak256(abi.encodePacked(ecdsaSigner))` as its current
+hash. Slot 2 uses `0x0101` and the ready PQ hash. The new hash must be nonzero
+and distinct from both main-key hashes and all three guardians. Approval and
+finalization independently recheck these constraints.
+
+A recovery at nonce `2^64 - 2` can complete. At `2^64 - 1` approvals revert with
+`RecoverySnapshotMismatch` before crediting any vote. This preserves the digest
+encoding for the maximum-width vector and prevents an unconsumable queue.
+A max-nonce queue injected into storage can still panic with arithmetic overflow
+(0x11) on consumption. Approvals cannot produce that state.
 
 The factory and account accept an immutable `uint48 recoveryDelay` in seconds
 from 24 hours through 30 days. Deployment defaults to 48 hours. The approval
@@ -68,12 +86,14 @@ the second approval at the very start of a full 30-day window.
 ## Complete, cancel or expire
 
 - **Finalize** with the same 17-word digest and a current snapshot in the closed
-  interval `[executeAfter, validUntil]`. Both storage modes require exactly 1,312
-  public key bytes with `keccak256(material) == newKeyHash`, ready A/T and a
-  2,420-byte ML-DSA-44 PoP by the replacement key over this digest. Mode A
-  persists the bytes. Both modes update the key hash and A/T hashes, increment
-  the PQ key version and policy epoch, preserve the key ID and PQ mode, leave
-  the ECDSA signer zero and emit `RecoveryFinalized`.
+  interval `[executeAfter, validUntil]`. Both storage modes check
+  `keccak256(material) == newKeyHash`. Slot 1 requires exactly 20 bytes for a
+  different nonzero address and a 65-byte ECDSA PoP with v of 27 or 28 and low s.
+  The whole PQ record stays untouched. Slot 2 requires 1,312 bytes, ready A/T
+  and a 2,420-byte ML-DSA-44 PoP. Both storage modes update the PQ hash and
+  A/T code hashes and increment the PQ version. Mode A also stores the key copy.
+  The signer and PQ key ID stay unchanged. Both paths retain the policy mode,
+  advance the epoch once and emit `RecoveryFinalized`.
 - **Guardian cancellation** requires two distinct current guardian keys signing
   the same 13-word digest below. Each signature is 2,420-byte ML-DSA-44.
   The cancellation has its own inclusive validity window of at most 30 days.
@@ -84,6 +104,7 @@ the second approval at the very start of a full 30-day window.
   `abi.encode(bytes32 queuedDigest, uint64 recoveryNonce)` as payload. The
   UserOp hash commits to the payload. EntryPoint validation checks canonical
   encoding, policy and signature without reading guardian or recovery storage.
+  Legacy uses ECDSA, Hybrid requires both signatures and PQ uses ML-DSA-44.
   Execution rechecks policy, queue and nonce. Either cancellation route emits
   `RecoveryCancelled`.
 - **Expiry** requires the original request, a locally reconstructed matching
@@ -93,6 +114,16 @@ the second approval at the very start of a full 30-day window.
 Each terminal action consumes the nonce once. Changes to the main key, policy or
 guardian set invalidate old approval and completion snapshots without removing
 the queue. Counters use checked arithmetic.
+
+### Error precedence
+
+After ABI, window and snapshot checks, finalization checks for a queue,
+matching digest and nonce, then the timelock, before inspecting material,
+A/T or proof. Guardian cancellation checks its own window and current snapshot,
+then queue and commitment before verifying the guardian proof. An absent queue
+therefore returns `RecoveryNotQueued` even with an empty proof. A wrong commitment
+returns `RecoveryDigestMismatch` and an early matching finalize returns
+`RecoveryTooEarly`. Cancellation does not wait for the timelock.
 
 ### Guardian cancellation digest
 
@@ -110,8 +141,22 @@ keccak256(abi.encode(
 
 | Mode | Replaceable key | Recovery constraint |
 |---|---|---|
-| Legacy (future M5) | ECDSA in slot 1 | Retain Legacy mode and the separate candidate record. |
-| Hybrid (future M5) | Exactly one missing slot | Retain Hybrid and the other current key. Ordinary dual-signature transactions cannot proceed while one key is unavailable. Two Guardians and the delay allow replacement of that single slot. |
-| PQ (implemented) | ML-DSA-44 in slot 2 | Two different ML-DSA Guardian identities are mandatory. The ECDSA main slot stays zero. |
+| Legacy | ECDSA in slot 1 | Retain Legacy mode and the separate candidate record. |
+| Hybrid | Exactly one missing slot | Retain Hybrid and the other current key. Ordinary dual-signature transactions cannot proceed while one key is unavailable. Two Guardians and the delay allow replacement of that single slot. |
+| PQ | ML-DSA-44 in slot 2 | Two different ML-DSA Guardian identities are mandatory. The ECDSA main slot stays zero. |
+
+Recovering both Hybrid keys takes two independent queues. Finalize one slot,
+refresh the snapshot including the new epoch and nonce, collect two new approvals
+and wait through the second delay. No request replaces both keys at once.
 
 Independent Guardian operators must control the three keys. Effective recovery protection is `min(main-key policy, Guardian threshold scheme)`. Two compromised Guardian identities can authorize recovery, subject to the delay and cancellation paths. The Phase 9R suite covers threshold, deduplication, competing requests, timelock boundaries, both cancellation paths and expiry. [Architecture](architecture.md#guardian-recovery) · [Migration](migration.md)
+
+## Static analysis
+
+Use Foundry 1.5.1, solc 0.8.30 and `slither-analyzer==0.11.6`. From `contracts/`
+in PowerShell with both tools on PATH, run `./script/slither.ps1`. On Windows
+with Foundry in WSL under root and native Foundry on PATH for `forge config`,
+use `./script/slither.ps1 -Wsl -Slither <path-to-slither.exe> -Report <new-json-path>`.
+Each run compiles fresh source-only build info under `cache/`. The pinned config
+filters dependencies, scripts and tests. The command fails on analysis errors
+or high-impact detections. Review every reported finding before acceptance.

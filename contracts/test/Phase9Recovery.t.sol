@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.30;
 
+import {StorageMode, LEGACY, HYBRID, PQ} from "../src/registry/AccountPolicy.sol";
+import {KeyRegistryStorage as Keys} from "../src/registry/KeyRegistryStorage.sol";
 import {RecoveryFixture} from "./helpers/RecoveryFixture.sol";
 import {IRecoveryManager as R} from "../src/recovery/IRecoveryManager.sol";
 import {QuantumSafeAccount as QSAccount} from "../src/account/QuantumSafeAccount.sol";
@@ -12,18 +14,18 @@ import {PackedUserOperation} from "@account-abstraction/interfaces/PackedUserOpe
 import {LegacyUserOp as Ops} from "./helpers/LegacyUserOp.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
-contract Phase9RecoveryTest is RecoveryFixture {
-    function setUp() public {
-        _mockSetup();
-    }
-
+abstract contract RecoveryCases is RecoveryFixture {
     function _badProofs(address sender, bytes memory proof) private {
         R.RecoveryRequest memory r = _r();
         _rejectAs(sender, abi.encodeCall(R.approvePQRecovery, (r, 0, proof)), R.InvalidGuardianApproval.selector);
         uint256 checkpoint = vm.snapshotState();
         _queue(r);
         vm.warp(block.timestamp + 48 hours);
-        _rejectAs(sender, abi.encodeCall(R.finalizePQRecovery, (r, _key(11), proof)), R.InvalidRecoveryPoP.selector);
+        _rejectAs(
+            sender,
+            abi.encodeCall(R.finalizePQRecovery, (r, _material(target, 11), proof)),
+            R.InvalidRecoveryPoP.selector
+        );
         _rejectAs(
             sender,
             abi.encodeCall(R.approveRecoveryCancellation, (_cancel(r), 0, proof)),
@@ -36,31 +38,58 @@ contract Phase9RecoveryTest is RecoveryFixture {
         _reject(abi.encodeCall(R.approvePQRecovery, (_r(), 0, _proof(0, digest))), R.InvalidGuardianApproval.selector);
     }
 
-    function _flip(bytes memory data, uint256 index, uint8 bit, uint256 prefix) private pure {
-        uint256 word = index + prefix;
-        // ABI integers are right-aligned. Toggle a bit within the declared width.
-        uint256 width = 256;
-        if (word == 2 || word == 3) width = 160;
-        if (word == 4 || word == 5 || word == 10) width = 8;
-        if (word == 7 || word == 8 || word == 9 || word == 12) width = 64;
-        if (word == 13) width = 16;
-        if (word == 15 || word == 16) width = 48;
-        uint256 offset = bit % width;
+    // Separate ABI widths, including the four local domain words.
+    function _flip(bytes memory data, uint256 index, uint8 bit, bool cancel) private pure {
+        uint16[17] memory recoverWidths = [
+            uint16(256), 256, 160, 160, 8, 8, 256, 64, 64, 64, 8, 256, 64, 16, 256, 48, 48
+        ];
+        uint16[13] memory cancelWidths = [uint16(256), 256, 160, 160, 8, 8, 256, 64, 64, 64, 256, 48, 48];
+        uint256 offset = bit % (cancel ? cancelWidths[index] : recoverWidths[index]);
         data[32 * index + 31 - offset / 8] ^= bytes1(uint8(2 ** (offset % 8)));
     }
 
-    function _mutate(uint256 word, uint8 bit) private {
-        R.RecoveryRequest memory r = _r();
-        if (word < 4) {
-            bytes memory preimage = abi.encode(DOMAIN, block.chainid, address(account), EP, r);
-            _flip(preimage, word, bit, 0);
-            _other(keccak256(preimage));
-        } else {
-            bytes memory encoded = abi.encode(r);
-            _flip(encoded, word - 4, bit, 4);
-            R.RecoveryRequest memory changed = abi.decode(encoded, (R.RecoveryRequest));
-            _reject(abi.encodeCall(R.approvePQRecovery, (changed, 0, _proof(0, _digest(r)))), 0);
+    function _mutationError(uint256 i, bool cancel, uint48 start, uint48 end) private view returns (bytes4) {
+        if (i == 4) return R.InvalidRecoveryVersion.selector;
+        if (i == 5) return R.RecoveryModeMismatch.selector;
+        if (i <= 9) return R.RecoverySnapshotMismatch.selector;
+        if (cancel && i == 10) return R.RecoveryDigestMismatch.selector;
+        if (!cancel && (i == 10 || i == 13)) return R.RecoveryTargetMismatch.selector;
+        if (!cancel && (i == 11 || i == 12)) return R.RecoverySnapshotMismatch.selector;
+        if (start > block.timestamp || end < block.timestamp || end - start > 30 days) {
+            return R.InvalidRecoveryWindow.selector;
         }
+        return R.InvalidGuardianApproval.selector;
+    }
+
+    function _mutate(uint256 i, uint8 bit) private {
+        R.RecoveryRequest memory r = _r();
+        bytes memory preimage = abi.encode(DOMAIN, block.chainid, address(account), EP, r);
+        _flip(preimage, i, bit, false);
+        // Always keep the submitted request valid to isolate the signature check.
+        _other(keccak256(preimage));
+        if (i < 4) return;
+        (,,,, R.RecoveryRequest memory changed) =
+            abi.decode(preimage, (bytes32, uint256, address, address, R.RecoveryRequest));
+        _reject(
+            abi.encodeCall(R.approvePQRecovery, (changed, 0, _proof(0, _digest(r)))),
+            _mutationError(i, false, changed.validAfter, changed.validUntil)
+        );
+    }
+
+    function _mutateCancel(R.RecoveryCancelRequest memory c, uint256 i, uint8 bit) private {
+        bytes memory preimage = abi.encode(CANCEL, block.chainid, address(account), EP, c);
+        _flip(preimage, i, bit, true);
+        _reject(
+            abi.encodeCall(R.approveRecoveryCancellation, (c, 1, _proof(1, keccak256(preimage)))),
+            R.InvalidGuardianApproval.selector
+        );
+        if (i < 4) return;
+        (,,,, R.RecoveryCancelRequest memory changed) =
+            abi.decode(preimage, (bytes32, uint256, address, address, R.RecoveryCancelRequest));
+        _reject(
+            abi.encodeCall(R.approveRecoveryCancellation, (changed, 1, _proof(1, _cd(c)))),
+            _mutationError(i, true, changed.validAfter, changed.validUntil)
+        );
     }
 
     function testFuzz_RequestMutation(uint8 word, uint8 bit) public {
@@ -110,7 +139,7 @@ contract Phase9RecoveryTest is RecoveryFixture {
         assertEq(writes.length, 0);
         assertGt(reads.length, 0);
         for (uint256 i; i < reads.length; ++i) {
-            assertGe(uint256(reads[i]), k + 1);
+            assertGe(uint256(reads[i]), k);
             assertLe(uint256(reads[i]), k + 4);
         }
     }
@@ -161,7 +190,7 @@ contract Phase9RecoveryTest is RecoveryFixture {
         vm.warp(r.validUntil);
         _send(_finish(r));
         _idle(1);
-        assertEq(account.publicKeyCopy(), _key(11));
+        assertEq(account.publicKeyCopy(), _key(target == 1 ? 10 : 11));
     }
 
     bool private callbackRan;
@@ -225,8 +254,11 @@ contract Phase9RecoveryTest is RecoveryFixture {
         R.RecoveryRequest memory r = _r();
         r.version = 2;
         _reject(_vote(r, 0), R.InvalidRecoveryVersion.selector);
+        _reject(_finish(r), R.InvalidRecoveryVersion.selector);
         r.version = 1;
-        for (uint8 mode = 1; mode <= 2; ++mode) {
+        uint8 current = r.mode;
+        for (uint8 mode = 0; mode <= 4; ++mode) {
+            if (mode == current) continue;
             r.mode = mode;
             _reject(_vote(r, 0), R.RecoveryModeMismatch.selector);
             _reject(_finish(r), R.RecoveryModeMismatch.selector);
@@ -234,12 +266,18 @@ contract Phase9RecoveryTest is RecoveryFixture {
             c.mode = mode;
             _reject(_veto(c, 0), R.RecoveryModeMismatch.selector);
         }
-        r.mode = 3;
-        r.targetSlot = 1;
-        _reject(_vote(r, 0), R.RecoveryTargetMismatch.selector);
-        r.targetSlot = 2;
-        r.newAlgorithm = 1;
-        _reject(_vote(r, 0), R.RecoveryTargetMismatch.selector);
+        r.mode = current;
+        for (uint8 slot = 0; slot <= 3; ++slot) {
+            for (uint16 alg = 1; alg <= 0x101; alg += 0x100) {
+                if ((slot == 1 && alg == 1 && current != PQ) || (slot == 2 && alg == 0x101 && current != LEGACY)) {
+                    continue;
+                }
+                r.targetSlot = slot;
+                r.newAlgorithm = alg;
+                _reject(_vote(r, 0), R.RecoveryTargetMismatch.selector);
+                _reject(_finish(r), R.RecoveryTargetMismatch.selector);
+            }
+        }
     }
 
     // N-09: Reject future, past, oversized or insufficient queue windows and retain vote one. Rejection leaves state unchanged.
@@ -325,7 +363,7 @@ contract Phase9RecoveryTest is RecoveryFixture {
     function test_N16_Rotation() public {
         R.RecoveryRequest memory r = _r();
         _queue(r);
-        bytes memory key = _key(12);
+        bytes memory key = _material(target, 12);
         bytes32 hash = keccak256(key);
         bytes32 pop = keccak256(
             abi.encode(
@@ -333,13 +371,18 @@ contract Phase9RecoveryTest is RecoveryFixture {
                 block.chainid,
                 address(account),
                 hash,
-                r.activeKeyId,
+                target == 1 ? bytes32(0) : r.activeKeyId,
                 r.expectedPQKeyVersion,
                 r.policyEpoch
             )
         );
         _execute(
-            _op(M.ROTATE, abi.encode(2, r.currentKeyHash, r.expectedPQKeyVersion, 0x101, hash, key, _sig(hash, pop)))
+            _op(
+                M.ROTATE,
+                abi.encode(
+                    target, r.currentKeyHash, r.expectedPQKeyVersion, r.newAlgorithm, hash, key, _pop(target, 12, pop)
+                )
+            )
         );
         vm.warp(block.timestamp + 48 hours);
         _reject(_finish(r), R.RecoverySnapshotMismatch.selector);
@@ -351,11 +394,13 @@ contract Phase9RecoveryTest is RecoveryFixture {
         R.RecoveryRequest memory r = _r();
         _queue(r);
         vm.warp(block.timestamp + 48 hours);
-        for (uint256 mode = 1; mode <= 2; ++mode) {
+        R.RecoveryCancelRequest memory c = _cancel(r);
+        for (uint256 mode = 1; mode <= 3; ++mode) {
+            if (mode == r.mode) continue;
             _store(k + 1, bytes32((uint256(8) << 8) | mode));
             _reject(_finish(r), R.RecoveryModeMismatch.selector);
             _reject(_vote(r, 2), R.RecoveryModeMismatch.selector);
-            _reject(_veto(_cancel(r), 0), R.RecoveryModeMismatch.selector);
+            _reject(_veto(c, 0), R.RecoveryModeMismatch.selector);
         }
     }
 
@@ -451,25 +496,52 @@ contract Phase9RecoveryTest is RecoveryFixture {
         R.RecoveryRequest memory r = _r();
         _queue(r);
         vm.warp(r.validAfter + 48 hours);
-        bytes memory proof = _sig(r.newKeyHash, _digest(r));
-        _reject(abi.encodeCall(R.finalizePQRecovery, (r, _key(12), proof)), R.InvalidRecoveryMaterial.selector);
-        _reject(abi.encodeCall(R.finalizePQRecovery, (r, new bytes(1311), proof)), R.InvalidRecoveryMaterial.selector);
-        _reject(abi.encodeCall(R.finalizePQRecovery, (r, new bytes(1313), proof)), R.InvalidRecoveryMaterial.selector);
+        bytes memory proof = _pop(target, 11, _digest(r));
+        uint256 size = target == 1 ? 20 : 1312;
+        _reject(
+            abi.encodeCall(R.finalizePQRecovery, (r, _material(target, 12), proof)), R.InvalidRecoveryMaterial.selector
+        );
+        _reject(
+            abi.encodeCall(R.finalizePQRecovery, (r, _material(3 - target, 11), proof)),
+            R.InvalidRecoveryMaterial.selector
+        );
+        _reject(
+            abi.encodeCall(R.finalizePQRecovery, (r, new bytes(size - 1), proof)), R.InvalidRecoveryMaterial.selector
+        );
+        _reject(
+            abi.encodeCall(R.finalizePQRecovery, (r, new bytes(size + 1), proof)), R.InvalidRecoveryMaterial.selector
+        );
     }
 
-    // N-27: Reject invalid, old-key and other-digest PoPs. Rejection leaves state unchanged.
+    function _badPop(R.RecoveryRequest memory r, bytes memory pop) private {
+        _reject(abi.encodeCall(R.finalizePQRecovery, (r, _material(target, 11), pop)), R.InvalidRecoveryPoP.selector);
+    }
+
+    // N-27: Preserve valid material and isolate each wrong key, domain and proof.
     function test_N27_Possession() public {
         R.RecoveryRequest memory r = _r();
         _queue(r);
         vm.warp(r.validAfter + 48 hours);
-        _reject(abi.encodeCall(R.finalizePQRecovery, (r, _key(11), new bytes(2420))), R.InvalidRecoveryPoP.selector);
-        _reject(
-            abi.encodeCall(R.finalizePQRecovery, (r, _key(11), _sig(r.currentKeyHash, _digest(r)))),
-            R.InvalidRecoveryPoP.selector
-        );
-        _reject(
-            abi.encodeCall(R.finalizePQRecovery, (r, _key(11), _sig(r.newKeyHash, 0))), R.InvalidRecoveryPoP.selector
-        );
+        bytes32 d = _digest(r);
+        _badPop(r, new bytes(target == 1 ? 65 : 2420));
+        _badPop(r, _pop(target, 10, d));
+        _badPop(r, _pop(target, 12, d));
+        _badPop(r, _pop(target, 11, 0));
+        _badPop(r, _proof(0, d));
+        _badPop(r, _proof(1, _cd(_cancel(r))));
+        for (uint256 i; i < 4; ++i) {
+            bytes memory preimage = abi.encode(DOMAIN, block.chainid, address(account), EP, r);
+            _flip(preimage, i, 0, false);
+            _badPop(r, _pop(target, 11, keccak256(preimage)));
+        }
+        if (target == 1) {
+            (uint8 v, bytes32 x, bytes32 y) = vm.sign(11, d);
+            _badPop(r, abi.encodePacked(x, y, v - 27));
+            uint256 order = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141;
+            _badPop(r, abi.encodePacked(x, order - uint256(y), uint8(55 - v)));
+            _badPop(r, abi.encodePacked(x, y));
+            _badPop(r, abi.encodePacked(x, y, v, hex"00"));
+        }
     }
 
     // N-29: Reject zero, current and guardian key at approval and completion. Rejection leaves state unchanged.
@@ -477,11 +549,18 @@ contract Phase9RecoveryTest is RecoveryFixture {
         R.RecoveryRequest memory r = _r();
         _queue(r);
         vm.warp(r.validAfter + 48 hours);
-        for (uint256 i; i < 5; ++i) {
-            bytes32 bad = i == 0 ? bytes32(0) : i == 1 ? r.currentKeyHash : _load(g + 1 + 4 * (i - 2));
+        bytes32 other = target == 1 ? _load(k + 3) : keccak256(abi.encodePacked(account.registryState().ecdsaSigner));
+        for (uint256 i; i < 7; ++i) {
+            if ((i == 5 && r.mode == PQ) || (i == 6 && target == 2)) continue;
+            bytes32 bad = i == 0
+                ? bytes32(0)
+                : i == 1
+                    ? r.currentKeyHash
+                    : i == 5 ? other : i == 6 ? keccak256(new bytes(20)) : _load(g + 1 + 4 * (i - 2));
             R.RecoveryRequest memory changed = abi.decode(abi.encode(r), (R.RecoveryRequest));
             changed.newKeyHash = bad;
-            bytes4 err = i < 2 ? QSAccount.InvalidReplacementKey.selector : QSAccount.DuplicateGuardianKey.selector;
+            bytes4 err =
+                i < 2 || i > 4 ? QSAccount.InvalidReplacementKey.selector : QSAccount.DuplicateGuardianKey.selector;
             _reject(_vote(changed, 0), err);
             _reject(_finish(changed), err);
         }
@@ -526,19 +605,8 @@ contract Phase9RecoveryTest is RecoveryFixture {
         _reject(_veto(c, 1), R.DuplicateRecoveryApproval.selector);
         assertTrue(vm.revertToStateAndDelete(cp));
         for (uint256 i; i < 13; ++i) {
-            if (i < 4) {
-                bytes memory preimage = abi.encode(CANCEL, block.chainid, address(account), EP, c);
-                _flip(preimage, i, 0, 0);
-                _reject(
-                    abi.encodeCall(R.approveRecoveryCancellation, (c, 1, _proof(1, keccak256(preimage)))),
-                    R.InvalidGuardianApproval.selector
-                );
-            } else {
-                bytes memory encoded = abi.encode(c);
-                _flip(encoded, i - 4, 0, 4);
-                R.RecoveryCancelRequest memory changed = abi.decode(encoded, (R.RecoveryCancelRequest));
-                _reject(abi.encodeCall(R.approveRecoveryCancellation, (changed, 1, _proof(1, _cd(c)))), 0);
-            }
+            _mutateCancel(c, i, 0);
+            _mutateCancel(c, i, 255);
         }
         R.RecoveryCancelRequest memory other = _cancel(r);
         other.validUntil -= 1 days;
@@ -559,14 +627,14 @@ contract Phase9RecoveryTest is RecoveryFixture {
         _queue(r);
         PackedUserOperation memory op = _op(5, abi.encode(_digest(r), 0));
         op.signature =
-            abi.encode(Sig.Envelope(1, 1, 0, r.policyEpoch, 0, 0, abi.encodePacked(new bytes(64), uint8(27)), ""));
+            abi.encode(Sig.Envelope(1, 1, 0, r.policyEpoch + 1, 0, 0, abi.encodePacked(new bytes(64), uint8(27)), ""));
         _rejectAs(
             EP,
             abi.encodeCall(account.validateUserOp, (op, keccak256(op.callData), 0)),
             QSAccount.PolicySnapshotMismatch.selector
         );
         op = _op(5, abi.encode(_digest(r), 0));
-        op.callData = Ops.route(5, 3, r.activeKeyId, r.policyEpoch - 1, abi.encode(_digest(r), 0));
+        op.callData = Ops.route(5, r.mode, r.activeKeyId, r.policyEpoch - 1, abi.encode(_digest(r), 0));
         _rejectAs(
             EP,
             abi.encodeCall(account.validateUserOp, (op, keccak256(op.callData), 0)),
@@ -601,8 +669,15 @@ contract Phase9RecoveryTest is RecoveryFixture {
                 vm.warp(i == 2 ? r.validUntil + 1 : r.validUntil);
                 _send(actions[i]);
                 _idle(1);
-                _reject(actions[(i + j) % 3], 0);
-                _reject(actions[(i + 3 - j) % 3], 0);
+                for (uint256 order; order < 2; ++order) {
+                    uint256 next = (i + (order == 0 ? j : 3 - j)) % 3;
+                    _reject(
+                        actions[next],
+                        next == 2
+                            ? R.RecoveryNotQueued.selector
+                            : i == 2 ? R.InvalidRecoveryWindow.selector : R.RecoverySnapshotMismatch.selector
+                    );
+                }
                 _idle(1);
                 assertTrue(vm.revertToStateAndDelete(cp));
             }
@@ -614,18 +689,29 @@ contract Phase9RecoveryTest is RecoveryFixture {
         R.RecoveryRequest memory r = _r();
         _reject(hex"010203", 0);
         _reject(abi.encodePacked(R.approvePQRecovery.selector), 0);
+        _reject(abi.encodePacked(R.finalizePQRecovery.selector), 0);
+        _reject(abi.encodePacked(R.approveRecoveryCancellation.selector), 0);
+        _reject(abi.encodePacked(R.expireRecovery.selector), 0);
         _reject(bytes.concat(_vote(r, 0), hex"ff"), ABI.NonCanonicalABI.selector);
         _reject(bytes.concat(_finish(r), hex"ff"), ABI.NonCanonicalABI.selector);
         _reject(bytes.concat(_veto(_cancel(r), 0), hex"ff"), ABI.NonCanonicalABI.selector);
         _reject(bytes.concat(_expire(r), hex"ff"), ABI.NonCanonicalABI.selector);
         for (uint256 i; i < 3; ++i) {
+            if (i == 1 && target == 1) continue;
             uint256 cp = vm.snapshotState();
             uint256 max = type(uint64).max;
-            if (i == 0) _store(k + 1, bytes32((max << 8) | 3));
+            if (i == 0) _store(k + 1, bytes32((max << 8) | r.mode));
             if (i == 1) _store(k + 4, bytes32((uint256(1) << 72) | max));
             if (i == 2) _store(base, bytes32(max));
             r = _r();
-            _queue(r);
+            if (i == 2) {
+                _reject(_vote(r, 0), R.RecoverySnapshotMismatch.selector);
+                // This queue is unreachable via approvals. Exercise the checked consume backstop.
+                _store(base, bytes32(max | (uint256(r.validAfter + 48 hours) << 64) | (uint256(r.validUntil) << 112)));
+                _store(base + 1, _digest(r));
+            } else {
+                _queue(r);
+            }
             vm.warp(r.validAfter + 48 hours);
             _reject(_finish(r), 0x4e487b71);
             if (i == 2) {
@@ -636,5 +722,214 @@ contract Phase9RecoveryTest is RecoveryFixture {
             }
             assertTrue(vm.revertToStateAndDelete(cp));
         }
+    }
+
+    function testFinalizePreservesOtherSlot() public {
+        _complete();
+    }
+
+    function _complete() internal {
+        R.RecoveryRequest memory r = _r();
+        Keys.State memory beforeState = account.registryState();
+        bytes memory copy = account.publicKeyCopy();
+        (bytes32 a, bytes32 t) = account.precomputedCodeHashes();
+        _queue(r);
+        vm.warp(r.validAfter + 48 hours);
+        vm.expectEmit(true, true, true, true, address(account));
+        emit R.RecoveryFinalized(_digest(r), r.recoveryNonce, target, r.newKeyHash, r.policyEpoch + 1);
+        _send(_finish(r));
+        _idle(r.recoveryNonce + 1);
+        assertEq(_first(_digest(r), false), 0);
+        Keys.State memory afterState = account.registryState();
+        ++beforeState.policyEpoch;
+        if (target == 1) {
+            beforeState.ecdsaSigner = vm.addr(11);
+        } else {
+            ++beforeState.keyVersion;
+            beforeState.publicKeyHash = r.newKeyHash;
+            a = r.newKeyHash;
+            t = keccak256(abi.encode(a));
+            if (account.storageMode() == StorageMode.A) copy = _key(11);
+        }
+        assertEq(abi.encode(afterState), abi.encode(beforeState));
+        assertEq(account.publicKeyCopy(), copy);
+        (bytes32 actualA, bytes32 actualT) = account.precomputedCodeHashes();
+        assertEq(actualA, a);
+        assertEq(actualT, t);
+    }
+
+    function testMaxMinusOneCompletesAndMaxRejects() public {
+        _store(base, bytes32(uint256(type(uint64).max - 1)));
+        _complete();
+        R.RecoveryRequest memory next = _request(keccak256(_material(target, 12)));
+        _reject(_vote(next, 0), R.RecoverySnapshotMismatch.selector);
+        assertEq(_first(_digest(next), false), 0);
+        _idle(type(uint64).max);
+    }
+
+    function testNeighbors() public {
+        R.RecoveryRequest memory r = _r();
+        _queue(r);
+        for (uint256 i; i < 2; ++i) {
+            uint256 cp = vm.snapshotState();
+            vm.warp(i == 0 ? r.validAfter + 48 hours + 1 : r.validUntil - 1);
+            _reject(_expire(r), R.RecoveryNotExpired.selector);
+            _send(_finish(r));
+            _idle(1);
+            assertTrue(vm.revertToStateAndDelete(cp));
+        }
+    }
+
+    function testQueueAndClockPrecedeProofChecks() public {
+        R.RecoveryRequest memory r = _r();
+        bytes memory bad = abi.encodeCall(R.finalizePQRecovery, (r, _material(target, 11), bytes("")));
+        R.RecoveryCancelRequest memory c = _cancel(r);
+        bytes memory veto = abi.encodeCall(R.approveRecoveryCancellation, (c, 0, bytes("")));
+        _reject(bad, R.RecoveryNotQueued.selector);
+        _reject(veto, R.RecoveryNotQueued.selector);
+        _queue(r);
+        _reject(bad, R.RecoveryTooEarly.selector);
+        _reject(veto, R.InvalidGuardianApproval.selector);
+        c.queuedRecoveryDigest = bytes32(uint256(77));
+        _reject(abi.encodeCall(R.approveRecoveryCancellation, (c, 0, bytes(""))), R.RecoveryDigestMismatch.selector);
+        R.RecoveryRequest memory other = _request(keccak256(_material(target, 12)));
+        _reject(abi.encodeCall(R.finalizePQRecovery, (other, "", "")), R.RecoveryDigestMismatch.selector);
+        vm.warp(r.validAfter + 48 hours);
+        _reject(bad, R.InvalidRecoveryPoP.selector);
+        vm.warp(r.validUntil + 1);
+        _reject(bad, R.InvalidRecoveryWindow.selector);
+        _reject(veto, R.InvalidRecoveryWindow.selector);
+    }
+
+    function testPriorValidPoPOnFreshQueue() public {
+        R.RecoveryRequest memory r = _r();
+        bytes memory old = _pop(target, 11, _digest(r));
+        _queue(r);
+        vm.warp(r.validAfter + 48 hours);
+        // Demonstrate validity, then cancel instead and queue the same replacement at a fresh nonce.
+        uint256 cp = vm.snapshotState();
+        _send(abi.encodeCall(R.finalizePQRecovery, (r, _material(target, 11), old)));
+        assertTrue(vm.revertToStateAndDelete(cp));
+        _cancelBoth(r);
+        ++r.recoveryNonce;
+        _queue(r);
+        vm.warp(block.timestamp + 48 hours);
+        _badPop(r, old);
+        _send(_finish(r));
+        _idle(2);
+
+        R.RecoveryRequest memory next = _request(keccak256(_material(target, 12)));
+        _queue(next);
+        vm.warp(next.validAfter + 48 hours);
+        _reject(
+            abi.encodeCall(R.finalizePQRecovery, (next, _material(target, 12), _pop(target, 11, _digest(r)))),
+            R.InvalidRecoveryPoP.selector
+        );
+        _send(_finishWith(next, 12));
+        _idle(3);
+    }
+
+    function testGuardianCannotUseECDSAOrMainKey() public {
+        R.RecoveryRequest memory r = _r();
+        _reject(abi.encodeCall(R.approvePQRecovery, (r, 0, _ecdsa(12, _digest(r)))), R.InvalidGuardianApproval.selector);
+        bytes32 first = _load(g + 1);
+        _store(g + 1, _load(k + 3));
+        _reject(_vote(r, 0), R.PQGuardiansNotReady.selector);
+        if (r.mode != PQ) {
+            _store(g + 1, keccak256(abi.encodePacked(vm.addr(OWNER_KEY))));
+            _reject(_vote(r, 0), R.PQGuardiansNotReady.selector);
+        }
+        _store(g + 1, first);
+        _queue(r);
+        R.RecoveryCancelRequest memory c = _cancel(r);
+        _reject(
+            abi.encodeCall(R.approveRecoveryCancellation, (c, 0, _ecdsa(12, _cd(c)))),
+            R.InvalidGuardianApproval.selector
+        );
+        _store(g + 2, bytes32(uint256(0x10001)));
+        _reject(_veto(c, 0), R.PQGuardiansNotReady.selector);
+        _reject(_finish(r), R.PQGuardiansNotReady.selector);
+    }
+
+    function _hybridRequiresBothLegs() internal {
+        R.RecoveryRequest memory r = _r();
+        _queue(r);
+        for (uint256 i; i < 2; ++i) {
+            PackedUserOperation memory op = _op(5, abi.encode(_digest(r), 0));
+            Sig.Envelope memory env = abi.decode(op.signature, (Sig.Envelope));
+            if (i == 0) env.ecdsaSignature = "";
+            else env.mldsaSignature = "";
+            op.signature = abi.encode(env);
+            _rejectAs(
+                EP,
+                abi.encodeCall(account.validateUserOp, (op, keccak256(op.callData), 0)),
+                Sig.InvalidEnvelope.selector
+            );
+            // A correctly sized but invalid leg fails validation without authorizing execution.
+            if (i == 0) env.ecdsaSignature = _ecdsa(12, 0);
+            else env.mldsaSignature = new bytes(2420);
+            op.signature = abi.encode(env);
+            bytes32 beforeHash = _snapshot(_digest(r), 0);
+            vm.recordLogs();
+            vm.prank(EP);
+            assertEq(account.validateUserOp(op, keccak256(op.callData), 0), 1);
+            assertEq(vm.getRecordedLogs().length, 0);
+            assertEq(_snapshot(_digest(r), 0), beforeHash);
+        }
+    }
+}
+
+contract Phase9RecoveryTest is RecoveryCases {
+    function setUp() public {
+        _mockSetup();
+    }
+}
+
+contract Phase9RecoveryLegacyTest is RecoveryCases {
+    function setUp() public {
+        _mockMode(LEGACY, 1, StorageMode.A);
+    }
+
+    function testNoRegisteredCandidate() public {
+        for (uint256 i = 2; i < 48; ++i) {
+            _store(k + i, 0);
+        }
+        R.RecoveryRequest memory r = _r();
+        assertEq(r.activeKeyId, 0);
+        assertEq(r.expectedPQKeyVersion, 0);
+        _complete();
+    }
+}
+
+contract Phase9RecoveryHybridECDSATest is RecoveryCases {
+    function setUp() public {
+        _mockMode(HYBRID, 1, StorageMode.A);
+    }
+
+    function testSequentialHybrid() public {
+        _complete();
+        target = 2;
+        _complete();
+        assertEq(account.registryState().policyEpoch, 10);
+        _idle(2);
+    }
+
+    function testPolicyCancelMissingLeg() public {
+        _hybridRequiresBothLegs();
+    }
+}
+
+contract Phase9RecoveryHybridPQTest is RecoveryCases {
+    function setUp() public {
+        _mockMode(HYBRID, 2, StorageMode.A);
+    }
+
+    function testStorageB() public {
+        _mockMode(HYBRID, 2, StorageMode.B);
+        _complete();
+    }
+
+    function testPolicyCancelMissingLeg() public {
+        _hybridRequiresBothLegs();
     }
 }

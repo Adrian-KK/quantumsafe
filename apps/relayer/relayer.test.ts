@@ -6,6 +6,7 @@ import type { TestContext } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { decodeBundlerError } from "../../packages/sdk/bundler/errors.ts";
 import { RpcError } from "../../packages/sdk/bundler/transport.ts";
+import { keccak } from "../../packages/sdk/signer/digest.ts";
 import { hex, rpcQuantity, selector, word } from "../../packages/sdk/userop/abi.ts";
 import { configuration, createRelayer } from "./index.ts";
 import { gasAccount } from "./gas.ts";
@@ -19,6 +20,8 @@ const from = hex(Buffer.alloc(20, 3));
 const proof = hex(Buffer.alloc(2420, 7));
 const request = vectors[0].request;
 const vote = { account, request, guardianIndex: 0, proof };
+const pqFinish = { account, request: { ...request, newKeyHash: keccak(Buffer.alloc(1312)).toString("hex") },
+  newKeyMaterial: hex(Buffer.alloc(1312)), newKeyPoP: proof };
 
 class FakeRpc {
   calls: string[] = [];
@@ -143,7 +146,7 @@ test("body cap and exact proof, PoP and key lengths precede simulation", async t
   assert.equal((await call("approve", { ...vote, proof: "0".repeat(16384) })).http, 413);
   for (const bad of [proof + "00", proof.slice(0, -2), proof.slice(0, -2) + "gg"]) {
     assert.equal((await call("approve", { ...vote, proof: bad })).http, 400);
-    assert.equal((await call("finalize", { account, request, newKeyMaterial: hex(Buffer.alloc(1312)), newKeyPoP: bad })).http, 400);
+    assert.equal((await call("finalize", { ...pqFinish, newKeyPoP: bad })).http, 400);
   }
   assert.equal((await call("finalize", { account, request, newKeyMaterial: proof, newKeyPoP: proof })).http, 400);
   assert.equal(rpc.calls.length, 0);
@@ -166,7 +169,7 @@ test("different actions and guardian indices serialize through the receipt per a
   const responses = await Promise.all([
     call("approve", vote), call("approve", { ...vote, guardianIndex: 1 }),
     call("cancel", { account, cancelRequest: vectors[1].cancelRequest, guardianIndex: 0, proof }),
-    call("finalize", { account, request, newKeyMaterial: hex(Buffer.alloc(1312)), newKeyPoP: proof }),
+    call("finalize", pqFinish),
   ]);
   assert.ok(responses.every(x => x.http === 200));
   assert.equal(rpc.sent.length, 4);
@@ -203,4 +206,37 @@ test("configuration rejects token overrides, ambiguous accounts, invalid caps an
     assert.throws(() => configuration({ QS_RELAYER_FROM: from, ...extra }));
   }
   assert.throws(() => configuration({}));
+});
+
+test("Legacy and both Hybrid targets simulate before sending and deduplicate", async t => {
+  const { rpc, call } = await setup(t);
+  for (const { request: r } of vectors.slice(6)) {
+    if (!r) continue;
+    const ecdsa = r.targetSlot === 1;
+    const finish = { account, request: r, newKeyMaterial: hex(Buffer.alloc(ecdsa ? 20 : 1312, 0x22)),
+      newKeyPoP: hex(Buffer.alloc(ecdsa ? 65 : 2420, 1)) };
+    for (const [route, input] of [["approve", { ...vote, request: r }], ["finalize", finish]] as const) {
+      const result = await call(route, input);
+      assert.equal(result.http, 200);
+      assert.equal(result.body.status, "success");
+      assert.deepEqual(await call(route, input), result);
+    }
+  }
+  assert.equal(rpc.sent.length, 6);
+  assert.deepEqual(rpc.sent, rpc.simulations);
+});
+
+test("illegal mode, slot or algorithm fails before any RPC", async t => {
+  const { rpc, call } = await setup(t);
+  for (const r of [{ ...vectors[6].request, targetSlot: 2, newAlgorithm: 257 },
+    { ...vectors[8].request, newAlgorithm: 257 }, { ...vectors[10].request, newAlgorithm: 1 },
+    { ...request, targetSlot: 1, newAlgorithm: 1 }, { ...request, mode: 4 }]) {
+    const ecdsa = r.targetSlot === 1;
+    const material = Buffer.alloc(ecdsa ? 20 : 1312, 0x22);
+    const malformed = { ...r, newKeyHash: keccak(material).toString("hex") };
+    assert.equal((await call("approve", { ...vote, request: malformed })).http, 400);
+    assert.equal((await call("finalize", { account, request: malformed, newKeyMaterial: hex(material),
+      newKeyPoP: hex(Buffer.alloc(ecdsa ? 65 : 2420, 1)) })).http, 400);
+  }
+  assert.deepEqual(rpc.calls, []);
 });

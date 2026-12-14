@@ -1,6 +1,6 @@
 # Phase 9R local recovery relayer
 
-The relayer pays gas for PQ recovery calls. The account reconstructs the digest, checks the current policy, verifies proofs and enforces the queue. Simulation is a convenience and **provides no authorization**. Anyone can bypass this service and call the account.
+The relayer pays gas for Legacy, Hybrid and PQ recovery calls. The account reconstructs the digest, checks the current policy, verifies proofs and enforces the queue. Simulation is a convenience and **provides no authorization**. Anyone can bypass this service and call the account.
 
 Only the disposable gas EOA belongs here. Keep guardian, main and replacement private keys and signer tokens out of the browser, relayer, shell arguments and request bodies. Each guardian operator signs independently with a local daemon. Using one operator or keystore for several guardian keys in a demo defeats that separation. Two distinct guardian identities can authorize replacement after the delay.
 
@@ -36,7 +36,7 @@ The server binds only to 127.0.0.1. It checks Host and any supplied Origin, caps
 
 ## Wire format
 
-POST with `Content-Type: application/json`. Only the listed fields are accepted. Use a 0x-prefixed 20-byte account, 0x-prefixed proof or PoP of exactly 2420 bytes, and 0x-prefixed public key material of exactly 1312 bytes. The guardian index is a JSON integer from 0 through 2.
+POST with `Content-Type: application/json`. Only the listed fields are accepted. Use a 0x-prefixed 20-byte account, 0x-prefixed ML-DSA-44 guardian proof of exactly 2420 bytes, and 0x-prefixed material and PoP. Slot 1 uses a 20-byte address and 65-byte ECDSA PoP. Slot 2 uses a 1312-byte key and 2420-byte ML-DSA-44 PoP. The guardian index is a JSON integer from 0 through 2.
 
 | Method and path | Fields | Account method |
 | --- | --- | --- |
@@ -48,9 +48,11 @@ POST with `Content-Type: application/json`. Only the listed fields are accepted.
 
 Use the exact nested objects in the [shared examples](../../contracts/test/fixtures/phase9-recovery-digests.json). Nested fields follow the SDK signer convention. Hashes and IDs are 64 lowercase hex digits without a prefix. uint64 fields are 16 lowercase hex digits without a prefix. Other integers including uint48 timestamps are JSON numbers. Use the recovery nonce from the account's recovery state. The UserOp nonce is independent.
 
-The [SDK](../../packages/sdk/recovery/index.ts) builds requests from a wallet snapshot and decoded recovery state. For approval, use the second vote's anticipated block time and the account's immutable delay in seconds. Leave at least 24 hours after execution becomes possible, within the 30-day maximum span. A delay above 29 days cannot queue. Use the latest snapshot for cancellation. Preserve the original request for expiry. Prepare the replacement key's A/T data before finalizing.
+The [SDK](../../packages/sdk/recovery/index.ts) builds requests from a wallet snapshot and decoded recovery state. For approval, use the second vote's anticipated block time and the account's immutable delay in seconds. Leave at least 24 hours after execution becomes possible, within the 30-day maximum span. A delay above 29 days cannot queue. Use the latest snapshot for cancellation. Preserve the original request for expiry. Prepare A/T for slot 2 before finalizing. Legacy targets slot 1 and PQ targets slot 2. Pass 1 or 2 as the final `buildRecoveryRequest` argument for Hybrid. A second missing key requires a new request after the first recovery completes. Configure all three guardians with distinct ML-DSA-44 keys before losing access to the main policy.
 
-Sign separately via `PQCSignerClient.signRecovery(keyHandle, input)` on the operator's machine. The signer accepts `POST /v1/sign/recovery` with keyHandle plus the following input fields.
+The bundled structured signer supports PQ recovery only. For Legacy and Hybrid obtain signatures externally over the SDK digests. A slot 1 replacement signs the raw digest with canonical ECDSA. Never submit a private key to this service.
+
+For PQ, sign separately via `PQCSignerClient.signRecovery(keyHandle, input)` on the operator's machine. The signer accepts `POST /v1/sign/recovery` with keyHandle plus the following input fields.
 
 - Use `{ kind: "guardian-approve", context, request }` or `{ kind: "replacement-pop", context, request }` for the same Recover.v1 digest. Replacement PoP checks the selected key hash.
 - Use `{ kind: "guardian-cancel", context, cancelRequest }` for RecoverCancel.v1.
@@ -61,6 +63,8 @@ Sign separately via `PQCSignerClient.signRecovery(keyHandle, input)` on the oper
 The service serializes mutations per account. It simulates with the same sender, destination, gas and calldata it will submit. Simulation failure returns HTTP 409 with `error.code = simulation_failed` and a decoded `contractError` when available. No transaction is sent. A mined transaction returns HTTP 200 with `{ txHash, status, recoveryState }`. Check for `success` or `reverted` even on HTTP 200. State is refreshed in both cases.
 
 Status returns `{ recoveryState, phase }` using the latest block timestamp and a state read at that block number. The state contains a fixed-width hex recoveryNonce, 0x-prefixed queuedDigest, executeAfter and queuedValidUntil. The phase is idle for an empty queue, queued before executeAfter, ready through queuedValidUntil inclusive, then expired.
+
+Use one writer per gas EOA and a consistent RPC view of pending transactions. The local key serializes nonce selection through broadcast. A lost response can leave dispatch uncertain, and a stale pending nonce can be reused by a different request. Pause other submissions on that EOA and reconcile pending transactions and receipts on the same node before retrying.
 
 The in-memory index uses account, action, reconstructed digest and guardian index when applicable. Repeats return the first mined result, including a revert and its original state snapshot. Use GET for fresh state. A receipt timeout or failed refresh retains the transaction hash. Resubmitting resumes the lookup. If the broadcast response is lost, `broadcast_unknown` blocks automatic resubmission for that key. Inspect chain history before restarting. Restarting loses the index. Chain state and receipts are authoritative, including after a reorg.
 

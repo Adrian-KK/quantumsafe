@@ -21,7 +21,7 @@ const { cancelRequest } = vectors[1] as Vector & { cancelRequest: sdk.RecoveryCa
 const proof = hex(Buffer.alloc(2420, 1));
 
 test("all shared Recover and RecoverCancel vectors match", () => {
-  assert.equal(vectors.length, 6);
+  assert.equal(vectors.length, 12);
   for (const v of vectors) {
     const digest = "request" in v ? sdk.recoveryDigest(v.context, v.request)
       : sdk.recoveryCancelDigest(v.context, v.cancelRequest);
@@ -50,7 +50,7 @@ test("every single field is bound, including constants rejected by SDK validatio
       const mutation = key in context ? {} : { [key]: flipped };
       const digest = () => cancel ? sdk.recoveryCancelDigest(ctx, { ...v.cancelRequest, ...mutation })
         : sdk.recoveryDigest(ctx, { ...v.request, ...mutation });
-      if (["version", "mode", "targetSlot", "newAlgorithm"].includes(key)) {
+      if (["version", "targetSlot", "newAlgorithm"].includes(key)) {
         assert.throws(digest, sdk.RecoveryError);
       } else assert.equal(digest().toString("hex"), hash, key);
     }
@@ -72,6 +72,59 @@ test("snapshot builders use recovery nonce, current guardians and exact delay bo
   }
 });
 
+test("all mode snapshots bind the correct key and PQ version with three independent ML-DSA guardians", () => {
+  const state = { recoveryNonce: 5n, queuedDigest: hex(word(21)), executeAfter: 3, queuedValidUntil: 9 };
+  const w = { validAfter: 0, validUntil: 7 * 86400 };
+  const owner = Buffer.alloc(20, 0x11);
+  const candidate = hex(word(42));
+  const key = hex(word(43));
+  for (const [mode, slot, ready] of [[1, 1, false], [1, 1, true], [2, 1, true], [2, 2, true], [3, 2, true]] as const) {
+    const s = snapshot(mode, mode === 3 ? zeroAddress : hex(owner), candidate, 99n, ready);
+    const build = (hash = key) => sdk.buildRecoveryRequest(s, state, hash, w, 0, 86400, slot);
+    const r = build();
+    assert.equal(r.mode, mode);
+    assert.equal(r.targetSlot, slot);
+    assert.equal(r.newAlgorithm, slot === 1 ? 1 : 257);
+    assert.equal(r.activeKeyId, (mode === 1 ? ZERO_WORD : s.registry.keyId).slice(2));
+    assert.equal(r.currentKeyHash, slot === 1 ? keccak(owner).toString("hex") : candidate.slice(2));
+    assert.equal(r.expectedPQKeyVersion, ready ? "0000000000000001" : "0000000000000000");
+    assert.equal(sdk.buildRecoveryCancelRequest(s, state, w).activeKeyId, r.activeKeyId);
+    if (mode === 2) assert.throws(() => sdk.buildRecoveryRequest(s, state, key, w, 0, 86400), sdk.RecoveryError);
+    if (ready) assert.throws(() => build(candidate), sdk.RecoveryError);
+    if (mode !== 3) assert.throws(() => build(hex(keccak(owner))), sdk.RecoveryError);
+    assert.throws(() => build(s.guardians[1].pkHash), sdk.RecoveryError);
+    assert.throws(() => sdk.buildRecoveryRequest(s, { ...state, recoveryNonce: 2n ** 64n - 1n },
+      key, w, 0, 86400, slot), sdk.RecoveryError);
+    const first = s.guardians[0];
+    for (const change of [{ algorithm: 1 }, { configured: false }, { pkHash: s.guardians[2].pkHash },
+      { pkHash: hex(Buffer.from(r.currentKeyHash, "hex")) }]) {
+      const invalid = { ...s, guardians: [{ ...first, ...change }, s.guardians[1], s.guardians[2]] as const };
+      assert.throws(() => sdk.buildRecoveryRequest(invalid, state, key, w, 0, 86400, slot), sdk.RecoveryError);
+      assert.throws(() => sdk.buildRecoveryCancelRequest(invalid, state, w), sdk.RecoveryError);
+    }
+  }
+});
+
+test("slot-dependent material and proof sizes, hash and mode constraints", () => {
+  for (const v of vectors.slice(6)) {
+    if (!("request" in v)) continue;
+    const r = v.request;
+    const ecdsa = r.targetSlot === 1;
+    const key = Buffer.alloc(ecdsa ? 20 : 1312, 0x22);
+    const pop = hex(Buffer.alloc(ecdsa ? 65 : 2420, 1));
+    assert.equal(sdk.encodeFinalizePQRecovery(r, hex(key), pop).slice(0, 10), "0xd7c098d6");
+    assert.throws(() => sdk.encodeFinalizePQRecovery(r, hex(Buffer.alloc(key.length)), pop), sdk.RecoveryError);
+    assert.throws(() => sdk.encodeFinalizePQRecovery(r, hex(Buffer.alloc(ecdsa ? 1312 : 20)), pop), sdk.RecoveryError);
+    assert.throws(() => sdk.encodeFinalizePQRecovery(r, hex(key), hex(Buffer.alloc(ecdsa ? 2420 : 65))), sdk.RecoveryError);
+    assert.throws(() => sdk.encodeApprovePQRecovery(r, 0, hex(Buffer.alloc(65))), sdk.RecoveryError);
+    for (const change of [{ mode: 4 }, { newAlgorithm: ecdsa ? 257 : 1 }, { targetSlot: ecdsa ? 2 : 1 },
+      { activeKeyId: r.mode === 1 ? request.activeKeyId : ZERO_WORD.slice(2) },
+      { currentKeyHash: ZERO_WORD.slice(2) }, ...(r.mode === 1 ? [] : [{ expectedPQKeyVersion: "00".repeat(8) }])]) {
+      assert.throws(() => sdk.recoveryDigest(v.context, { ...r, ...change } as sdk.RecoveryRequest), sdk.RecoveryError);
+    }
+  }
+});
+
 test("malformed, out-of-range and unexpected fields never truncate", () => {
   for (const mutation of [{ validAfter: -1 }, { validUntil: 2 ** 48 }, { validAfter: 0 },
     { validUntil: 0 }, { validUntil: 1.5 }, { policyEpoch: "f".repeat(17) }, { recoveryNonce: 1 },
@@ -86,7 +139,9 @@ test("malformed, out-of-range and unexpected fields never truncate", () => {
 test("ABI v2 selectors from solc, inline tuples, dynamic offsets and state widths", () => {
   const approve = bytes(sdk.encodeApprovePQRecovery(request, 2, proof));
   const cancel = bytes(sdk.encodeApproveRecoveryCancellation(cancelRequest, 0, proof));
-  const finish = bytes(sdk.encodeFinalizePQRecovery(request, hex(Buffer.alloc(1312)), proof));
+  const material = Buffer.alloc(1312);
+  const finish = bytes(sdk.encodeFinalizePQRecovery({ ...request, newKeyHash: keccak(material).toString("hex") },
+    hex(material), proof));
   const expire = bytes(sdk.encodeExpireRecovery(request));
   assert.deepEqual([approve, cancel, finish, expire].map(x => x.toString("hex", 0, 4)),
     ["f9b680c1", "d06a8ef4", "d7c098d6", "a3be073d"]);
@@ -166,6 +221,13 @@ test("real daemon confirms and signs all three kinds, rejects wrong PoP handle a
     for (const extra of [{ digest: "00".repeat(32) }, { message: "x" }, { cancelRequest },
       { context: { ...context, secret: "x" } }, { request: { ...request, version: 2 } }]) {
       assert.equal(await send(extra), 422);
+    }
+    for (const v of vectors.slice(6)) {
+      if (!("request" in v)) continue;
+      assert.equal(await send({ request: v.request }), 422);
+      await assert.rejects(client.signRecovery(guardian.keyHandle, {
+        kind: "guardian-approve", context: v.context, request: v.request,
+      }), { code: "invalid_fields" });
     }
     assert.equal(await send({ message: "x".repeat(65536) }), 413);
   } finally { await daemon.stop(); }

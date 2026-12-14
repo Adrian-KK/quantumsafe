@@ -104,20 +104,38 @@ impl Context {
     }
 }
 
+fn valid_snapshot(version: u8, mode: u8, id: Hex<32>, set: Hex<8>) -> bool {
+    version == 1 && (1..=3).contains(&mode) && (mode == 1) == (id.0 == [0; 32]) && set.0 != [0; 8]
+}
+
 impl RecoverySign {
     pub fn prepare(self) -> Result<Prepared, InvalidDigestFields> {
+        // This daemon only owns ML-DSA handles. Do not widen its structured signing policy.
+        let mode = match &self {
+            Self::GuardianApprove(a) | Self::ReplacementPop(a) => a.request.mode,
+            Self::GuardianCancel(c) => c.cancel_request.mode,
+        };
+        if mode != 3 {
+            return Err(InvalidDigestFields);
+        }
+        self.encode_fields()
+    }
+
+    fn encode_fields(self) -> Result<Prepared, InvalidDigestFields> {
         let pop = matches!(self, Self::ReplacementPop(_));
         match self {
             Self::GuardianApprove(a) | Self::ReplacementPop(a) => {
                 let r = a.request;
-                if r.version != 1
-                    || r.mode != 3
-                    || r.active_key_id.0 == [0; 32]
-                    || r.guardian_set_version.0 == [0; 8]
-                    || r.target_slot != 2
+                if !valid_snapshot(r.version, r.mode, r.active_key_id, r.guardian_set_version)
+                    || !matches!(
+                        (r.mode, r.target_slot, r.new_algorithm),
+                        (1 | 2, 1, 1) | (2 | 3, 2, ALGORITHM)
+                    )
                     || r.current_key_hash.0 == [0; 32]
-                    || r.expected_pq_key_version.0 == [0; 8]
-                    || r.new_algorithm != ALGORITHM
+                    || (r.mode != 1 && r.expected_pq_key_version.0 == [0; 8])
+                    || (r.target_slot == 1
+                        && (r.new_key_hash.0 == keccak256(&[0; 20])
+                            || r.current_key_hash.0 == keccak256(&[0; 20])))
                     || r.new_key_hash.0 == [0; 32]
                     || r.new_key_hash == r.current_key_hash
                 {
@@ -157,10 +175,7 @@ impl RecoverySign {
             }
             Self::GuardianCancel(c) => {
                 let r = c.cancel_request;
-                if r.version != 1
-                    || r.mode != 3
-                    || r.active_key_id.0 == [0; 32]
-                    || r.guardian_set_version.0 == [0; 8]
+                if !valid_snapshot(r.version, r.mode, r.active_key_id, r.guardian_set_version)
                     || r.queued_recovery_digest.0 == [0; 32]
                 {
                     return Err(InvalidDigestFields);
@@ -220,14 +235,57 @@ mod tests {
     fn production_vectors_and_signatures() {
         let (pk, sk) = PrivateKey::generate().unwrap();
         let vectors = vectors();
-        assert_eq!(vectors.len(), 6);
+        assert_eq!(vectors.len(), 12);
         for v in vectors {
             let expected = v["digest"].clone();
-            let input: RecoverySign = serde_json::from_value(body(v)).unwrap();
-            let prepared = input.prepare().unwrap();
+            let value = body(v);
+            let input: RecoverySign = serde_json::from_value(value.clone()).unwrap();
+            let prepared = input.encode_fields().unwrap();
+            let signer: RecoverySign = serde_json::from_value(value.clone()).unwrap();
+            let request = value.get("request").unwrap_or(&value["cancelRequest"]);
+            if request["mode"] == 3 {
+                assert_eq!(signer.prepare().unwrap().digest, prepared.digest);
+            } else {
+                assert!(signer.prepare().is_err());
+                if value.get("request").is_some() {
+                    let mut pop = value;
+                    pop["kind"] = json!("replacement-pop");
+                    assert!(
+                        serde_json::from_value::<RecoverySign>(pop)
+                            .unwrap()
+                            .prepare()
+                            .is_err()
+                    );
+                }
+            }
             assert_eq!(hex::encode(prepared.digest), expected);
             let signature = sk.sign(&prepared.digest).unwrap();
             assert!(verify(&pk, &prepared.digest, &signature));
+        }
+    }
+
+    #[test]
+    fn rejects_invalid_mode_slot_and_snapshot_combinations() {
+        for (index, field, value) in [
+            (6, "activeKeyId", json!("01".repeat(32))),
+            (6, "currentKeyHash", json!("00".repeat(32))),
+            (6, "newKeyHash", json!(hex::encode(keccak256(&[0; 20])))),
+            (6, "targetSlot", json!(2)),
+            (8, "newAlgorithm", json!(ALGORITHM)),
+            (8, "expectedPQKeyVersion", json!("00".repeat(8))),
+            (10, "activeKeyId", json!("00".repeat(32))),
+            (10, "mode", json!(1)),
+            (10, "targetSlot", json!(1)),
+            (10, "mode", json!(4)),
+        ] {
+            let mut input = body(vectors().remove(index));
+            input["request"][field] = value;
+            assert!(
+                serde_json::from_value::<RecoverySign>(input)
+                    .unwrap()
+                    .encode_fields()
+                    .is_err()
+            );
         }
     }
 

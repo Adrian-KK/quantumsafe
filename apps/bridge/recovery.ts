@@ -89,7 +89,7 @@ export function createRecovery(actions: Actions) {
         "INVALID_SECONDS", "Choose a positive whole number of seconds up to 30 days plus one second.");
     }
     const { profile, account, snapshot, context, state, queued, matches, status } = await read(name);
-    requireState(snapshot.registry.mode === Mode.PostQuantum, "POLICY_MODE", "Recovery requires post-quantum mode.");
+    requireState(snapshot.registry.mode === Mode.PostQuantum, "POLICY_MODE", "The recovery demo requires post-quantum mode.");
     const { now, recoveryDelay } = status;
     const txHashes: RpcHex[] = [];
     const preparation: RpcHex[] = [];

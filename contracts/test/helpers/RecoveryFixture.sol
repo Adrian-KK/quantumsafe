@@ -6,7 +6,7 @@ import {IEntryPoint} from "@account-abstraction/interfaces/IEntryPoint.sol";
 import {PackedUserOperation} from "@account-abstraction/interfaces/PackedUserOperation.sol";
 import {IRecoveryManager as R} from "../../src/recovery/IRecoveryManager.sol";
 import {QuantumSafeAccount as QSAccount} from "../../src/account/QuantumSafeAccount.sol";
-import {StorageMode, PQ} from "../../src/registry/AccountPolicy.sol";
+import {StorageMode, LEGACY, PQ} from "../../src/registry/AccountPolicy.sol";
 import {KeyRegistryStorage as Keys} from "../../src/registry/KeyRegistryStorage.sol";
 import {GuardianStorage as G} from "../../src/registry/GuardianStorage.sol";
 import {IMLDSAValidator} from "../../src/validators/IMLDSAValidator.sol";
@@ -19,6 +19,8 @@ abstract contract RecoveryFixture is Test {
     QSAccount internal account;
     address internal constant EP = address(0x1007);
     address internal constant RELAY = address(0xA01);
+    uint256 internal constant OWNER_KEY = 10;
+    uint8 internal target = 2;
     uint256 internal k;
     uint256 internal g;
     uint256 internal base;
@@ -49,12 +51,22 @@ abstract contract RecoveryFixture is Test {
     }
 
     function _mockSetup() internal {
+        _mockMode(PQ, 2, StorageMode.A);
+    }
+
+    function _mockMode(uint8 mode, uint8 slot, StorageMode storageMode) internal {
         _seed(
             new MockMLDSAValidator(),
-            StorageMode.A,
+            storageMode,
             keccak256(_key(10)),
             [keccak256(_key(0)), keccak256(_key(1)), keccak256(_key(2))]
         );
+        target = slot;
+        _store(k + 1, bytes32((uint256(8) << 8) | mode));
+        if (mode != PQ) _store(k, bytes32(uint256(uint160(vm.addr(OWNER_KEY)))));
+        if (storageMode == StorageMode.A) _store(k + 5, keccak256(abi.encode(uint256(10))));
+        _store(k + 46, _load(k + 3));
+        _store(k + 47, keccak256(abi.encode(_load(k + 3))));
     }
 
     function _store(uint256 slot, bytes32 value) internal {
@@ -74,15 +86,15 @@ abstract contract RecoveryFixture is Test {
         (uint64 n,,,) = account.recoveryState();
         return R.RecoveryRequest(
             1,
-            PQ,
-            s.keyId,
+            s.mode,
+            s.mode == LEGACY ? bytes32(0) : s.keyId,
             s.policyEpoch,
             account.guardianSetVersion(),
             n,
-            2,
-            s.publicKeyHash,
+            target,
+            target == 1 ? keccak256(abi.encodePacked(s.ecdsaSigner)) : s.publicKeyHash,
             s.keyVersion,
-            0x101,
+            target == 1 ? M.ECDSA : M.MLDSA_44,
             replacement,
             uint48(block.timestamp),
             uint48(block.timestamp + 7 days)
@@ -90,7 +102,20 @@ abstract contract RecoveryFixture is Test {
     }
 
     function _r() internal view returns (R.RecoveryRequest memory) {
-        return _request(keccak256(_key(11)));
+        return _request(keccak256(_material(target, 11)));
+    }
+
+    function _material(uint8 slot, uint256 tag) internal pure returns (bytes memory) {
+        return slot == 1 ? abi.encodePacked(vm.addr(tag)) : _key(tag);
+    }
+
+    function _ecdsa(uint256 tag, bytes32 digest) internal pure returns (bytes memory) {
+        (uint8 v, bytes32 x, bytes32 y) = vm.sign(tag, digest);
+        return abi.encodePacked(x, y, v);
+    }
+
+    function _pop(uint8 slot, uint256 tag, bytes32 digest) internal pure returns (bytes memory) {
+        return slot == 1 ? _ecdsa(tag, digest) : _sig(keccak256(_key(tag)), digest);
     }
 
     function _digest(R.RecoveryRequest memory r) internal view returns (bytes32) {
@@ -101,8 +126,8 @@ abstract contract RecoveryFixture is Test {
         Keys.State memory s = account.registryState();
         return R.RecoveryCancelRequest(
             1,
-            PQ,
-            s.keyId,
+            s.mode,
+            s.mode == LEGACY ? bytes32(0) : s.keyId,
             s.policyEpoch,
             account.guardianSetVersion(),
             r.recoveryNonce,
@@ -133,7 +158,12 @@ abstract contract RecoveryFixture is Test {
     }
 
     function _finish(R.RecoveryRequest memory r) internal view returns (bytes memory) {
-        return abi.encodeCall(R.finalizePQRecovery, (r, _key(11), _sig(r.newKeyHash, _digest(r))));
+        return _finishWith(r, 11);
+    }
+
+    function _finishWith(R.RecoveryRequest memory r, uint256 tag) internal view returns (bytes memory) {
+        return
+            abi.encodeCall(R.finalizePQRecovery, (r, _material(r.targetSlot, tag), _pop(r.targetSlot, tag, _digest(r))));
     }
 
     function _expire(R.RecoveryRequest memory r) internal pure returns (bytes memory) {
@@ -220,10 +250,14 @@ abstract contract RecoveryFixture is Test {
         if (sender != address(this)) vm.prank(sender);
         (bool ok, bytes memory ret) = address(account).call(data);
         assertFalse(ok);
-        if (reason != 0) {
+        if (reason == 0) {
+            // Solidity's dispatcher rejects truncated tuples and unknown selectors with empty data.
+            assertEq(ret.length, 0);
+        } else {
             assertGe(ret.length, 4);
             // forge-lint: disable-next-line(unsafe-typecast)
             assertEq(bytes4(ret), reason);
+            if (reason == 0x4e487b71) assertEq(ret, abi.encodeWithSelector(reason, uint256(0x11)));
         }
         assertEq(vm.getRecordedLogs().length, 0);
         assertEq(_snapshot(digest, cancellation), beforeHash);
@@ -236,11 +270,13 @@ abstract contract RecoveryFixture is Test {
     function _op(uint8 operation, bytes memory payload) internal view returns (PackedUserOperation memory op) {
         Keys.State memory s = account.registryState();
         op = Ops.make(address(account), 0, address(9), 0, "");
-        op.callData = Ops.route(operation, PQ, s.keyId, s.policyEpoch, payload);
-        Sig.Envelope memory env = Sig.Envelope(1, PQ, s.keyId, s.policyEpoch, 0, 0, "", "");
+        bytes32 id = s.mode == LEGACY ? bytes32(0) : s.keyId;
+        op.callData = Ops.route(operation, s.mode, id, s.policyEpoch, payload);
+        Sig.Envelope memory env = Sig.Envelope(1, s.mode, id, s.policyEpoch, 0, 0, "", "");
         bytes32 h =
             Sig.signingDigest(M.domain(operation), block.chainid, address(account), EP, keccak256(op.callData), env);
-        env.mldsaSignature = _sig(s.publicKeyHash, h);
+        if (s.mode != PQ) env.ecdsaSignature = _ecdsa(OWNER_KEY, h);
+        if (s.mode != LEGACY) env.mldsaSignature = _sig(s.publicKeyHash, h);
         op.signature = abi.encode(env);
     }
 

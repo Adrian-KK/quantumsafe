@@ -33,6 +33,22 @@ Use a private, fresh checkout. The tested setup uses Windows Node 26 and npm 11,
 
 Check for successful Legacy, Hybrid and PQ sends, three Guardian configurations and final PQ key version 2 after rotation. Expected rejections must leave the account unchanged. The archived run matched all 56 status comparisons. All 40 operations were included, but **eight Guardian or rotation proposals exceeded the 0.5 selection target**. Phase 8 will benchmark tuning. Local timings do not measure network TPS.
 
+## Phase 9R recovery
+
+The account, SDK and [gas-only relayer](apps/relayer/README.md) support Legacy
+(ECDSA slot 1), Hybrid (one slot per request) and PQ (ML-DSA-44 slot 2).
+Recover both Hybrid keys sequentially with fresh approvals and a separate delay
+after the first epoch and nonce advance. Configure three distinct ML-DSA-44
+guardians while you still have the main keys. Empty or ECDSA guardian slots
+block recovery in every mode. Two guardian signatures authorize a queue.
+Effective strength is `min(main-key policy, Guardian threshold scheme)`.
+
+The structured signer and web recovery demo remain PQ-only. Other modes require
+external signatures, including a raw-digest ECDSA PoP for slot 1. Queue checks
+precede proof checks on completion and guardian cancellation. Delays above 29
+through 30 days cannot queue, and the maximum uint64 recovery nonce blocks new
+votes. See [field rules and static analysis](docs/recovery-design.md).
+
 ## Start the local web demo
 
 Complete [build step 1](#reproduce-the-phase-7-local-bundler-and-cli-demo) with Node 26 and the listed toolchains. Leave loopback ports 8545, 3000, 8080 and 4173 free. Run `.\scripts\demo_up.ps1` in PowerShell or `./scripts/demo_up.sh` on POSIX. Windows uses WSL Ubuntu. For native POSIX, see the [bridge prerequisites](apps/bridge/README.md).
