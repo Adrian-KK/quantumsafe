@@ -234,10 +234,14 @@ function summarizeReceipt(receipt: OperationReceipt, before: WalletSnapshot) {
 
 export function gas(mode: Mode, operation: "execute" | "proof" | "prepare" = "execute"): GasBudget {
   return {
-    verificationGasLimit: mode === Mode.Legacy ? 400_000n : 4_000_000n,
+    // Phase 8 benchmark (docs/benchmark.md): guardian/rotate ("proof") sign
+    // 3.0M verification / 3.3M call so dual-ML-DSA proposals stay inside the
+    // ratio-0.5 selection target. Scope: no paymaster/initCode/aggregator,
+    // EntryPoint v0.7, Prague gas schedule; re-measure if any of these change.
+    verificationGasLimit: mode === Mode.Legacy ? 400_000n : operation === "proof" ? 3_000_000n : 4_000_000n,
     // Phase 5 measured registerA at about 5.5M. Leave room for the account's call
     // and Rundler's total transaction gas precheck even with PQ validation.
-    callGasLimit: operation === "prepare" ? 6_500_000n : operation === "proof" ? 4_500_000n : 250_000n,
+    callGasLimit: operation === "prepare" ? 6_500_000n : operation === "proof" ? 3_300_000n : 250_000n,
     preVerificationGas: operation === "execute" && mode === Mode.Legacy ? 100_000n : 275_000n,
     maxFeePerGas: 2_000_000_000n, maxPriorityFeePerGas: 1_000_000_000n,
   };

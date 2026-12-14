@@ -1,6 +1,6 @@
 # Phase 8 · Bundler selection and signed gas limits
 
-**Recommendation (a) · Keep the 0.5 ratio.** For ML-DSA guardian configuration and PQ rotation, sign 2,900,000 verification and 3,200,000 call gas with preVerificationGas (PVG) unchanged at 275,000. Across the paired A/B trials, the smallest measured spare capacity was 6.24% and the narrowest corrected selection margin was **+2,080,032 gas**. This is the smallest common passing pair on the tested grid. SDK, CLI and bundler defaults remain unchanged.
+**Recommendation (a) · Keep the 0.5 ratio.** For ML-DSA guardian configuration and PQ rotation, sign 2,900,000 verification and 3,200,000 call gas with preVerificationGas (PVG) unchanged at 275,000. Across the paired A/B trials, the smallest measured spare capacity was 6.24% and the narrowest corrected selection margin was **+2,080,032 gas**. This is the smallest common passing pair on the tested grid. Adopted 2026-12-14 at the more conservative 3,000,000 verification / 3,300,000 call pair (L2 review margin) in the CLI default gas budget for guardian/rotate operations; ratio stays 0.5. Scope: no paymaster/initCode/aggregator, EntryPoint v0.7, Prague gas schedule — re-measure if any change. The CLI signs fixed budgets and never overwrites them with bundler estimates, so estimate values cannot undo the tightening.
 
 ## Decision
 

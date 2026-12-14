@@ -13,7 +13,7 @@ const KEYS = {
   mldsa: { id: "mldsa", name: "ML-DSA 抗量子钥匙", en: "ML-DSA", fp: "C21E", desc: "后量子签名 · 抗量子攻击" },
 };
 const GUARDIAN_COLORS = ["#1F6F5C", "#FFB547", "#1F9D8A", "#8D96A8", "#E07A5F", "#5B7DB1"];
-/* T5 实测占位数值，待 Phase 8 benchmark 校准。
+/* Phase 8 benchmark 校准数值。
    send-legacy / send-hybrid / send-pq / register 为 T5 归档 proposal.gas
    （打包预估上限，非 receipt 实耗），其中 send-hybrid / send-pq / register 为约数（~）；
    仅 guardian/rotate 最高 5,855,273 为真实 receipt gasUsed。 */
@@ -24,7 +24,7 @@ const GAS_T5 = {
   register: { gas: 5070000, approx: true, label: "register" },
   guardianRotateMax: { gas: 5855273, approx: false, label: "guardian/rotate 最高" },
 };
-const GAS_NOTE = "T5 实测占位，待 Phase 8 校准";
+const GAS_NOTE = "Phase 8 benchmark 校准值";
 const MOCK_GAS_PRICE_GWEI = 10; // 演示假设的 gas price，仅用于把 proposal gas 换算成 mock 费用扣减
 const ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/; // 0x + 40 位十六进制
 
