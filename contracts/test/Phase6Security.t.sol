@@ -266,12 +266,12 @@ contract Phase6SecurityTest is Phase6Operations {
         accountA.approvePQRecovery(request, 0, new bytes(2420));
         vm.prank(relay);
         vm.expectRevert(Recovery.RecoveryNotImplemented.selector);
-        accountA.finalizePQRecovery(request, "");
+        accountA.finalizePQRecovery(request, "", "");
         vm.prank(relay);
         vm.expectRevert(Recovery.RecoveryNotImplemented.selector);
         accountA.approvePQRecovery(request, 255, "");
         vm.expectRevert(Recovery.RecoveryNotImplemented.selector);
-        accountA.finalizePQRecovery(request, new bytes(2420));
+        accountA.finalizePQRecovery(request, "", new bytes(2420));
         assertEq(_stateHash(accountA), beforeState);
         assertEq(_nonce(accountA), 0);
         assertEq(ep.balanceOf(address(accountA)), deposit);

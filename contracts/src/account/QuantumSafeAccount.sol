@@ -215,7 +215,19 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, IRecoveryManager, Reen
         revert RecoveryNotImplemented();
     }
 
-    function finalizePQRecovery(RecoveryRequest calldata, bytes calldata) external pure override {
+    function finalizePQRecovery(RecoveryRequest calldata, bytes calldata, bytes calldata) external pure override {
+        revert RecoveryNotImplemented();
+    }
+
+    function approveRecoveryCancellation(RecoveryCancelRequest calldata, uint8, bytes calldata) external pure override {
+        revert RecoveryNotImplemented();
+    }
+
+    function expireRecovery(RecoveryRequest calldata) external pure override {
+        revert RecoveryNotImplemented();
+    }
+
+    function recoveryState() external pure override returns (uint64, bytes32, uint48, uint48) {
         revert RecoveryNotImplemented();
     }
 

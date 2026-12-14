@@ -327,7 +327,7 @@ def inspect_failures(anvil, label, configuration, checkpoint, reverts):
         request = f"(1,3,{configuration['keyId']},0,0,0,2,{ZERO},0,257,{ZERO},0,0)"
         for name, args, values in (
             ("approvePQRecovery", f"{RECOVERY_REQUEST},uint8,bytes", (request, "0", "0x")),
-            ("finalizePQRecovery", f"{RECOVERY_REQUEST},bytes", (request, "0x")),
+            ("finalizePQRecovery", f"{RECOVERY_REQUEST},bytes,bytes", (request, "0x", "0x")),
         ):
             data = cast("calldata", f"{name}({args})", *values)
             reverts[f"{label}.{name}"] = reject(anvil, account, data, "RecoveryNotImplemented()", "recovery")

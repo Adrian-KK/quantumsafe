@@ -204,7 +204,7 @@ contract Phase6PolicyHandler is Test {
         vm.expectRevert(Recovery.RecoveryNotImplemented.selector);
         account.approvePQRecovery(request, 0, "");
         vm.expectRevert(Recovery.RecoveryNotImplemented.selector);
-        account.finalizePQRecovery(request, "");
+        account.finalizePQRecovery(request, "", "");
         assertEq(_stateHash(), beforeHash);
     }
 
