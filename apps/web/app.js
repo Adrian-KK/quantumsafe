@@ -279,7 +279,7 @@ function refreshStatus(opts = {}) {
       const s = await api("GET", statusPath(), undefined, opts.timeout);
       if (gen !== liveGen) return;
       if (!looksStatus(s)) throw qsErr("BAD_RESPONSE", "status 返回结构无法识别");
-      if (s.deployed && livePhase(s) === "pq") {
+      if (s.deployed) {
         try { s.recovery = await api("GET", "/recovery" + statusPath()); }
         catch (error) { s.recoveryError = error.reason || "恢复状态暂不可用"; }
         if (gen !== liveGen) return;
@@ -639,9 +639,9 @@ function restoreInputs(s) {
 function panelRecovery() {
   const s = live.status;
   const r = s?.recovery;
-  if (!isLive() || !hasLiveAccount() || state.phase !== "pq" || !r) {
+  if (!isLive() || !hasLiveAccount() || !r) {
     const hint = !isLive() ? "仅在真实本地链（live）开放，mock 不展示恢复数据。"
-      : s?.recoveryError || "请先创建账户、配置 3 位 ML-DSA 守护人并迁入 PQ 模式。";
+      : s?.recoveryError || "请先创建账户并配置 3 位 ML-DSA-44 守护人。";
     return `<h2>账户恢复</h2><p class="placeholder-card">${esc(hint)}</p>`;
   }
   const { phase, simulatedLost, recoveryState: queue } = r;
@@ -655,37 +655,47 @@ function panelRecovery() {
     `<button type="button" class="btn ${style}" data-act="recover-${act}" data-off="${off ? 1 : 0}">${text}</button>`;
   const unlock = new Date(queue.executeAfter * 1000).toISOString();
   const pending = queued || ready || phase === "expired";
+  const mode = chainMode(r);
+  const label = { LEGACY: "Legacy", HYBRID: "Hybrid", POST_QUANTUM: "PQ" }[mode];
+  const slotName = { 1: "ECDSA", 2: "ML-DSA" };
+  const target = r.targetSlot ?? (mode === "LEGACY" ? 1 : mode === "POST_QUANTUM" ? 2 : null);
+  const replacement = r.replacementAddress || r.replacementPkHash;
+  const choice = mode === "HYBRID" && !pending && !target;
   const progress = [0, 1, 2].map(i => `<span class="${i < r.approvals ? "approved" : ""}">守护人 #${i}
     ${i < r.approvals ? "✓ 已批准" : "· 未参与"}</span>`).join("");
   return `<section class="recovery" data-recovery-phase="${esc(phase)}">
-    <div class="row"><h2>PQ 账户恢复</h2><span class="tag ${done || ready ? "on" : "wait"}">${esc(labels[phase])}</span></div>
+    <div class="row"><h2>${label} 账户恢复</h2><span class="tag ${done || ready ? "on" : "wait"}">${esc(labels[phase])}</span></div>
     <div class="recovery-card ${done ? "complete" : ""}">
-      ${done ? `<strong class="active-key">新钥匙已启用 · ${keyFp("mldsa")}</strong><p>链上已确认替换，现可使用新钥匙发送。</p>`
+      ${done ? `<strong class="active-key">新 ${slotName[r.finalizedSlot]} 钥匙已启用</strong><p>链上已确认替换，现可使用新钥匙发送。</p>`
         : queued ? `<small>距离解锁 · 按最新区块时间计算</small><time datetime="${unlock}">${clock}</time>
           <p>可执行时间　${unlock.slice(0, 19).replace("T", " ")} UTC</p>`
         : `<strong>${ready ? "时间锁已解除，请确认新钥匙" : phase === "expired" ? "清理过期请求后可重新发起" :
           simulatedLost ? "旧主钥匙已停用" : "通过守护人替换主钥匙"}</strong>`}
-      <div class="recovery-key">当前钥匙 <code>${esc(short(r.pkHash))}</code>
-        ${r.replacementPkHash ? ` → 新钥匙 <code>${esc(short(r.replacementPkHash))}</code>` : ""}
-      </div>
+      ${mode !== "POST_QUANTUM" ? `<div class="recovery-key">当前 ECDSA 地址 <code title="${esc(r.ecdsaSigner)}">${esc(short(r.ecdsaSigner))}</code></div>` : ""}
+      ${mode !== "LEGACY" ? `<div class="recovery-key">当前 ML-DSA 公钥哈希 <code title="${esc(r.pkHash)}">${esc(short(r.pkHash))}</code></div>` : ""}
+      ${replacement ? `<div class="recovery-key">新 ${slotName[target]} ${target === 1 ? "地址" : "公钥哈希"} <code title="${esc(replacement)}">${esc(short(replacement))}</code></div>` : ""}
     </div>
+    ${choice ? `<label class="field">选择要替换的钥匙
+      <select id="recoverySlot"><option value="">请选择一把钥匙</option>
+        <option value="1">替换 ECDSA 钥匙</option><option value="2">替换 ML-DSA 钥匙</option>
+      </select></label>` : target && !done ? `<p>恢复目标 · ${slotName[target]} 钥匙</p>` : ""}
     <h3>守护人批准　${num(r.approvals)} / 3 <small>须 2 人同意</small></h3>
-    <div class="votes">${pending && !r.replacementPkHash ? "外部请求已达到批准门限，本地没有对应的替换钥匙。" : progress}</div>
+    <div class="votes">${pending && !replacement ? "外部请求已达到批准门限，本地没有对应的替换钥匙。" : progress}</div>
     <p><small>恢复 nonce ${num(queue.recoveryNonce)}　策略版本 ${num(r.policyEpoch)}　钥匙版本 ${num(r.keyVersion)}</small></p>
     ${simulatedLost ? '<p class="warn">模拟丢失中，发送和管理已暂停。</p>' : ""}
     ${!r.guardiansRecorded ? '<p class="warn">未记录匹配的守护人，请在同一签名会话中通过演示配置 3 位守护人。</p>' : ""}
     <div class="row">
       ${pending ? `${queued ? button("time-warp", "快进本地链时间", false, "btn-sun") : ""}
-        ${phase === "expired" ? button("expire", "清理过期请求", !r.replacementPkHash, "")
-          : button("finalize", "完成恢复", !ready || !r.replacementPkHash, "")}
-        ${button("cancel", "守护人取消", !r.guardiansRecorded)}`
+        ${phase === "expired" ? button("expire", "清理过期请求", !replacement, "")
+          : button("finalize", "完成恢复", !ready || !replacement, "")}
+        ${button("cancel", "守护人取消", !replacement || !r.guardiansRecorded)}`
         : `${done ? '<button type="button" class="btn btn-sun" data-tab="send">用新钥匙发送</button>' : ""}
           ${button("simulate-lost", "模拟丢失主钥匙", simulatedLost || !r.guardiansRecorded)}
           ${button("start", phase === "collecting" ? "继续收集批准" : "发起恢复", !r.guardiansRecorded, done ? "btn-ghost" : "")}`}
     </div>
     <div class="recovery-note">真实默认等待期为 48 小时。快进仅改变本地 Anvil 链时间，影响该链全部账户。
       模拟丢失只让本地桥拒绝旧主钥匙签名，私钥并未擦除。<br>
-      演示由同一临时签名服务扮演主钥匙、全部守护人和新钥匙。实际使用时，各守护人应独立操作并在本地签名。
+      所有模式都需要 3 位 ML-DSA-44 守护人。演示中，临时签名服务保管全部 ML-DSA 钥匙，ECDSA 钥匙保存在本地密钥库。实际使用时，守护人应独立签名。
       有效安全强度 = min(主钥匙策略, Guardian 门限方案)。</div>
   </section>`;
 }
@@ -994,7 +1004,17 @@ function liveAct(act, el) {
     const labels = { "simulate-lost": "模拟丢失主钥匙", start: "发起恢复", "time-warp": "快进本地链时间",
       finalize: "启用新钥匙", cancel: "取消恢复", expire: "清理过期请求" };
     const body = op === "time-warp" ? { seconds: s.recovery.recoveryState.executeAfter - s.recovery.now + 1 } : {};
-    if (op === "finalize" && !confirm(`确认启用新钥匙 ${short(s.recovery.replacementPkHash)}？旧钥匙将失效。`)) return true;
+    if (op === "start" && chainMode(s.recovery) === "HYBRID") {
+      const slot = s.recovery.targetSlot ?? Number($("#recoverySlot")?.value);
+      if (slot !== 1 && slot !== 2) {
+        $("#recoverySlot")?.focus();
+        alert("请选择要替换的 ECDSA 或 ML-DSA 钥匙。");
+        return true;
+      }
+      body.slot = slot;
+    }
+    const replacement = s.recovery.replacementAddress || s.recovery.replacementPkHash;
+    if (op === "finalize" && !confirm(`确认启用新钥匙 ${short(replacement)}？旧钥匙将失效。`)) return true;
     runOp({ op, path: "/recovery/" + op, cn: labels[op], body });
     return true;
   }

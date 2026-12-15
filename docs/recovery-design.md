@@ -7,9 +7,11 @@
 [ADR-014](adr/ADR-014.md) covers Legacy, Hybrid and PQ recovery in ABI v2.
 The PQ in the relay names is historical. Selectors, static tuples and version 1
 digests are unchanged. The contract, SDK and gas-only relayer support all modes.
-The structured signer, bridge and web recovery demo support PQ only. Legacy and
-Hybrid require external signatures. Slot 1 needs a signer that signs the raw
-digest without a personal-message prefix.
+The live web demo and bridge support the same three modes. The daemon signs
+ML-DSA-44 guardian votes in every mode and replacement proofs only for slot 2.
+For slot 1 the bridge loads the replacement by address from the local CLI
+keystore, signs the queued recovery digest without a personal-message prefix
+and verifies the recovered address before submitting the proof.
 
 Configure **three distinct ML-DSA-44 guardians before losing a main key**.
 An empty slot or ECDSA guardian blocks recovery in every mode. Reconfigure using
@@ -141,10 +143,10 @@ returns `RecoveryDigestMismatch` and an early matching finalize returns
 
 ### Guardian cancellation digest
 
-For local PQ signing, supply the original public `queuedRequest` alongside
+For guardian cancellation in any mode, supply the original public `queuedRequest` alongside
 `cancelRequest`. The signer recomputes its 17-word commitment and checks the
 mode and nonce. It rejects the current and replacement key handles for both
-guardian actions. Only the replacement handle may sign the replacement PoP.
+guardian actions. Only the matching replacement handle can sign a slot 2 PoP.
 The extra preimage stays off chain. The guardian cancellation digest still uses
 13 words. A change to an ECDSA guardian in Legacy or Hybrid blocks guardian
 cancellation and invalidates finalization. The current policy can cancel, or

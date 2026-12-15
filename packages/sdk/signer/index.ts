@@ -197,11 +197,12 @@ export class PQCSignerClient {
     const body = input(() => structuredClone(value));
     const digest = input(() => {
       if (Object.keys(body).length !== (body.kind === "guardian-cancel" ? 4 : 3)) throw new TypeError();
-      // The local signer has ML-DSA handles only. Keep its recovery policy PQ-only.
-      if ((body.kind === "guardian-cancel" ? body.cancelRequest : body.request).mode !== 3) throw new TypeError();
+      // Guardian votes always use ML-DSA. Slot 1 possession is proved locally.
+      if (body.kind === "replacement-pop" && body.request.targetSlot !== 2) throw new TypeError();
       switch (body.kind) {
         case "guardian-cancel":
-          if (body.queuedRequest.mode !== 3 || body.queuedRequest.recoveryNonce !== body.cancelRequest.recoveryNonce ||
+          if (body.queuedRequest.mode !== body.cancelRequest.mode ||
+            body.queuedRequest.recoveryNonce !== body.cancelRequest.recoveryNonce ||
             recoveryDigest(body.context, body.queuedRequest).toString("hex") !== body.cancelRequest.queuedRecoveryDigest) {
             throw new TypeError();
           }

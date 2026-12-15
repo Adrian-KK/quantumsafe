@@ -7,7 +7,7 @@ import { secp256k1 } from "@noble/curves/secp256k1.js";
 import { SignerError } from "../../packages/sdk/signer/index.ts";
 import { recoveryContext, recoveryDigest } from "../../packages/sdk/recovery/index.ts";
 import type { RecoveryRequest } from "../../packages/sdk/recovery/index.ts";
-import { decodeHex } from "../../packages/sdk/signer/digest.ts";
+import { decodeHex, keccak } from "../../packages/sdk/signer/digest.ts";
 import { createLocalEcdsaSigner } from "../../packages/sdk/wallet/index.ts";
 import { bytes, hex, quantity, rpcQuantity, uint } from "../../packages/sdk/userop/abi.ts";
 import type { RpcHex } from "../../packages/sdk/types/index.ts";
@@ -18,6 +18,9 @@ export const profileFields = [
   "account", "storageMode", "chainId", "entryPoint", "factory", "validator",
   "mldsaKeyHandle", "mldsaPkHash", "ecdsaAddress",
 ] as const;
+
+type PendingRecovery = { request: RecoveryRequest; approvals: number } &
+  ({ keyHandle: string } | { ecdsaAddress: RpcHex });
 
 export interface Profile {
   account: RpcHex;
@@ -30,7 +33,7 @@ export interface Profile {
   mldsaPkHash: RpcHex;
   ecdsaAddress: RpcHex;
   guardianKeys?: ({ keyHandle: string; pkHash: RpcHex } | null)[];
-  pendingRecovery?: { keyHandle: string; request: RecoveryRequest; approvals: number };
+  pendingRecovery?: PendingRecovery;
 }
 
 export class CliError extends Error {
@@ -142,7 +145,8 @@ async function protectWindowsKeystore(newFile?: string) {
     if (!systemRoot) throw new Error();
     await promisify(execFile)(join(systemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe"),
       ["-NoProfile", "-NonInteractive", "-Command", restrictWindowsKeystore], {
-        windowsHide: true, timeout: 30_000, env,
+        // Allow the full owner-only ACL pass to finish under local proof-generation load.
+        windowsHide: true, timeout: 120_000, env,
       });
   } catch {
     throw new CliError("KEYSTORE_PERMISSIONS", "Could not set owner-only Windows permissions on the local test keystore.");
@@ -196,10 +200,19 @@ export function parseProfile(value: unknown): Profile {
     });
   }
   if ("pendingRecovery" in p) {
-    const pending = p.pendingRecovery as NonNullable<Profile["pendingRecovery"]>;
-    if (Object.keys(pending).length !== 3 || ![0, 1, 2].includes(pending.approvals)) throw new TypeError("Pending recovery");
-    recoveryDigest(recoveryContext({ ...profile, chainId: quantity(profile.chainId) }), pending.request);
-    profile.pendingRecovery = { keyHandle: handle(pending.keyHandle), request: pending.request, approvals: pending.approvals };
+    const pending = p.pendingRecovery as PendingRecovery;
+    if (!pending || typeof pending !== "object" || Array.isArray(pending) || Object.keys(pending).length !== 3 ||
+        !Object.hasOwn(pending, "request") || !Object.hasOwn(pending, "approvals") ||
+        ![0, 1, 2].includes(pending.approvals)) throw new TypeError("Pending recovery");
+    const { request, approvals } = pending;
+    recoveryDigest(recoveryContext({ ...profile, chainId: quantity(profile.chainId) }), request);
+    if (request.targetSlot === 1 && "ecdsaAddress" in pending && Object.hasOwn(pending, "ecdsaAddress")) {
+      const ecdsaAddress = address(pending.ecdsaAddress);
+      if (keccak(bytes(ecdsaAddress, 20)).toString("hex") !== request.newKeyHash) throw new TypeError("Replacement address");
+      profile.pendingRecovery = { ecdsaAddress, request, approvals };
+    } else if (request.targetSlot === 2 && "keyHandle" in pending && Object.hasOwn(pending, "keyHandle")) {
+      profile.pendingRecovery = { keyHandle: handle(pending.keyHandle), request, approvals };
+    } else throw new TypeError("Replacement binding");
   }
   return profile;
 }

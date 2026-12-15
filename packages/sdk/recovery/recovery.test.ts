@@ -249,12 +249,45 @@ test("real daemon confirms and signs all three kinds, rejects wrong PoP handle a
       assert.equal(await send(extra), 422);
     }
     for (const v of vectors.slice(6)) {
-      if (!("request" in v)) continue;
-      assert.equal(await send({ request: v.request }), 422);
-      await assert.rejects(client.signRecovery(guardian.keyHandle, {
-        kind: "guardian-approve", context: v.context, request: v.request,
-      }), { code: "invalid_fields" });
+      if ("request" in v && v.request.targetSlot === 1) {
+        assert.equal(await send({ kind: "replacement-pop", context: v.context, request: v.request }), 422);
+      }
     }
     assert.equal(await send({ message: "x".repeat(65536) }), 413);
   } finally { await daemon.stop(); }
+});
+
+test("guardian signatures cover Legacy and both Hybrid slots, daemon PoP covers only ML-DSA", async t => {
+  const daemon = await startDaemon();
+  t.after(() => daemon.stop());
+  const client = new PQCSignerClient(daemon.host, daemon.tokenFile);
+  const guardian = await client.createKey();
+  const replacement = await client.createKey();
+  for (const i of [6, 8, 10]) {
+    const approval = vectors[i]!, cancellation = vectors[i + 1]!;
+    assert("request" in approval && "cancelRequest" in cancellation);
+    const { request, context } = approval;
+    const veto = { kind: "guardian-cancel", context, queuedRequest: request,
+      cancelRequest: cancellation.cancelRequest } as const;
+    const vote = await client.signRecovery(guardian.keyHandle, { kind: "guardian-approve", context, request });
+    const cancel = await client.signRecovery(guardian.keyHandle, veto);
+    for (const [signature, vector] of [[vote, approval], [cancel, cancellation]] as const) {
+      assert.equal(hex(signature.digest), "0x" + vector.digest);
+      assert.ok(await client.verify(guardian.publicKey, signature.digest, signature.signature));
+    }
+    if (request.mode === 2) {
+      await assert.rejects(client.signRecovery(guardian.keyHandle, { ...veto,
+        cancelRequest: { ...veto.cancelRequest, mode: 3 } }), { code: "invalid_fields" });
+    }
+    const pop = { kind: "replacement-pop", context,
+      request: { ...request, newKeyHash: hex(replacement.pkHash).slice(2) } } as const;
+    if (request.targetSlot === 1) {
+      // A matching handle must not turn an ECDSA request into a daemon PoP.
+      const offline = new PQCSignerClient("127.0.0.1:1", "unused");
+      await assert.rejects(offline.signRecovery(replacement.keyHandle, pop), { code: "invalid_fields" });
+    } else {
+      const signed = await client.signRecovery(replacement.keyHandle, pop);
+      assert.ok(await client.verify(replacement.publicKey, signed.digest, signed.signature));
+    }
+  }
 });

@@ -10,6 +10,7 @@ import type { TestContext } from "node:test";
 import { RpcTransportError } from "../../packages/sdk/bundler/index.ts";
 import { snapshot, zeroAddress } from "../../packages/sdk/migration/fixtures.test-helper.ts";
 import { buildRecoveryRequest, encodeRecoveryState, recoveryContext, recoveryDigest } from "../../packages/sdk/recovery/index.ts";
+import { keccak } from "../../packages/sdk/signer/digest.ts";
 import { hex, word, ZERO_WORD } from "../../packages/sdk/userop/abi.ts";
 import { PQCSignerClient, SignerError } from "../../packages/sdk/signer/index.ts";
 import { ML_DSA_44 } from "../../packages/sdk/types/index.ts";
@@ -238,14 +239,22 @@ test("recovery routes require tokens and reject extra fields before any RPC", as
   for (const seconds of [undefined, null, 0, -1, 0.5, "1", 2592002]) {
     assert.equal((await post("/recovery/time-warp", { seconds })).status, 400);
   }
+  for (const slot of [null, 0, 3, 1.5, "1", true, [2]]) {
+    const result = await post("/recovery/start", { slot });
+    assert.equal(result.status, 400);
+    assert.equal(JSON.parse(result.text).code, "INVALID_SLOT");
+  }
+  assert.equal((await post("/recovery/finalize", { slot: 1 })).status, 400);
   assert.deepEqual(calls, []);
   assert.equal((await call("/recovery/status?profile=alice")).status, 200);
   for (const action of ["start", "finalize", "cancel", "expire"]) {
     assert.equal((await post("/recovery/" + action)).status, 200);
   }
   assert.equal((await post("/recovery/time-warp", { seconds: 172801 })).status, 200);
-  assert.deepEqual(calls, [["alice"], ["demo", "start", undefined], ["demo", "finalize", undefined],
-    ["demo", "cancel", undefined], ["demo", "expire", undefined], ["demo", "time-warp", 172801]]);
+  assert.equal((await post("/recovery/start", { slot: 2 })).status, 200);
+  assert.deepEqual(calls, [["alice"], ["demo", "start", undefined, undefined], ["demo", "finalize", undefined],
+    ["demo", "cancel", undefined], ["demo", "expire", undefined], ["demo", "time-warp", 172801],
+    ["demo", "start", undefined, 2]]);
 });
 
 test("loss applies in queue order to this profile's send and management only", async t => {
@@ -309,6 +318,95 @@ test("legacy profiles stay readable, recovery bindings are strict and stay out o
   actions.create = async () => ({ ...bound, pendingRecovery: { keyHandle: key.keyHandle } });
   const { text } = await post("/account/create");
   assert.doesNotMatch(text, /guardianKeys|pendingRecovery|keyHandle/i);
+});
+
+test("mode-specific slot selection precedes signing and status publishes only the matching identity", async t => {
+  const { deps, post, call } = await fixture(t);
+  const chain = new Chain("http://127.0.0.1:8545", "http://127.0.0.1:3000");
+  const actions = new Actions(chain);
+  const state = { recoveryNonce: 0n, queuedDigest: ZERO_WORD, executeAfter: 0, queuedValidUntil: 0 };
+  const replacement = Buffer.alloc(20, 0x77);
+  const ecdsaAddress = hex(replacement);
+  const keyHandle = "34".repeat(16);
+  for (const [mode, slot, invalid, label] of [[1, 1, 2, "LEGACY"], [2, 1, undefined, "HYBRID"],
+    [2, 2, undefined, "HYBRID"], [3, 2, 1, "POST_QUANTUM"]] as const) {
+    const wallet = snapshot(mode, mode === 3 ? zeroAddress : to, hex(word(42)), 1n, mode !== 1);
+    const profile = parseProfile({ account: wallet.account, entryPoint: wallet.entryPoint, chainId: "0x7a69",
+      factory: to, validator: to, storageMode: "B", ecdsaAddress: to, mldsaPkHash: wallet.registry.publicKeyHash,
+      mldsaKeyHandle: "12".repeat(16) });
+    actions.profile = async () => profile;
+    chain.read = async () => wallet;
+    chain.rpc.call = async (method, args) => {
+      if (method === "eth_getBlockByHash") return { timestamp: "0x2" };
+      assert.equal(method, "eth_call");
+      return (args[0] as { data: string }).data === encodeRecoveryState() ? hex(Buffer.alloc(128)) : hex(word(172800));
+    };
+    deps.recovery = createRecovery(actions);
+    const rejected = await post("/recovery/start", { slot: invalid });
+    assert.equal(rejected.status, 400);
+    assert.equal(JSON.parse(rejected.text).code, "INVALID_SLOT");
+    const allowed = await post("/recovery/start", mode === 2 ? { slot } : {});
+    assert.equal(JSON.parse(allowed.text).code, "GUARDIANS_NOT_RECORDED");
+    const idle = JSON.parse((await call("/recovery/status")).text);
+    assert.equal(idle.mode, label);
+    assert.equal(idle.targetSlot, null);
+    assert.equal(idle.replacementHash, null);
+    const replacementHash = slot === 1 ? hex(keccak(replacement)) : hex(word(43));
+    const request = buildRecoveryRequest(wallet, state, replacementHash, { validAfter: 1, validUntil: 500000 }, 1, 172800, slot);
+    const base = { request, approvals: 1 };
+    const pending = slot === 1 ? { ...base, ecdsaAddress } : { ...base, keyHandle };
+    const parse = (pendingRecovery: unknown) => parseProfile({ ...profile, pendingRecovery }).pendingRecovery;
+    assert.deepEqual(parse(pending), pending);
+    for (const bad of [null, base, { ...base, keyHandle, ecdsaAddress }, { ...pending, extra: true },
+      { ...pending, approvals: 1.5 }, { ...pending, approvals: 3 }, slot === 1 ? { ...base, keyHandle } : { ...base, ecdsaAddress },
+      slot === 1 ? { ...base, ecdsaAddress: to } : { ...base, keyHandle: "00" }]) {
+      assert.throws(() => parse(bad));
+    }
+    profile.pendingRecovery = pending;
+    const { text } = await call("/recovery/status");
+    assert.doesNotMatch(text, /keyHandle|pendingRecovery|guardianKeys/iu);
+    const status = JSON.parse(text);
+    assert.equal(status.phase, "collecting");
+    assert.equal(status.mode, label);
+    assert.equal(status.targetSlot, slot);
+    assert.equal(status.replacementHash, replacementHash);
+    assert.equal(status.replacementAddress, slot === 1 ? ecdsaAddress : null);
+    assert.equal(status.replacementPkHash, slot === 2 ? replacementHash : null);
+  }
+});
+
+test("finalize retry keeps the pending binding and loss flag if the other slot changed", async () => {
+  const chain = new Chain("http://127.0.0.1:8545", "http://127.0.0.1:3000");
+  const actions = new Actions(chain);
+  const replacement = Buffer.alloc(20, 0x77);
+  const state = { recoveryNonce: 0n, queuedDigest: ZERO_WORD, executeAfter: 0, queuedValidUntil: 0 };
+  // Simulate a consumed queue after a disconnected submission. Even a registered
+  // but inactive Legacy candidate must survive an ECDSA recovery unchanged.
+  chain.rpc.call = async (method, args) => {
+    if (method === "eth_getBlockByHash") return { timestamp: "0x2" };
+    assert.equal(method, "eth_call");
+    return (args[0] as { data: string }).data === encodeRecoveryState()
+      ? hex(Buffer.concat([word(1), Buffer.alloc(96)])) : hex(word(172800));
+  };
+  for (const [mode, slot] of [[1, 1], [2, 1], [2, 2]] as const) {
+    const wallet = snapshot(mode, to, hex(word(42)), 1n);
+    const request = buildRecoveryRequest(wallet, state, slot === 1 ? hex(keccak(replacement)) : hex(word(43)),
+      { validAfter: 1, validUntil: 500000 }, 1, 172800, slot);
+    const binding = slot === 1 ? { ecdsaAddress: hex(replacement) } : { keyHandle: "34".repeat(16) };
+    const profile = parseProfile({ account: wallet.account, entryPoint: wallet.entryPoint, chainId: "0x7a69",
+      factory: to, validator: to, storageMode: "B", ecdsaAddress: to, mldsaPkHash: wallet.registry.publicKeyHash,
+      mldsaKeyHandle: "12".repeat(16), pendingRecovery: { ...binding, request, approvals: 2 } });
+    const before = structuredClone(profile);
+    actions.profile = async () => profile;
+    chain.read = async () => ({ ...wallet, registry: { ...wallet.registry, policyEpoch: wallet.registry.policyEpoch + 1n,
+      ecdsaSigner: hex(replacement), publicKeyHash: hex(word(43)), keyVersion: slot === 1 ? 1n : 2n } });
+    const recovery = createRecovery(actions);
+    const name = "retry-" + randomBytes(8).toString("hex");
+    await recovery.mutate(name, "simulate-lost");
+    await assert.rejects(recovery.mutate(name, "finalize"), { code: "RECOVERY_UNCONFIRMED" });
+    assert.deepEqual(profile, before);
+    assert.ok(recovery.isLost(name));
+  }
 });
 
 test("missing guardians and an unconfirmed finalize leave the lost key blocked and unmodified", async t => {

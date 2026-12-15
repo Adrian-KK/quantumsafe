@@ -17,7 +17,7 @@ type Dependencies = {
   actions: Intent;
   recovery: {
     status(name: string): Promise<unknown>;
-    mutate(name: string, action: RecoveryAction, seconds?: number): Promise<unknown>;
+    mutate(name: string, action: RecoveryAction, seconds?: number, slot?: 1 | 2): Promise<unknown>;
     isLost(name: string): boolean;
   };
   assertBundler: () => Promise<void>;
@@ -32,7 +32,7 @@ const fields = {
   "/rotate": ["algorithm"],
   "/register": [],
   "/migrate": ["expectedMode"],
-  "/recovery/start": [],
+  "/recovery/start": ["slot"],
   "/recovery/finalize": [],
   "/recovery/cancel": [],
   "/recovery/expire": [],
@@ -73,7 +73,14 @@ function mutation({ actions, recovery }: Dependencies, route: Route, body: Recor
   const name = profile(body.profile);
   const { mode = "B", deploy = true, to, valueWei, index, algorithm = "ml-dsa-44" } = body;
   switch (route) {
-    case "/recovery/start": case "/recovery/finalize": case "/recovery/cancel":
+    case "/recovery/start": {
+      const { slot } = body;
+      if (slot !== undefined && slot !== 1 && slot !== 2) {
+        throw new CliError("INVALID_SLOT", "Recovery slot must be the integer 1 or 2.");
+      }
+      return () => recovery.mutate(name, "start", undefined, slot);
+    }
+    case "/recovery/finalize": case "/recovery/cancel":
     case "/recovery/expire": case "/recovery/simulate-lost": case "/recovery/time-warp": {
       const seconds = body.seconds;
       if (route === "/recovery/time-warp" && (typeof seconds !== "number" || !Number.isSafeInteger(seconds) ||
@@ -171,7 +178,7 @@ function httpStatus(code: string) {
 
 function json(res: ServerResponse, status: number, value: unknown) {
   const data = JSON.stringify(value, (key, v: unknown) =>
-    ["mldsaKeyHandle", "guardianKeys", "pendingRecovery"].includes(key) ? undefined :
+    ["mldsaKeyHandle", "keyHandle", "guardianKeys", "pendingRecovery"].includes(key) ? undefined :
       typeof v === "bigint" ? v.toString() : v);
   res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
   res.end(data);

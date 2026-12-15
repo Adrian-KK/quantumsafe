@@ -123,12 +123,8 @@ fn valid_snapshot(version: u8, mode: u8, id: Hex<32>, set: Hex<8>) -> bool {
 
 impl RecoverySign {
     pub fn prepare(self) -> Result<Prepared, InvalidDigestFields> {
-        // This daemon only owns ML-DSA handles. Do not widen its structured signing policy.
-        let mode = match &self {
-            Self::GuardianApprove(a) | Self::ReplacementPop(a) => a.request.mode,
-            Self::GuardianCancel(c) => c.cancel_request.mode,
-        };
-        if mode != 3 {
+        // Guardians use ML-DSA in every mode. Only slot 2 can prove possession here.
+        if matches!(&self, Self::ReplacementPop(a) if a.request.target_slot != 2) {
             return Err(InvalidDigestFields);
         }
         self.encode_fields()
@@ -270,22 +266,20 @@ mod tests {
             let expected = v["digest"].clone();
             let value = body(v);
             let input: RecoverySign = serde_json::from_value(value.clone()).unwrap();
-            let prepared = input.encode_fields().unwrap();
-            let signer: RecoverySign = serde_json::from_value(value.clone()).unwrap();
-            let request = value.get("request").unwrap_or(&value["cancelRequest"]);
-            if request["mode"] == 3 {
-                assert_eq!(signer.prepare().unwrap().digest, prepared.digest);
-            } else {
-                assert!(signer.prepare().is_err());
-                if value.get("request").is_some() {
-                    let mut pop = value;
-                    pop["kind"] = json!("replacement-pop");
-                    assert!(
-                        serde_json::from_value::<RecoverySign>(pop)
-                            .unwrap()
-                            .prepare()
-                            .is_err()
-                    );
+            let prepared = input.prepare().unwrap();
+            if let Some(request) = value.get("request") {
+                let mldsa = request["targetSlot"] == 2;
+                let mut pop = value;
+                pop["kind"] = json!("replacement-pop");
+                let result = serde_json::from_value::<RecoverySign>(pop)
+                    .unwrap()
+                    .prepare();
+                if mldsa {
+                    let proof = result.unwrap();
+                    assert_eq!(proof.digest, prepared.digest);
+                    assert!(proof.allows(&hex::encode(proof.replacement.0)));
+                } else {
+                    assert!(result.is_err());
                 }
             }
             assert_eq!(hex::encode(prepared.digest), expected);
@@ -363,7 +357,7 @@ mod tests {
             ("newAlgorithm", json!(1)),
             ("newKeyHash", json!("00".repeat(32))),
             ("targetSlot", json!(1)),
-            ("mode", json!(2)),
+            ("mode", json!(4)),
             ("recoveryNonce", json!("00")),
             ("message", json!("x")),
         ] {

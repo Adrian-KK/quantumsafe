@@ -5,12 +5,14 @@ import {
   buildRecoveryCancelRequest, buildRecoveryRequest, decodeRecoveryState, encodeRecoveryState,
   recoveryContext, recoveryDigest,
 } from "../../packages/sdk/recovery/index.ts";
+import { keccak } from "../../packages/sdk/signer/digest.ts";
+import { recoverEcdsaAddress } from "../../packages/sdk/wallet/index.ts";
 import { Mode } from "../../packages/sdk/types/index.ts";
 import type { RpcHex } from "../../packages/sdk/types/index.ts";
 import { bigEndian, bytes, hex, quantity, rpcQuantity, ZERO_WORD } from "../../packages/sdk/userop/abi.ts";
 import type { Actions } from "../cli/actions.ts";
 import { calldata, publicStatus } from "../cli/chain.ts";
-import { CliError, hash, saveProfile } from "../cli/local.ts";
+import { CliError, hash, saveProfile, withEcdsa } from "../cli/local.ts";
 import { gasAccount } from "../relayer/gas.ts";
 import { createRelay, RelayError } from "../relayer/relay.ts";
 
@@ -21,11 +23,21 @@ function requireState(ok: unknown, code: string, message: string): asserts ok {
   if (!ok) throw new CliError(code, message);
 }
 
+function recoverySlot(mode: Mode, slot?: 1 | 2) {
+  if (mode === Mode.Hybrid) {
+    requireState(slot === 1 || slot === 2, "INVALID_SLOT", "Hybrid recovery requires slot 1 (ECDSA) or 2 (ML-DSA).");
+    return slot;
+  }
+  const target = mode === Mode.Legacy ? 1 : 2;
+  requireState(slot === undefined || slot === target, "INVALID_SLOT", `This mode requires recovery slot ${target}.`);
+  return target;
+}
+
 export function createRecovery(actions: Actions) {
   const { chain } = actions;
   const { rpc } = chain;
   const lost = new Set<string>();
-  const finalized = new Map<string, RpcHex>();
+  const finalized = new Map<string, { slot: 1 | 2; identity: RpcHex }>();
   // The demo Anvil starts with --accounts 0. Unlock only this random gas address
   // during a relay submission, without importing a wallet or signer credential.
   const gas = gasAccount(hex(randomBytes(20)), undefined);
@@ -71,25 +83,32 @@ export function createRecovery(actions: Actions) {
     const collecting = pending && !queued && BigInt("0x" + pending.request.recoveryNonce) === state.recoveryNonce &&
       pending.request.policyEpoch === current.policyEpoch.toString(16).padStart(16, "0") &&
       pending.request.validUntil >= now + recoveryDelay + day;
+    const last = finalized.get(name);
+    const active = last && last.identity === (last.slot === 1 ? current.ecdsaSigner : current.pkHash);
+    const replacement = matches || collecting ? pending : undefined;
+    const replacementHash = replacement ? "0x" + replacement.request.newKeyHash : null;
     const phase = queued ? now > state.queuedValidUntil ? "expired" : now >= state.executeAfter ? "ready" : "queued"
-      : collecting ? "collecting" : finalized.get(name) === current.pkHash ? "finalized" : "idle";
+      : collecting ? "collecting" : active ? "finalized" : "idle";
     const status = {
       profile: name, ...current, derivedKeyId: snapshot.derivedKeyId, recoveryState: state, now, recoveryDelay,
       phase, simulatedLost: lost.has(name), guardiansRecorded: Boolean(recorded),
       approvals: queued || phase === "finalized" ? 2 : collecting ? pending.approvals : 0,
-      replacementPkHash: matches || collecting ? "0x" + pending!.request.newKeyHash : null,
+      targetSlot: replacement?.request.targetSlot ?? null, replacementHash,
+      finalizedSlot: phase === "finalized" ? last?.slot : null,
+      replacementAddress: replacement && "ecdsaAddress" in replacement ? replacement.ecdsaAddress : null,
+      replacementPkHash: replacement?.request.targetSlot === 2 ? replacementHash : null,
     };
     return { profile, account, snapshot, context, state, queued, matches, status };
   }
 
-  async function mutate(name: string, action: RecoveryAction, seconds?: number) {
+  async function mutate(name: string, action: RecoveryAction, seconds?: number, slot?: 1 | 2) {
     if (action === "time-warp") {
       await chain.assertLocal();
       requireState(seconds && Number.isSafeInteger(seconds) && seconds > 0 && seconds <= 30 * day + 1,
         "INVALID_SECONDS", "Choose a positive whole number of seconds up to 30 days plus one second.");
     }
     const { profile, account, snapshot, context, state, queued, matches, status } = await read(name);
-    requireState(snapshot.registry.mode === Mode.PostQuantum, "POLICY_MODE", "The recovery demo requires post-quantum mode.");
+    const target = action === "start" ? recoverySlot(snapshot.registry.mode, slot) : undefined;
     const { now, recoveryDelay } = status;
     const txHashes: RpcHex[] = [];
     const preparation: RpcHex[] = [];
@@ -113,17 +132,25 @@ export function createRecovery(actions: Actions) {
         requireState(matches, "RECOVERY_MISSING", "Guardian signing requires the matching queued recovery request.");
       } else {
         if (!pending || status.phase !== "collecting") {
-          const key = await signer.createKey();
-          const request = buildRecoveryRequest(snapshot, state, hex(key.pkHash), window, now, recoveryDelay);
-          pending = profile.pendingRecovery = { keyHandle: key.keyHandle, request, approvals: 0 };
+          const binding = target === 1
+            ? { ecdsaAddress: await withEcdsa({ generate: true }, async key => key.address) }
+            : await signer.createKey();
+          const newHash = "ecdsaAddress" in binding ? hex(keccak(bytes(binding.ecdsaAddress, 20))) : hex(binding.pkHash);
+          const request = buildRecoveryRequest(snapshot, state, newHash, window, now, recoveryDelay, target);
+          pending = profile.pendingRecovery = "ecdsaAddress" in binding
+            ? { ecdsaAddress: binding.ecdsaAddress, request, approvals: 0 }
+            : { keyHandle: binding.keyHandle, request, approvals: 0 };
           await saveProfile(name, profile);
         }
-        const key = await signer.getKey(pending.keyHandle);
-        requireState(hex(key.pkHash) === "0x" + pending.request.newKeyHash, "MLDSA_MISMATCH", "Replacement key mismatch.");
-        // A/T registration is public. A wallet EXECUTE would require the lost key.
-        for (const part of await chain.missingAT(snapshot.mldsaKeyFactory, hex(key.pkHash))) {
-          const receipt = await chain.setupTx(snapshot.mldsaKeyFactory, encodeRegisterAT(part, hex(key.publicKey)));
-          preparation.push(hash(receipt.transactionHash));
+        requireState(pending.request.targetSlot === target, "INVALID_SLOT", "Continue with the pending recovery slot.");
+        if ("keyHandle" in pending) {
+          const key = await signer.getKey(pending.keyHandle);
+          requireState(hex(key.pkHash) === "0x" + pending.request.newKeyHash, "MLDSA_MISMATCH", "Replacement key mismatch.");
+          // A/T registration is public. A wallet EXECUTE would require the lost key.
+          for (const part of await chain.missingAT(snapshot.mldsaKeyFactory, hex(key.pkHash))) {
+            const receipt = await chain.setupTx(snapshot.mldsaKeyFactory, encodeRegisterAT(part, hex(key.publicKey)));
+            preparation.push(hash(receipt.transactionHash));
+          }
         }
       }
       for (let guardianIndex = cancelRequest ? 0 : pending!.approvals; guardianIndex < 2; guardianIndex++) {
@@ -149,16 +176,28 @@ export function createRecovery(actions: Actions) {
     } else {
       requireState(pending && (matches || (!queued && action === "finalize")), "RECOVERY_MISSING",
         "No matching recovery request in this profile. Check the account and signer session.");
-      const { request, keyHandle } = pending;
+      const { request } = pending;
       if (action === "expire") {
         txHashes.push(await submit("expire", { account, request }));
       } else if (queued) {
         requireState(now >= state.executeAfter, "RECOVERY_TOO_EARLY", "The recovery timelock is still active.");
         requireState(now <= state.queuedValidUntil, "RECOVERY_EXPIRED", "Expire this request and start again.");
-        const signer = actions.requireSigner();
-        const key = await signer.getKey(keyHandle);
-        const pop = await signer.signRecovery(keyHandle, { kind: "replacement-pop", context, request });
-        txHashes.push(await submit("finalize", { account, request, newKeyMaterial: hex(key.publicKey), newKeyPoP: hex(pop.signature) }));
+        let newKeyMaterial: RpcHex, newKeyPoP: RpcHex;
+        if ("ecdsaAddress" in pending) {
+          newKeyMaterial = pending.ecdsaAddress;
+          const digest = recoveryDigest(context, request);
+          const pop = await withEcdsa({ expected: newKeyMaterial }, async key => key.signDigest(digest));
+          requireState(recoverEcdsaAddress(digest, pop) === newKeyMaterial, "ECDSA_MISMATCH", "Replacement proof mismatch.");
+          newKeyPoP = hex(pop);
+        } else {
+          const signer = actions.requireSigner();
+          const key = await signer.getKey(pending.keyHandle);
+          requireState(hex(key.pkHash) === "0x" + request.newKeyHash, "MLDSA_MISMATCH", "Replacement key mismatch.");
+          const pop = await signer.signRecovery(pending.keyHandle, { kind: "replacement-pop", context, request });
+          newKeyMaterial = hex(key.publicKey);
+          newKeyPoP = hex(pop.signature);
+        }
+        txHashes.push(await submit("finalize", { account, request, newKeyMaterial, newKeyPoP }));
       }
     }
 
@@ -169,21 +208,38 @@ export function createRecovery(actions: Actions) {
       requireState(!after.queued && after.state.recoveryNonce === nonce + 1n,
         "RECOVERY_UNCONFIRMED", "The chain has not consumed this recovery request.");
       if (action === "finalize") {
-        const { request, keyHandle } = pending!;
+        const { request } = pending!;
         const key = after.snapshot.registry;
-        requireState(key.ready && key.mode === Mode.PostQuantum && key.publicKeyHash === "0x" + request.newKeyHash &&
-          key.keyId === after.snapshot.derivedKeyId && key.keyId === "0x" + request.activeKeyId &&
-          key.policyEpoch === BigInt("0x" + request.policyEpoch) + 1n &&
-          key.keyVersion === BigInt("0x" + request.expectedPQKeyVersion) + 1n,
-          "RECOVERY_UNCONFIRMED", "Replacement key and policy have not been confirmed.");
-        profile.mldsaKeyHandle = keyHandle;
-        profile.mldsaPkHash = key.publicKeyHash;
+        const previous = snapshot.registry;
+        const version = BigInt("0x" + request.expectedPQKeyVersion);
+        const confirmed = (ok: boolean) => requireState(ok, "RECOVERY_UNCONFIRMED",
+          "Replacement key and policy have not been confirmed.");
+        confirmed(key.mode === request.mode && key.policyEpoch === BigInt("0x" + request.policyEpoch) + 1n);
+        if ("ecdsaAddress" in pending!) {
+          // Legacy may have an inactive registered candidate even though activeKeyId is zero.
+          const expectedId = version === 0n ? ZERO_WORD : after.snapshot.derivedKeyId;
+          const expectedHash = version === 0n ? ZERO_WORD : profile.mldsaPkHash;
+          confirmed(key.ecdsaSigner === pending.ecdsaAddress && key.keyVersion === version &&
+            key.keyId === expectedId && key.publicKeyHash === expectedHash &&
+            (request.mode === Mode.Legacy || key.keyId === "0x" + request.activeKeyId) &&
+            (!queued || (key.keyId === previous.keyId && key.publicKeyHash === previous.publicKeyHash &&
+              key.keyVersion === previous.keyVersion)));
+          profile.ecdsaAddress = pending.ecdsaAddress;
+        } else {
+          confirmed(key.ready && key.publicKeyHash === "0x" + request.newKeyHash &&
+            key.keyId === after.snapshot.derivedKeyId && key.keyId === "0x" + request.activeKeyId &&
+            key.keyVersion === version + 1n && (request.mode !== Mode.Hybrid ||
+              (key.ecdsaSigner === profile.ecdsaAddress && (!queued || key.ecdsaSigner === previous.ecdsaSigner))));
+          profile.mldsaKeyHandle = pending!.keyHandle;
+          profile.mldsaPkHash = key.publicKeyHash;
+        }
       }
       delete profile.pendingRecovery;
       await saveProfile(name, profile);
       if (action === "finalize") {
         lost.delete(name);
-        finalized.set(name, profile.mldsaPkHash);
+        const slot = pending!.request.targetSlot;
+        finalized.set(name, { slot, identity: slot === 1 ? profile.ecdsaAddress : profile.mldsaPkHash });
       } else finalized.delete(name);
     }
     return { ...(await read(name)).status, txHashes, preparation };
