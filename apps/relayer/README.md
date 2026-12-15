@@ -55,7 +55,7 @@ The bundled structured signer supports PQ recovery only. For Legacy and Hybrid o
 For PQ, sign separately via `PQCSignerClient.signRecovery(keyHandle, input)` on the operator's machine. The signer accepts `POST /v1/sign/recovery` with keyHandle plus the following input fields.
 
 - Use `{ kind: "guardian-approve", context, request }` or `{ kind: "replacement-pop", context, request }` for the same Recover.v1 digest. Replacement PoP checks the selected key hash.
-- Use `{ kind: "guardian-cancel", context, cancelRequest }` for RecoverCancel.v1.
+- Use `{ kind: "guardian-cancel", context, cancelRequest, queuedRequest }` for RecoverCancel.v1. Supply the original public recovery request to the signer so it can authenticate both excluded hashes against the queued digest. Both guardian actions reject current and replacement handles. The relay payload stays unchanged.
 - Build context with `recoveryContext(snapshot)`. The chain ID is 64 hex digits, account and EntryPoint are 40 each, lowercase without prefixes. Check the network, account, nonce, replacement or queued digest, and window before submitting. Send only the public result to the relayer. The relayer reads the chain and account's EntryPoint itself.
 
 ### Results and retries
@@ -66,7 +66,7 @@ Status returns `{ recoveryState, phase }` using the latest block timestamp and a
 
 Use one writer per gas EOA and a consistent RPC view of pending transactions. The local key serializes nonce selection through broadcast. A lost response can leave dispatch uncertain, and a stale pending nonce can be reused by a different request. Pause other submissions on that EOA and reconcile pending transactions and receipts on the same node before retrying.
 
-The in-memory index uses account, action, reconstructed digest and guardian index when applicable. Repeats return the first mined result, including a revert and its original state snapshot. Use GET for fresh state. A receipt timeout or failed refresh retains the transaction hash. Resubmitting resumes the lookup. If the broadcast response is lost, `broadcast_unknown` blocks automatic resubmission for that key. Inspect chain history before restarting. Restarting loses the index. Chain state and receipts are authoritative, including after a reorg.
+The in-memory index uses account, action, reconstructed digest and guardian index when applicable. Confirmed successes return the cached result. Use GET for fresh state. Receipt timeouts and failed refreshes retain the hash for lookup without rebroadcast. After a mined revert or `broadcast_unknown`, an explicit retry simulates again and submits only if that succeeds. A lost response can still mean a pending transaction, so reconcile first to avoid duplicate gas spend. The index holds 1,024 submissions. It evicts the oldest settled entry first and returns HTTP 503 (`submission_capacity`) when all slots are pending or uncertain. Restarting loses the index. Chain state and receipts are authoritative, including after a reorg.
 
 ### Direct-call escape path
 

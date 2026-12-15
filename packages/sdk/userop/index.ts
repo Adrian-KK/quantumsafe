@@ -138,6 +138,7 @@ export type ManagementOperation =
   | { operation: 2; fromMode: number; toMode: number; targetKeyId: RpcHex; targetKeyVersion: bigint;
       targetKeyHash: RpcHex; guardianSetVersion: bigint; newKeyPoP: RpcHex }
   | { operation: 3; targetSlot: number; currentKeyHash: RpcHex; expectedPQKeyVersion: bigint } & NewKeyMaterial
+  | { operation: 5; queuedDigest: RpcHex; recoveryNonce: bigint }
   | { operation: 4; expectedGuardianSetVersion: bigint; guardianIndex: number } & NewKeyMaterial;
 
 function keyFields(algorithm: number, hash: RpcHex, material: RpcHex, proof: RpcHex) {
@@ -171,6 +172,8 @@ function managementPayload(op: ManagementOperation): Buffer {
         !(op.targetSlot === 2 && op.newAlgorithm === ML_DSA_44)) throw new TypeError("Invalid rotation slot");
       return tuple(word(op.targetSlot, 8), bytes(op.currentKeyHash, 32), word(op.expectedPQKeyVersion, 64),
         ...keyFields(op.newAlgorithm, op.newKeyHash, op.newKeyMaterial, op.newKeyPoP));
+    case Operation.RecoveryCancel:
+      return tuple(bytes(op.queuedDigest, 32), word(op.recoveryNonce, 64));
     case Operation.GuardianConfig:
       return tuple(word(op.expectedGuardianSetVersion, 64), word(op.guardianIndex, 8),
         ...keyFields(op.newAlgorithm, op.newKeyHash, op.newKeyMaterial, op.newKeyPoP));

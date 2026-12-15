@@ -29,5 +29,7 @@ test("digest constructors reject incompatible fields", () => {
   assert.throws(() => encodeUserOp({ ...phase2.userOp.request, validUntil: 1 }), TypeError);
   assert.throws(() => encodeUserOp({ ...phase2.userOp.request, validAfter: 2 ** 48 }), TypeError);
   assert.throws(() => encodeUserOp({ ...phase2.userOp.request, chainId: "abcd" }), TypeError);
-  assert.throws(() => encodePoP({ ...phase2.pops[0]!.request, operation: 0 as never }), TypeError);
+  for (const operation of [0, 5]) {
+    assert.throws(() => encodePoP({ ...phase2.pops[0]!.request, operation: operation as never }), TypeError);
+  }
 });

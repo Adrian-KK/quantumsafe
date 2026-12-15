@@ -1,19 +1,19 @@
 {
-  "accountCreationSha256": "b68fda319608c1c287ad7d2206e848d8501132812ac52f7beaf22052e13375e5",
+  "accountCreationSha256": "40561f97891cd1718ba22e5b6d839db120fcbdd0244c84d3f01eb3d56c662e30",
   "fixtures": {
     "contracts/test/fixtures/phase4-pop.json": {
-      "sha256": "9d6171bf26f58544c123354d3e8ab0a72012b4d66fb96c84aad8eb294c000b88",
+      "sha256": "8affee36cf1edad0fc84d73988fcdff03c9179aa0c5729e4b0cfd0bf2a02069d",
       "vectors": 4,
       "publicFieldsOnly": true
     },
     "contracts/test/fixtures/phase5-userops.json": {
-      "sha256": "10f26191fcdc921c4c7a5dc1f9db3d49e5e840531ac03b5a226bc17f27368cc1",
+      "sha256": "5d4ced39264066ac95fc13868ad24c4e1ff52f3e26470d48bc3ef4b9e8554235",
       "vectors": 40,
       "publicFieldsOnly": true
     },
     "contracts/test/fixtures/phase6-migration.json": {
       "status": "generated",
-      "sha256": "2e959d30923b92f3a7a1dc2478389da3996cc8fca42ba7ed6f838561a0f6b98b",
+      "sha256": "dd47e09062e20624c169e78728613ae63d88d3816bfa55786378532ecf3bef80",
       "vectors": 72,
       "publicFieldsOnly": true
     }
@@ -59,24 +59,24 @@
       "migrateWrongPoPEpoch": {
         "operation": 2,
         "epoch": 2,
-        "digest": "0xbad2756d07695df8b87785e58a18d984c05d55b5ccae659d78c187f11aba06e0"
+        "digest": "0x7f2d27c83db075ea695e0cba9f20c0a118a33aa4268316bde899f9e3d7ee2112"
       },
       "migrateWrongPoPDomain": {
         "operation": 1,
         "epoch": 3,
-        "digest": "0xc5242c04b0caa7e57234095c245424cc8654207c0b2380a8f96a1ddcd36c1ee3"
+        "digest": "0xd2c76788dee10518a981e4ea96cb751c26ca79e1db829908c29a2177492ab095"
       }
     },
     "B": {
       "migrateWrongPoPEpoch": {
         "operation": 2,
         "epoch": 2,
-        "digest": "0xec454e8685265a85e69dfcbd6c7d6e4e8c8e59a9b7a55f0e88dbe4c1055f37b4"
+        "digest": "0xd8173f118fe6768393f349215e8a5fc37cb7b602b4005f53f37234adb169e6e9"
       },
       "migrateWrongPoPDomain": {
         "operation": 1,
         "epoch": 3,
-        "digest": "0xe3a1bf1768768647fe3058c0c1edc30895959f6ba49ce68c86dffcd1c9b7b1bc"
+        "digest": "0x2c8d21fe35bbc4062cc52f0927ee7981b742565532bc6e59d732ee3c7c2a2b5a"
       }
     }
   },

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.30;
 
+import {ManagementCodec as M} from "../src/codec/ManagementCodec.sol";
+import {KeyRegistryStorage as Keys} from "../src/registry/KeyRegistryStorage.sol";
 import {StorageMode, LEGACY, HYBRID, PQ} from "../src/registry/AccountPolicy.sol";
 import {RecoveryFixture} from "./helpers/RecoveryFixture.sol";
 import {IRecoveryManager as R} from "../src/recovery/IRecoveryManager.sol";
@@ -10,13 +12,16 @@ import {IRecoveryManager as R} from "../src/recovery/IRecoveryManager.sol";
 contract RecoveryHandler is RecoveryFixture {
     R.RecoveryRequest private pending;
     uint64 private nonce;
-    uint64 private completed;
+    uint64 private epoch = 8;
+    uint64 private version = 1;
+    uint64 private guardianVersion = 3;
+    uint256 private owner = OWNER_KEY;
     uint48 private earliest;
     uint8 private first;
     uint8 private veto;
 
     bool private competitorVoted;
-    uint8 private immutable mode;
+    uint8 private mode;
     address private signer;
     bytes32 private pqHash;
 
@@ -36,13 +41,101 @@ contract RecoveryHandler is RecoveryFixture {
         veto = 0;
     }
 
+    function _changePolicy(uint8 choice, uint8 i) private {
+        Keys.State memory s = account.registryState();
+        if (choice == 12) {
+            bytes memory key = _key(2000 + epoch);
+            bytes32 hash = keccak256(key);
+            bytes32 pop = keccak256(
+                abi.encode(
+                    keccak256("QuantumSafe.GuardianConfig.v1.PoP"),
+                    block.chainid,
+                    address(account),
+                    hash,
+                    bytes32(uint256(i)),
+                    guardianVersion,
+                    epoch
+                )
+            );
+            _execute(
+                _signedOp(
+                    M.GUARDIAN_CONFIG, abi.encode(guardianVersion, i, M.MLDSA_44, hash, key, _sig(hash, pop)), owner
+                )
+            );
+            ++guardianVersion;
+        } else if (mode != PQ) {
+            bytes memory proof;
+            if (mode == LEGACY) {
+                bytes32 pop = keccak256(
+                    abi.encode(
+                        keccak256("QuantumSafe.Migrate.v1.PoP"),
+                        block.chainid,
+                        address(account),
+                        pqHash,
+                        s.keyId,
+                        version,
+                        epoch
+                    )
+                );
+                proof = _sig(pqHash, pop);
+            }
+            _execute(
+                _signedOp(
+                    M.MIGRATE, abi.encode(mode, mode + 1, s.keyId, version, pqHash, guardianVersion, proof), owner
+                )
+            );
+            ++mode;
+            if (mode == PQ) {
+                target = 2;
+                signer = address(0);
+            }
+        } else {
+            bytes memory key = _key(3000 + epoch);
+            bytes32 hash = keccak256(key);
+            bytes32 pop = keccak256(
+                abi.encode(
+                    keccak256("QuantumSafe.Rotate.v1.PoP"),
+                    block.chainid,
+                    address(account),
+                    hash,
+                    s.keyId,
+                    version,
+                    epoch
+                )
+            );
+            _execute(_op(M.ROTATE, abi.encode(uint8(2), pqHash, version, M.MLDSA_44, hash, key, _sig(hash, pop))));
+            pqHash = hash;
+            ++version;
+        }
+        ++epoch;
+        // Cancellation uses the current guardian snapshot, even on a stale queue.
+        veto = 0;
+        if (earliest == 0) _reset();
+    }
+
     function step(uint8 action, uint8 index) external {
         R.RecoveryRequest memory r = pending;
         uint8 i = index % 3;
-        uint8 choice = action % 11;
+        uint8 choice = action % 14;
         bool active = block.timestamp <= r.validUntil;
         bool queued = earliest != 0;
-        if (choice < 4) {
+        if (choice >= 12) {
+            _changePolicy(choice, i);
+        } else if (choice == 11) {
+            if (queued) {
+                _execute(_signedOp(M.RECOVERY_CANCEL, abi.encode(_digest(r), nonce), owner));
+                ++nonce;
+                _reset();
+            }
+        } else if (r.policyEpoch != epoch && (choice < 4 || choice == 6 || choice == 10)) {
+            if (choice == 10) r.newKeyHash = keccak256(_material(r.targetSlot, uint256(nonce) + 1000));
+            _reject(
+                choice == 6 ? _finishWith(r, uint256(nonce) + 11) : _vote(r, i),
+                !active
+                    ? R.InvalidRecoveryWindow.selector
+                    : mode != r.mode ? R.RecoveryModeMismatch.selector : R.RecoverySnapshotMismatch.selector
+            );
+        } else if (choice < 4) {
             bool enough = first == 0 || block.timestamp + 3 days <= r.validUntil;
             if (queued || !active || first == i + 1 || !enough) {
                 _reject(
@@ -75,9 +168,14 @@ contract RecoveryHandler is RecoveryFixture {
                 );
             } else {
                 _send(data);
-                if (target == 1) signer = vm.addr(uint256(nonce) + 11);
-                else pqHash = r.newKeyHash;
-                ++completed;
+                if (target == 1) {
+                    owner = uint256(nonce) + 11;
+                    signer = vm.addr(owner);
+                } else {
+                    pqHash = r.newKeyHash;
+                    ++version;
+                }
+                ++epoch;
                 ++nonce;
                 _reset();
             }
@@ -140,8 +238,9 @@ contract RecoveryHandler is RecoveryFixture {
         assertEq(account.registryState().mode, mode);
         assertEq(account.registryState().ecdsaSigner, signer);
         assertEq(account.registryState().publicKeyHash, pqHash);
-        assertEq(account.registryState().policyEpoch, 8 + completed);
-        assertEq(account.registryState().keyVersion, target == 1 ? 1 : 1 + completed);
+        assertEq(account.registryState().policyEpoch, epoch);
+        assertEq(account.registryState().keyVersion, version);
+        assertEq(account.guardianSetVersion(), guardianVersion);
         assertEq(account.registryState().keyId, account.derivedKeyId());
     }
 }
@@ -163,8 +262,8 @@ contract Phase9RecoveryInvariantTest is RecoveryInvariant {
         _setupHandler(PQ, 2);
     }
 
-    /// forge-config: default.invariant.runs = 256
-    /// forge-config: default.invariant.depth = 32
+    /// forge-config: default.invariant.runs = 512
+    /// forge-config: default.invariant.depth = 48
     /// forge-config: default.invariant.fail-on-revert = true
     function invariant_ThresholdClockAndSingleConsumption() public view {
         handler.checkModel();
@@ -176,8 +275,8 @@ contract Phase9RecoveryInvariantLegacyTest is RecoveryInvariant {
         _setupHandler(LEGACY, 1);
     }
 
-    /// forge-config: default.invariant.runs = 256
-    /// forge-config: default.invariant.depth = 32
+    /// forge-config: default.invariant.runs = 512
+    /// forge-config: default.invariant.depth = 48
     /// forge-config: default.invariant.fail-on-revert = true
     function invariant_ThresholdClockAndSingleConsumption() public view {
         handler.checkModel();
@@ -189,8 +288,8 @@ contract Phase9RecoveryInvariantHybridECDSATest is RecoveryInvariant {
         _setupHandler(HYBRID, 1);
     }
 
-    /// forge-config: default.invariant.runs = 256
-    /// forge-config: default.invariant.depth = 32
+    /// forge-config: default.invariant.runs = 512
+    /// forge-config: default.invariant.depth = 48
     /// forge-config: default.invariant.fail-on-revert = true
     function invariant_ThresholdClockAndSingleConsumption() public view {
         handler.checkModel();
@@ -202,8 +301,8 @@ contract Phase9RecoveryInvariantHybridPQTest is RecoveryInvariant {
         _setupHandler(HYBRID, 2);
     }
 
-    /// forge-config: default.invariant.runs = 256
-    /// forge-config: default.invariant.depth = 32
+    /// forge-config: default.invariant.runs = 512
+    /// forge-config: default.invariant.depth = 48
     /// forge-config: default.invariant.fail-on-revert = true
     function invariant_ThresholdClockAndSingleConsumption() public view {
         handler.checkModel();

@@ -27,8 +27,9 @@ library RecoveryStorage {
         }
     }
 
+    /// @dev Inclusive 24 hours to 29 days. Reserve one day of the 30-day request window.
     function checkDelay(uint48 delay) internal pure {
-        if (delay < 1 days || delay > 30 days) revert IRecoveryManager.InvalidRecoveryDelay();
+        if (delay < 1 days || delay > 29 days) revert IRecoveryManager.InvalidRecoveryDelay();
     }
 
     function requireQueue(State storage s, bytes32 digest, uint64 nonce) internal view {

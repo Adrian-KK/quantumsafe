@@ -340,9 +340,7 @@ fn dispatch(
                 .prepare()
                 .map_err(|_| INVALID_FIELDS)?;
             let handle = KeyHandle::parse(&input.key_handle)?;
-            if let Some(hash) = input.replacement
-                && store.get(handle)?.pk_hash != hash.to_string()
-            {
+            if !input.allows(&store.get(handle)?.pk_hash) {
                 return Err(Issue::new(
                     StatusCode::UNPROCESSABLE_ENTITY,
                     "key_hash_mismatch",

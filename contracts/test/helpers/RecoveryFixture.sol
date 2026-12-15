@@ -225,7 +225,7 @@ abstract contract RecoveryFixture is Test {
         assembly ("memory-safe") { mcopy(add(result, 32), add(data, 36), size) }
     }
 
-    function _rejectAs(address sender, bytes memory data, bytes4 reason) internal {
+    function _rejectAs(address sender, bytes memory data, bytes4 reason) internal returns (uint256 used) {
         bytes32 digest;
         bytes32 cancellation;
         // Only the first four bytes identify a call or revert.
@@ -248,7 +248,9 @@ abstract contract RecoveryFixture is Test {
         bytes32 beforeHash = _snapshot(digest, cancellation);
         vm.recordLogs();
         if (sender != address(this)) vm.prank(sender);
+        uint256 start = gasleft();
         (bool ok, bytes memory ret) = address(account).call(data);
+        used = start - gasleft();
         assertFalse(ok);
         if (reason == 0) {
             // Solidity's dispatcher rejects truncated tuples and unknown selectors with empty data.
@@ -268,6 +270,14 @@ abstract contract RecoveryFixture is Test {
     }
 
     function _op(uint8 operation, bytes memory payload) internal view returns (PackedUserOperation memory op) {
+        return _signedOp(operation, payload, OWNER_KEY);
+    }
+
+    function _signedOp(uint8 operation, bytes memory payload, uint256 owner)
+        internal
+        view
+        returns (PackedUserOperation memory op)
+    {
         Keys.State memory s = account.registryState();
         op = Ops.make(address(account), 0, address(9), 0, "");
         bytes32 id = s.mode == LEGACY ? bytes32(0) : s.keyId;
@@ -275,7 +285,7 @@ abstract contract RecoveryFixture is Test {
         Sig.Envelope memory env = Sig.Envelope(1, s.mode, id, s.policyEpoch, 0, 0, "", "");
         bytes32 h =
             Sig.signingDigest(M.domain(operation), block.chainid, address(account), EP, keccak256(op.callData), env);
-        if (s.mode != PQ) env.ecdsaSignature = _ecdsa(OWNER_KEY, h);
+        if (s.mode != PQ) env.ecdsaSignature = _ecdsa(owner, h);
         if (s.mode != LEGACY) env.mldsaSignature = _sig(s.publicKeyHash, h);
         op.signature = abi.encode(env);
     }

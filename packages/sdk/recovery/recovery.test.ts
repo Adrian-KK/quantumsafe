@@ -5,6 +5,8 @@ import { createServer, request as post } from "node:http";
 import { join } from "node:path";
 import { test } from "node:test";
 import { snapshot, zeroAddress } from "../migration/fixtures.test-helper.ts";
+import { Operation } from "../types/index.ts";
+import { encodeManagementCall, signingDigest } from "../userop/index.ts";
 import { keccak } from "../signer/digest.ts";
 import { PQCSignerClient } from "../signer/index.ts";
 import { startDaemon } from "../signer/test-daemon.ts";
@@ -63,13 +65,16 @@ test("snapshot builders use recovery nonce, current guardians and exact delay bo
   const day = 86400;
   const w = { validAfter: 0, validUntil: 30 * day };
   assert.equal(sdk.recoveryContext(s).chainId, context.chainId);
+  sdk.validateRecoveryWindow(w, 0, day);
   const r = sdk.buildRecoveryRequest(s, state, hex(word(43)), w, 0, 29 * day);
   assert.equal(r.recoveryNonce, "0".repeat(16));
   assert.equal(sdk.buildRecoveryCancelRequest(s, state, w).queuedRecoveryDigest, state.queuedDigest.slice(2));
   assert.throws(() => sdk.buildRecoveryRequest(s, state, s.guardians[1].pkHash, w, 0, day), sdk.RecoveryError);
-  for (const [time, delay] of [[1, 29 * day], [0, 30 * day], [-1, day], [0, day - 1]] as const) {
-    assert.throws(() => sdk.validateRecoveryWindow(w, time, delay), sdk.RecoveryError);
+  for (const delay of [day - 1, 29 * day + 1, 30 * day]) {
+    assert.throws(() => sdk.validateRecoveryWindow(w, 0, delay), { field: "recoveryDelay" });
   }
+  assert.throws(() => sdk.validateRecoveryWindow(w, 1, 29 * day), { field: "queueTime" });
+  assert.throws(() => sdk.validateRecoveryWindow(w, -1, day), { field: "queueTime" });
 });
 
 test("all mode snapshots bind the correct key and PQ version with three independent ML-DSA guardians", () => {
@@ -193,11 +198,32 @@ test("real daemon confirms and signs all three kinds, rejects wrong PoP handle a
   try {
     const client = new PQCSignerClient(daemon.host, daemon.tokenFile);
     const guardian = await client.createKey();
+    const vector = JSON.parse(readFileSync(new URL(
+      "../../../contracts/test/fixtures/phase9s-userop.json", import.meta.url), "utf8"));
+    const header = { expectedMode: 3, expectedEpoch: 8n, expectedKeyId: hex(Buffer.from(vector.request.keyId, "hex")) };
+    const operation = { operation: Operation.RecoveryCancel, queuedDigest: hex(word(123)), recoveryNonce: 0n } as const;
+    assert.equal(encodeManagementCall(header, operation), vector.callData);
+    assert.throws(() => encodeManagementCall(header, { ...operation, recoveryNonce: 1n << 64n }));
+    assert.equal(hex(signingDigest(vector.request)), vector.digest);
+    assert.ok(await client.verify(bytes(vector.publicKey), bytes(vector.digest), bytes(vector.signature)));
+    const policy = await client.signUserOp(guardian.keyHandle, vector.request);
+    assert.equal(hex(policy.digest), vector.digest);
+    assert.ok(await client.verify(guardian.publicKey, policy.digest, policy.signature));
     const replacement = await client.createKey();
-    const r = { ...request, newKeyHash: Buffer.from(replacement.pkHash).toString("hex") };
+    const current = await client.createKey();
+    const r = { ...request, currentKeyHash: Buffer.from(current.pkHash).toString("hex"), newKeyHash: Buffer.from(replacement.pkHash).toString("hex") };
     const vote = await client.signRecovery(guardian.keyHandle, { kind: "guardian-approve", context, request: r });
     const pop = await client.signRecovery(replacement.keyHandle, { kind: "replacement-pop", context, request: r });
-    const cancel = await client.signRecovery(guardian.keyHandle, { kind: "guardian-cancel", context, cancelRequest });
+    const veto = { kind: "guardian-cancel", context, queuedRequest: r,
+      cancelRequest: { ...cancelRequest, queuedRecoveryDigest: Buffer.from(vote.digest).toString("hex") } } as const;
+    const cancel = await client.signRecovery(guardian.keyHandle, veto);
+    for (const { keyHandle } of [current, replacement]) {
+      await assert.rejects(client.signRecovery(keyHandle, { kind: "guardian-approve", context, request: r }),
+        { code: "key_hash_mismatch" });
+      await assert.rejects(client.signRecovery(keyHandle, veto), { code: "key_hash_mismatch" });
+    }
+    await assert.rejects(client.signRecovery(guardian.keyHandle, { ...veto, queuedRequest: request }),
+      { code: "invalid_fields" });
     assert.deepEqual(vote.digest, pop.digest);
     assert.notDeepEqual(vote.digest, cancel.digest);
     for (const [result, key] of [[vote, guardian], [pop, replacement], [cancel, guardian]] as const) {

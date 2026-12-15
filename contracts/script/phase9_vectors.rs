@@ -38,6 +38,45 @@ fn main() {
     let ep = word(0x1007);
     let start = word(86400);
     let end = word(8 * 86400);
+    if std::env::args().nth(1).as_deref() == Some("--extended") {
+        // Public Anvil-style fixture signers vm.addr(10) and vm.addr(11).
+        let owner = hash(&hex::decode("4cceba2d7d2b4fdce4304d3e09a1fea9fbeb1528").unwrap());
+        let next = hash(&hex::decode("3da8d322cb2435da26e9c9fee670f9fb7fe74e49").unwrap());
+        let case = |mode, slot, replacement| {
+            let d = digest(&[
+                hash(b"QuantumSafe.Recover.v1"),
+                chain,
+                account,
+                ep,
+                word(1),
+                word(mode),
+                if mode == 1 { word(0) } else { id },
+                word(8),
+                word(3),
+                word(0),
+                word(slot),
+                if slot == 1 { owner } else { main },
+                word(1),
+                word(if slot == 1 { 1 } else { 0x101 }),
+                replacement,
+                start,
+                end,
+            ]);
+            let mut fields =
+                json!({"digest":hexword(d), "approve0":sign(1,d), "approve1":sign(2,d)});
+            if replacement == new {
+                fields["pop"] = json!(sign(4, d));
+            }
+            fields
+        };
+        let result = json!({
+            "keys": public.iter().map(hexword).collect::<Vec<_>>(),
+            "legacy":case(1,1,next), "hybridECDSA":case(2,1,next), "hybridPQ":case(2,2,new),
+            "zero":case(3,2,hash(&[0;1312])),
+        });
+        println!("{}", serde_json::to_string_pretty(&result).unwrap());
+        return;
+    }
     let recovery = digest(&[
         hash(b"QuantumSafe.Recover.v1"),
         chain,

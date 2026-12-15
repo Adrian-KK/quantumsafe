@@ -6,12 +6,13 @@ use crate::crypto::{Digest, keccak256};
 
 pub(crate) mod recovery;
 
-pub const DOMAINS: [&str; 5] = [
+pub const DOMAINS: [&str; 6] = [
     "QuantumSafe.UserOp.v1",
     "QuantumSafe.Register.v1",
     "QuantumSafe.Migrate.v1",
     "QuantumSafe.Rotate.v1",
     "QuantumSafe.GuardianConfig.v1",
+    "QuantumSafe.RecoveryCancel.v1",
 ];
 pub const POP_DOMAINS: [&str; 4] = [
     "QuantumSafe.Register.v1.PoP",
@@ -169,6 +170,26 @@ mod tests {
     use serde_json::Value;
 
     #[test]
+    fn policy_cancel_matches_daemon_and_solidity() {
+        let v: Value = serde_json::from_str(include_str!(
+            "../../../contracts/test/fixtures/phase9s-userop.json"
+        ))
+        .unwrap();
+        let mut op: UserOpRequest = serde_json::from_value(v["request"].clone()).unwrap();
+        let digest = op.digest().unwrap();
+        assert_eq!(format!("0x{}", hex::encode(digest)), v["digest"]);
+        let raw = |key: &str| hex::decode(&v[key].as_str().unwrap()[2..]).unwrap();
+        assert!(crate::crypto::verify(
+            &raw("publicKey").try_into().unwrap(),
+            &digest,
+            &raw("signature").try_into().unwrap()
+        ));
+        op.operation = 6;
+        assert!(op.digest().is_err());
+        assert_eq!(POP_DOMAINS.len(), 4);
+    }
+
+    #[test]
     fn reconciles_phase2_codec_vectors() {
         let fixture: Value =
             serde_json::from_str(include_str!("../tests/fixtures/phase2-digests.json")).unwrap();
@@ -215,7 +236,9 @@ mod tests {
         }
         let mut request: PopRequest =
             serde_json::from_value(fixture["pops"][0]["request"].clone()).unwrap();
-        request.operation = 0;
-        assert!(request.digest().is_err());
+        for operation in [0, 5] {
+            request.operation = operation;
+            assert!(request.digest().is_err());
+        }
     }
 }

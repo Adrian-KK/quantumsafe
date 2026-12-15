@@ -24,7 +24,7 @@ Use the same origin as the page. All API calls require `x-qs-token`. POST reques
 | POST /recovery/start | `{}` | Prepare a replacement and collect votes 0 and 1, returning the queue deadline and transaction hashes |
 | POST /recovery/time-warp | `{"seconds":172801}` | Increase local chain time and mine a block, integer range 1–2592001 |
 | POST /recovery/finalize | `{}` | Submit public material and replacement PoP, then verify and bind the new main key |
-| POST /recovery/cancel | `{}` | Cancel using two current guardians |
+| POST /recovery/cancel | `{}` | Cancel using two current guardians and the matching pending request from this profile |
 | POST /recovery/expire | `{}` | Clear after the signed deadline using the original request |
 
 Migration requires the source mode. A missing or invalid value returns 400 `INVALID_REQUEST`. Inside the mutation queue, the bridge checks deployment and current mode before migrating. An undeployed account returns 409 `ACCOUNT_NOT_DEPLOYED`. A stale tab returns 409 `MODE_MISMATCH`. Refresh status before choosing the next action.

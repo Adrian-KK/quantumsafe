@@ -87,7 +87,7 @@ function windowWords(w: Window) {
 /** queueTime is the expected block timestamp of the second distinct approval. */
 export function validateRecoveryWindow(w: Window, queueTime: number, delay: number): number {
   windowWords(w);
-  check(u48(delay) && delay >= day && delay <= 30 * day, "recoveryDelay");
+  check(u48(delay) && delay >= day && delay <= 29 * day, "recoveryDelay");
   check(u48(queueTime) && queueTime >= w.validAfter && w.validUntil >= queueTime + delay + day, "queueTime");
   return queueTime + delay;
 }

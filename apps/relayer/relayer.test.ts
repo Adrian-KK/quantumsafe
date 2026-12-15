@@ -9,6 +9,7 @@ import { RpcError } from "../../packages/sdk/bundler/transport.ts";
 import { keccak } from "../../packages/sdk/signer/digest.ts";
 import { hex, rpcQuantity, selector, word } from "../../packages/sdk/userop/abi.ts";
 import { configuration, createRelayer } from "./index.ts";
+import { createRelay } from "./relay.ts";
 import { gasAccount } from "./gas.ts";
 import type { Transaction } from "./gas.ts";
 
@@ -34,6 +35,8 @@ class FakeRpc {
   active = 0;
   maxActive = 0;
   loseReceipt = false;
+  loseBroadcast = false;
+  latency = 20;
   async call(method: string, params: readonly unknown[]): Promise<unknown> {
     this.calls.push(method);
     switch (method) {
@@ -59,10 +62,11 @@ class FakeRpc {
       case "eth_sendTransaction":
       case "eth_sendRawTransaction":
         this.sent.push(params[0]);
+        if (this.loseBroadcast) throw new Error("network");
         return hex(word(this.sent.length));
       case "eth_getTransactionReceipt":
         if (this.loseReceipt) { this.loseReceipt = false; throw new Error("network"); }
-        await delay(20);
+        if (this.latency) await delay(this.latency);
         --this.active;
         return { transactionHash: params[0], status: this.mined ? "0x1" : "0x0" };
       default: throw new Error("Unknown RPC method");
@@ -111,15 +115,55 @@ test("concurrent duplicate votes submit exactly the simulated gas-capped transac
   assert.equal(rpc.simulations[0]?.gas, rpcQuantity(4500000n));
 });
 
-test("post-simulation revert refreshes chain state and caches the honest result", async t => {
+test("mined revert refreshes state and retries against the current chain", async t => {
   const { rpc, call } = await setup(t);
   rpc.mined = false;
   rpc.queue = false;
   const a = await call("expire", { account, request });
   assert.equal(a.body.status, "reverted");
   assert.equal(a.body.recoveryState.executeAfter, 0);
-  assert.deepEqual(await call("expire", { account, request }), a);
+  rpc.revert = true;
+  assert.equal((await call("expire", { account, request })).http, 409);
   assert.equal(rpc.sent.length, 1);
+  rpc.revert = false;
+  rpc.mined = rpc.queue = true;
+  assert.equal((await call("expire", { account, request })).body.status, "success");
+  assert.equal(rpc.sent.length, 2);
+  assert.equal(rpc.simulations.length, 3);
+});
+
+test("unknown broadcast retries only after a fresh successful simulation", async t => {
+  const { rpc, call } = await setup(t);
+  rpc.loseBroadcast = true;
+  assert.equal((await call("approve", vote)).body.error.code, "broadcast_unknown");
+  rpc.revert = true;
+  assert.equal((await call("approve", vote)).body.error.code, "simulation_failed");
+  assert.equal(rpc.sent.length, 1);
+  rpc.loseBroadcast = rpc.revert = false;
+  assert.equal((await call("approve", vote)).body.status, "success");
+  assert.equal(rpc.sent.length, 2);
+  assert.equal(rpc.simulations.length, 3);
+});
+
+test("capacity evicts oldest settled only, preserves pending hashes and fails closed when full", async () => {
+  const rpc = new FakeRpc();
+  rpc.latency = 0;
+  const relay = createRelay({ rpc, gas: gasAccount(from, undefined), gasLimit: 4500000n, allow: new Set() });
+  const attempt = (n: number) => relay.mutate("expire", {
+    account, request: { ...request, recoveryNonce: n.toString(16).padStart(16, "0") },
+  });
+  rpc.loseReceipt = true;
+  await assert.rejects(attempt(0), { message: "refresh_failed" });
+  for (let i = 1; i <= 1024; i++) await attempt(i);
+  assert.equal((await attempt(2)).txHash, hex(word(3)));
+  assert.equal((await attempt(1)).txHash, hex(word(1026)));
+  assert.equal((await attempt(0)).txHash, hex(word(1)));
+  rpc.loseBroadcast = true;
+  for (let i = 2000; i < 3024; i++) await assert.rejects(attempt(i), { message: "broadcast_unknown" });
+  await assert.rejects(attempt(3024), { message: "submission_capacity", status: 503 });
+  rpc.loseBroadcast = false;
+  assert.equal((await attempt(2000)).status, "success");
+  assert.equal((await attempt(3024)).status, "success");
 });
 
 test("receipt read failure keeps the broadcast hash for resumption", async t => {

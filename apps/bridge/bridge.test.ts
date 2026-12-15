@@ -9,9 +9,10 @@ import { test } from "node:test";
 import type { TestContext } from "node:test";
 import { RpcTransportError } from "../../packages/sdk/bundler/index.ts";
 import { snapshot, zeroAddress } from "../../packages/sdk/migration/fixtures.test-helper.ts";
-import { buildRecoveryRequest, encodeRecoveryState } from "../../packages/sdk/recovery/index.ts";
+import { buildRecoveryRequest, encodeRecoveryState, recoveryContext, recoveryDigest } from "../../packages/sdk/recovery/index.ts";
 import { hex, word, ZERO_WORD } from "../../packages/sdk/userop/abi.ts";
-import { SignerError } from "../../packages/sdk/signer/index.ts";
+import { PQCSignerClient, SignerError } from "../../packages/sdk/signer/index.ts";
+import { ML_DSA_44 } from "../../packages/sdk/types/index.ts";
 import { Actions } from "../cli/actions.ts";
 import { Chain, entryPoint } from "../cli/chain.ts";
 import { CliError, parseProfile } from "../cli/local.ts";
@@ -341,6 +342,49 @@ test("missing guardians and an unconfirmed finalize leave the lost key blocked a
   assert.equal(JSON.parse((await post("/recovery/finalize")).text).code, "RECOVERY_UNCONFIRMED");
   assert.equal(profile.mldsaKeyHandle, "12".repeat(16));
   assert.ok(deps.recovery.isLost("demo"));
+});
+
+test("guardian cancellation passes only a matching queued request to the signer", async () => {
+  const chain = new Chain("http://127.0.0.1:8545", "http://127.0.0.1:3000");
+  const signer = new PQCSignerClient("127.0.0.1:1", "unused");
+  const actions = new Actions(chain, signer);
+  const wallet = snapshot(3, zeroAddress, hex(word(42)), 1n);
+  const profile = parseProfile({ account: wallet.account, entryPoint: wallet.entryPoint, chainId: "0x7a69", factory: to,
+    validator: to, storageMode: "A", ecdsaAddress: to, mldsaPkHash: wallet.registry.publicKeyHash, mldsaKeyHandle: "12".repeat(16),
+    guardianKeys: wallet.guardians.map(({ pkHash }, i) => ({ pkHash, keyHandle: String(20 + i).repeat(16) })) });
+  const request = buildRecoveryRequest(wallet,
+    { recoveryNonce: 0n, queuedDigest: ZERO_WORD, executeAfter: 0, queuedValidUntil: 0 },
+    hex(word(43)), { validAfter: 1, validUntil: 500000 }, 1, 172800);
+  const digest = recoveryDigest(recoveryContext(wallet), request);
+  actions.profile = async () => profile;
+  chain.read = async () => wallet;
+  chain.rpc.call = async (method, args) => {
+    if (method === "eth_getBlockByHash") return { timestamp: "0x2" };
+    assert.equal(method, "eth_call");
+    return (args[0] as { data: string }).data === encodeRecoveryState()
+      ? hex(Buffer.concat([word(0), digest, word(172801), word(500000)])) : hex(word(172800));
+  };
+  let lookups = 0;
+  signer.getKey = async keyHandle => {
+    ++lookups;
+    return { keyHandle, pkHash: word(11), publicKey: new Uint8Array(1312), algorithm: ML_DSA_44 };
+  };
+  const stop = new Error("stop before relay");
+  signer.signRecovery = async (_, input) => {
+    assert.equal(input.kind, "guardian-cancel");
+    assert.deepEqual(input.queuedRequest, request);
+    assert.equal(input.cancelRequest.queuedRecoveryDigest, digest.toString("hex"));
+    throw stop;
+  };
+  const recovery = createRecovery(actions);
+  const cancel = () => recovery.mutate("demo", "cancel");
+  await assert.rejects(cancel(), { code: "RECOVERY_MISSING" });
+  profile.pendingRecovery = { keyHandle: "34".repeat(16), request: { ...request, validUntil: 499999 }, approvals: 2 };
+  await assert.rejects(cancel(), { code: "RECOVERY_MISSING" });
+  assert.equal(lookups, 0);
+  profile.pendingRecovery.request = request;
+  await assert.rejects(cancel(), error => error === stop);
+  assert.equal(lookups, 1);
 });
 
 test("scrub ECDSA sources and issue independent 32-byte launch tokens", () => {

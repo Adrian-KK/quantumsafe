@@ -109,7 +109,9 @@ export function createRecovery(actions: Actions) {
       const window = { validAfter: now, validUntil: now + 30 * day };
       const guardians = profile.guardianKeys!;
       const cancelRequest = action === "cancel" ? buildRecoveryCancelRequest(snapshot, state, window) : undefined;
-      if (!cancelRequest) {
+      if (cancelRequest) {
+        requireState(matches, "RECOVERY_MISSING", "Guardian signing requires the matching queued recovery request.");
+      } else {
         if (!pending || status.phase !== "collecting") {
           const key = await signer.createKey();
           const request = buildRecoveryRequest(snapshot, state, hex(key.pkHash), window, now, recoveryDelay);
@@ -128,7 +130,7 @@ export function createRecovery(actions: Actions) {
         const guardian = guardians[guardianIndex]!;
         requireState(hex((await signer.getKey(guardian.keyHandle)).pkHash) === guardian.pkHash,
           "GUARDIAN_MISMATCH", "Guardian key does not match this signer session.");
-        const input = cancelRequest ? { kind: "guardian-cancel", context, cancelRequest } as const
+        const input = cancelRequest ? { kind: "guardian-cancel", context, cancelRequest, queuedRequest: pending!.request } as const
           : { kind: "guardian-approve", context, request: pending!.request } as const;
         const proof = hex((await signer.signRecovery(guardian.keyHandle, input)).signature);
         txHashes.push(await submit(cancelRequest ? "cancel" : "approve", {

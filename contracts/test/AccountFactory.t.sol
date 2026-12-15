@@ -64,12 +64,14 @@ contract AccountFactoryTest is Test {
 
     function testRecoveryDelayBounds() public {
         IEntryPoint ep = IEntryPoint(EntryPointFixture.CANONICAL);
-        uint48[2] memory limits = [uint48(1 days), uint48(30 days)];
-        uint48[2] memory bad = [uint48(1 days - 1), uint48(30 days + 1)];
+        uint48[2] memory limits = [uint48(1 days), uint48(29 days)];
+        uint48[4] memory bad = [uint48(1 days - 1), uint48(29 days + 1), uint48(30 days), uint48(30 days + 1)];
         for (uint256 i; i < 2; ++i) {
             AccountFactory f = new AccountFactory(ep, StorageMode.B, validator, limits[i]);
             assertEq(f.recoveryDelay(), limits[i]);
             assertEq(f.createAccount(address(this), 0).recoveryDelay(), limits[i]);
+        }
+        for (uint256 i; i < bad.length; ++i) {
             vm.expectRevert(R.InvalidRecoveryDelay.selector);
             new AccountFactory(ep, StorageMode.B, validator, bad[i]);
             vm.expectRevert(R.InvalidRecoveryDelay.selector);

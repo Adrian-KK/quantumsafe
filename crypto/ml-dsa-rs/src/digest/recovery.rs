@@ -3,7 +3,7 @@ use crate::crypto::{ALGORITHM, Digest, keccak256};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-#[derive(Deserialize)]
+#[derive(Clone, Copy, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct Context {
     chain_id: Hex<32>,
@@ -58,6 +58,7 @@ pub(crate) struct Cancellation {
     key_handle: String,
     context: Context,
     cancel_request: CancelRequest,
+    queued_request: Request,
 }
 
 #[derive(Deserialize)]
@@ -71,8 +72,20 @@ pub(crate) enum RecoverySign {
 pub(crate) struct Prepared {
     pub key_handle: String,
     pub digest: Digest,
-    pub replacement: Option<Hex<32>>,
+    current: Hex<32>,
+    replacement: Hex<32>,
+    pop: bool,
     pub confirmation: Value,
+}
+
+impl Prepared {
+    pub fn allows(&self, pk_hash: &str) -> bool {
+        if self.pop {
+            pk_hash == self.replacement.to_string()
+        } else {
+            pk_hash != self.current.to_string() && pk_hash != self.replacement.to_string()
+        }
+    }
 }
 
 impl Context {
@@ -169,7 +182,9 @@ impl RecoverySign {
                 Ok(Prepared {
                     key_handle: a.key_handle,
                     digest: keccak256(words.as_flattened()),
-                    replacement: pop.then_some(r.new_key_hash),
+                    current: r.current_key_hash,
+                    replacement: r.new_key_hash,
+                    pop,
                     confirmation,
                 })
             }
@@ -177,7 +192,20 @@ impl RecoverySign {
                 let r = c.cancel_request;
                 if !valid_snapshot(r.version, r.mode, r.active_key_id, r.guardian_set_version)
                     || r.queued_recovery_digest.0 == [0; 32]
+                    || c.queued_request.mode != r.mode
+                    || c.queued_request.recovery_nonce != r.recovery_nonce
                 {
+                    return Err(InvalidDigestFields);
+                }
+                // RecoverCancel binds only the digest. Authenticate the two excluded
+                // identities from its Recover preimage, even after guardian changes.
+                let queued = Self::GuardianApprove(Approval {
+                    key_handle: c.key_handle,
+                    context: c.context,
+                    request: c.queued_request,
+                })
+                .encode_fields()?;
+                if queued.digest != r.queued_recovery_digest.0 {
                     return Err(InvalidDigestFields);
                 }
                 let mut confirmation =
@@ -198,10 +226,9 @@ impl RecoverySign {
                     word(r.valid_until.to_be_bytes()),
                 ]);
                 Ok(Prepared {
-                    key_handle: c.key_handle,
                     digest: keccak256(words.as_flattened()),
-                    replacement: None,
                     confirmation,
+                    ..queued
                 })
             }
         }
@@ -236,7 +263,10 @@ mod tests {
         let (pk, sk) = PrivateKey::generate().unwrap();
         let vectors = vectors();
         assert_eq!(vectors.len(), 12);
-        for v in vectors {
+        for (i, mut v) in vectors.iter().cloned().enumerate() {
+            if v.get("cancelRequest").is_some() {
+                v["queuedRequest"] = vectors[i - 1]["request"].clone();
+            }
             let expected = v["digest"].clone();
             let value = body(v);
             let input: RecoverySign = serde_json::from_value(value.clone()).unwrap();
@@ -262,6 +292,30 @@ mod tests {
             let signature = sk.sign(&prepared.digest).unwrap();
             assert!(verify(&pk, &prepared.digest, &signature));
         }
+    }
+
+    #[test]
+    fn guardian_roles_are_bound_to_the_queued_preimage() {
+        let vectors = vectors();
+        let approval = body(vectors[0].clone());
+        let mut cancel = body(vectors[1].clone());
+        cancel["queuedRequest"] = approval["request"].clone();
+        for value in [approval, cancel.clone()] {
+            let prepared = serde_json::from_value::<RecoverySign>(value)
+                .unwrap()
+                .prepare()
+                .unwrap();
+            assert!(!prepared.allows(&"ab".repeat(32)));
+            assert!(!prepared.allows(&"cd".repeat(32)));
+            assert!(prepared.allows(&"ef".repeat(32)));
+        }
+        cancel["queuedRequest"]["currentKeyHash"] = json!("ef".repeat(32));
+        assert!(
+            serde_json::from_value::<RecoverySign>(cancel)
+                .unwrap()
+                .prepare()
+                .is_err()
+        );
     }
 
     #[test]

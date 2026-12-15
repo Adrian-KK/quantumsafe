@@ -41,6 +41,13 @@ the queue and its winning approval. Successful guardian cancellation also clears
 its winning cancellation vote. Unmatched first votes have no cleanup entry.
 Their signed nonce or snapshot prevents reuse after invalidation.
 
+Phase 9S accepts the cost of retaining losing first votes and unfinished
+cancellations. Creating each entry requires a current guardian's valid ML-DSA-44
+signature over a distinct digest. The submitter pays for one mapping slot per
+entry. Storage grows linearly with distinct signed requests. No operation
+scans history. Direct digest lookups have constant cost, so accumulated entries
+do not affect gas or liveness for other operations.
+
 ## Request and approval
 
 The relay takes a `RecoveryRequest` and the Guardian index. The index locates the configured key. Count approvals by verified `pkHash`, once per digest and identity. Each approval verifies the configured algorithm, the Guardian set version, the current account snapshot and the validity window. In PQ both approval and final PoP are exclusively 2,420 B ML-DSA-44 signatures, with precomputed A/T corresponding to their registered or replacement keys.
@@ -74,14 +81,16 @@ A max-nonce queue injected into storage can still panic with arithmetic overflow
 (0x11) on consumption. Approvals cannot produce that state.
 
 The factory and account accept an immutable `uint48 recoveryDelay` in seconds
-from 24 hours through 30 days. Deployment defaults to 48 hours. The approval
+from 24 hours through 29 days. Deployment defaults to 48 hours. The approval
 window must contain the current time and span at most 30 days. Different
 requests can collect a first vote. Each credited vote emits `RecoveryApproved`.
 The second distinct approval sets `executeAfter = block.timestamp + recoveryDelay`
 and emits `RecoveryQueued` only if `validUntil >= executeAfter + 24 hours`.
 Failure preserves the first vote. No further approval is accepted while queued.
 Delays above 29 days cannot satisfy both constraints. A 29-day delay requires
-the second approval at the very start of a full 30-day window.
+the second approval at the very start of a full 30-day window. Keep practical
+deployments well below this ceiling. Phase 9S rejects larger delays at deployment
+and in SDK builders. The CREATE2 addresses change with the account creation code.
 
 ## Complete, cancel or expire
 
@@ -117,6 +126,11 @@ the queue. Counters use checked arithmetic.
 
 ### Error precedence
 
+After structural, window, snapshot, nonce and guardian index checks, approval
+rejects a queued request, a repeat first signer or insufficient time for a
+second vote, in that order, before calling the ML-DSA validator. The contract
+only credits a vote after verifying the proof.
+
 After ABI, window and snapshot checks, finalization checks for a queue,
 matching digest and nonce, then the timelock, before inspecting material,
 A/T or proof. Guardian cancellation checks its own window and current snapshot,
@@ -126,6 +140,15 @@ returns `RecoveryDigestMismatch` and an early matching finalize returns
 `RecoveryTooEarly`. Cancellation does not wait for the timelock.
 
 ### Guardian cancellation digest
+
+For local PQ signing, supply the original public `queuedRequest` alongside
+`cancelRequest`. The signer recomputes its 17-word commitment and checks the
+mode and nonce. It rejects the current and replacement key handles for both
+guardian actions. Only the replacement handle may sign the replacement PoP.
+The extra preimage stays off chain. The guardian cancellation digest still uses
+13 words. A change to an ECDSA guardian in Legacy or Hybrid blocks guardian
+cancellation and invalidates finalization. The current policy can cancel, or
+anyone can expire the queue after the deadline.
 
 ```text
 keccak256(abi.encode(

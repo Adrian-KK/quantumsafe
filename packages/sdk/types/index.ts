@@ -4,7 +4,7 @@ export const PUBLIC_KEY_BYTES = 1312;
 export const EXPANDED_SECRET_KEY_BYTES = 2560;
 export const SIGNATURE_BYTES = 2420;
 
-export const Operation = { Execute: 0, Register: 1, Migrate: 2, Rotate: 3, GuardianConfig: 4 } as const;
+export const Operation = { Execute: 0, Register: 1, Migrate: 2, Rotate: 3, GuardianConfig: 4, RecoveryCancel: 5 } as const;
 export type Operation = (typeof Operation)[keyof typeof Operation];
 export const Mode = { Legacy: 1, Hybrid: 2, PostQuantum: 3 } as const;
 export type Mode = (typeof Mode)[keyof typeof Mode];
@@ -61,7 +61,7 @@ export interface UserOpRequest {
 }
 
 export interface PopRequest {
-  operation: Exclude<Operation, 0>;
+  operation: Exclude<Operation, 0 | 5>;
   chainId: Hex;
   account: Hex;
   pkHash: Hex;

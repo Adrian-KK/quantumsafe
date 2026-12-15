@@ -13,7 +13,7 @@ import { encodeManagementCall, encodeSignatureEnvelope, getUserOpHash, packGasBu
 import type { ManagementOperation } from "./index.ts";
 
 interface Vector {
-  operation: Operation;
+  operation: Exclude<Operation, 5>;
   mode: Mode;
   nonce: number;
   epoch: number;
@@ -75,7 +75,7 @@ function keyFields(body: Buffer, atIndex: number) {
   };
 }
 
-function input(vector: Vector): ManagementOperation {
+function input(vector: Vector): Exclude<ManagementOperation, { operation: 5 }> {
   const body = bytes(tail(bytes(vector.callData).subarray(4), 4));
   switch (vector.operation) {
     case 0:

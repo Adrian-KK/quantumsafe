@@ -45,9 +45,10 @@ Effective strength is `min(main-key policy, Guardian threshold scheme)`.
 
 The structured signer and web recovery demo remain PQ-only. Other modes require
 external signatures, including a raw-digest ECDSA PoP for slot 1. Queue checks
-precede proof checks on completion and guardian cancellation. Delays above 29
-through 30 days cannot queue, and the maximum uint64 recovery nonce blocks new
-votes. See [field rules and static analysis](docs/recovery-design.md).
+precede proof checks on approval, completion and guardian cancellation. Phase 9S
+limits deployments to 24 hours through 29 days. Prefer the 48-hour default.
+At 29 days both approvals must land at the start of a full 30-day window.
+The maximum uint64 recovery nonce blocks new votes. See [field rules and static analysis](docs/recovery-design.md).
 
 ## Start the local web demo
 

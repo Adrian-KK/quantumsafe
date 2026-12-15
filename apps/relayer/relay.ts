@@ -76,6 +76,23 @@ export interface Options {
 export function createRelay({ rpc, gas, gasLimit, allow }: Options) {
   const queues = new Map<RpcHex, Promise<void>>();
   const submissions = new Map<string, Submission>();
+  const limit = 1024;
+  function reserve(key: string) {
+    // No await between checking capacity and reserving a slot across accounts.
+    submissions.delete(key);
+    if (submissions.size >= limit) {
+      for (const [oldest, record] of submissions) {
+        if (record.result) {
+          submissions.delete(oldest);
+          break;
+        }
+      }
+      if (submissions.size >= limit) throw new RelayError(503, "submission_capacity");
+    }
+    const record: Submission = {};
+    submissions.set(key, record);
+    return record;
+  }
   const check = (account: RpcHex) => {
     if (allow.size && !allow.has(account)) throw new RelayError(403, "account_forbidden");
   };
@@ -127,7 +144,9 @@ export function createRelay({ rpc, gas, gasLimit, allow }: Options) {
     const digest = input.digest(chainId, hex(ep.subarray(12)));
     const key = [account, action, digest, index].join("/");
     const existing = submissions.get(key);
-    if (existing) return settle(existing, account);
+    // Per-account serialization ensures a hashless entry here is an uncertain
+    // broadcast. Explicit retries of that or a mined revert must simulate anew.
+    if (existing?.txHash && existing.result?.status !== "reverted") return settle(existing, account);
     const tx = { from: gas.address, to: account, data, gas: rpcQuantity(gasLimit) };
     try {
       if (await rpc.call("eth_call", [tx, "latest"]) !== "0x") throw new RelayError(502, "invalid_simulation");
@@ -138,8 +157,7 @@ export function createRelay({ rpc, gas, gasLimit, allow }: Options) {
         contractError: (revert?.inner ?? revert)?.signature?.split("(")[0], rpcCode: error.code,
       });
     }
-    const record: Submission = {};
-    submissions.set(key, record);
+    const record = reserve(key);
     try {
       record.txHash = hex(bytes(await gas.send(rpc, tx, chainId), 32));
     } catch (error) {

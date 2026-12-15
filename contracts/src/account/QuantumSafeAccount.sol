@@ -240,19 +240,20 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, IRecoveryManager, Reen
         ABI.requireReencoding(msg.data[4:], abi.encode(r, index, proof));
         bytes32 digest = _checkRecovery(r);
         if (r.recoveryNonce == type(uint64).max) revert RecoverySnapshotMismatch();
-        bytes32 guardian = _guardianApproval(index, digest, proof);
+        bytes32 guardian = Guardians.pqKeyHash(Guardians.baseSlot(address(this)), index);
         Recovery.State storage s = Recovery.state();
         if (s.queued != 0) revert RecoveryAlreadyQueued();
         bytes32 first = s.firstApproval[digest];
         if (first == guardian) revert DuplicateRecoveryApproval();
+        uint256 earliest = block.timestamp + recoveryDelay;
+        if (first != 0 && earliest + 1 days > r.validUntil) revert InsufficientRecoveryWindow();
+        _verifyGuardian(guardian, digest, proof);
         if (first == 0) {
             s.firstApproval[digest] = guardian;
             emit RecoveryApproved(digest, s.nonce, guardian);
             return;
         }
 
-        uint256 earliest = block.timestamp + recoveryDelay;
-        if (earliest + 1 days > r.validUntil) revert InsufficientRecoveryWindow();
         // Bounded by the signed uint48 deadline above.
         // forge-lint: disable-next-line(unsafe-typecast)
         s.executeAfter = uint48(earliest);
@@ -314,7 +315,8 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, IRecoveryManager, Reen
         bytes32 digest = keccak256(
             abi.encode(keccak256("QuantumSafe.RecoverCancel.v1"), block.chainid, address(this), address(entryPoint), c)
         );
-        bytes32 guardian = _guardianApproval(index, digest, proof);
+        bytes32 guardian = Guardians.pqKeyHash(Guardians.baseSlot(address(this)), index);
+        _verifyGuardian(guardian, digest, proof);
         bytes32 first = s.firstCancellation[digest];
         if (first == guardian) revert DuplicateRecoveryApproval();
         if (first == 0) {
@@ -405,8 +407,7 @@ contract QuantumSafeAccount is IAccount, IAccountExecute, IRecoveryManager, Reen
         return _recoveryDigest(r);
     }
 
-    function _guardianApproval(uint8 index, bytes32 digest, bytes calldata proof) private view returns (bytes32 hash) {
-        hash = Guardians.pqKeyHash(Guardians.baseSlot(address(this)), index);
+    function _verifyGuardian(bytes32 hash, bytes32 digest, bytes calldata proof) private view {
         if (proof.length != Signature.MLDSA_SIGNATURE_LENGTH || !mldsaValidator.verifyRegistered(hash, digest, proof)) {
             revert InvalidGuardianApproval();
         }

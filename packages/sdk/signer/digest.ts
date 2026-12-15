@@ -8,6 +8,7 @@ export const DOMAINS = [
   "QuantumSafe.Migrate.v1",
   "QuantumSafe.Rotate.v1",
   "QuantumSafe.GuardianConfig.v1",
+  "QuantumSafe.RecoveryCancel.v1",
 ] as const;
 
 const text = new TextEncoder();
@@ -80,7 +81,7 @@ export function signingDigest(request: UserOpRequest): Buffer {
 }
 
 export function encodePoP(request: PopRequest): Buffer {
-  if (Number(request.operation) === 0) throw new TypeError("Execute has no independent PoP");
+  if (![1, 2, 3, 4].includes(request.operation)) throw new TypeError("Operation has no independent PoP");
   return Buffer.concat([
     keccak(text.encode(operationDomain(request.operation) + ".PoP")),
     decodeHex(request.chainId, 32),

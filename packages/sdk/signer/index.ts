@@ -12,7 +12,7 @@ import type { RecoveryCancelRequest, RecoveryContext, RecoveryRequest } from "..
 
 export type RecoverySigningInput = { context: RecoveryContext } & (
   | { kind: "guardian-approve" | "replacement-pop"; request: RecoveryRequest }
-  | { kind: "guardian-cancel"; cancelRequest: RecoveryCancelRequest }
+  | { kind: "guardian-cancel"; cancelRequest: RecoveryCancelRequest; queuedRequest: RecoveryRequest }
 );
 
 export type RecoveryConfirmation = RecoveryContext & {
@@ -196,11 +196,16 @@ export class PQCSignerClient {
   async signRecovery(keyHandle: KeyHandle, value: RecoverySigningInput): Promise<SignatureResult<RecoveryConfirmation>> {
     const body = input(() => structuredClone(value));
     const digest = input(() => {
-      if (Object.keys(body).length !== 3) throw new TypeError();
+      if (Object.keys(body).length !== (body.kind === "guardian-cancel" ? 4 : 3)) throw new TypeError();
       // The local signer has ML-DSA handles only. Keep its recovery policy PQ-only.
       if ((body.kind === "guardian-cancel" ? body.cancelRequest : body.request).mode !== 3) throw new TypeError();
       switch (body.kind) {
-        case "guardian-cancel": return recoveryCancelDigest(body.context, body.cancelRequest);
+        case "guardian-cancel":
+          if (body.queuedRequest.mode !== 3 || body.queuedRequest.recoveryNonce !== body.cancelRequest.recoveryNonce ||
+            recoveryDigest(body.context, body.queuedRequest).toString("hex") !== body.cancelRequest.queuedRecoveryDigest) {
+            throw new TypeError();
+          }
+          return recoveryCancelDigest(body.context, body.cancelRequest);
         case "guardian-approve": case "replacement-pop": return recoveryDigest(body.context, body.request);
         default: throw new TypeError();
       }
