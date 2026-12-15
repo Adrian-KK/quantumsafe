@@ -145,6 +145,88 @@ test("unknown broadcast retries only after a fresh successful simulation", async
   assert.equal(rpc.simulations.length, 3);
 });
 
+function directRelay() {
+  const rpc = new FakeRpc();
+  rpc.latency = 0;
+  const relay = createRelay({ rpc, gas: gasAccount(from, undefined), gasLimit: 4500000n, allow: new Set() });
+  const expire = (n: number) => relay.mutate("expire", {
+    account, request: { ...request, recoveryNonce: n.toString(16).padStart(16, "0") },
+  });
+  return { rpc, relay, expire };
+}
+
+const unknownBroadcast = { status: 502, message: "broadcast_unknown" };
+
+test("concurrent approvals share a lost broadcast until an explicit retry", async () => {
+  const { rpc, relay } = directRelay();
+  rpc.loseBroadcast = true;
+  const a = relay.mutate("approve", vote);
+  const b = relay.mutate("approve", vote);
+  await Promise.all([assert.rejects(a, unknownBroadcast), assert.rejects(b, unknownBroadcast)]);
+  assert.equal(rpc.sent.length, 1);
+  assert.equal(rpc.simulations.length, 1);
+  assert.equal(a, b);
+  rpc.loseBroadcast = false;
+  assert.equal((await relay.mutate("approve", vote)).status, "success");
+  assert.equal(rpc.sent.length, 2);
+  assert.equal(rpc.simulations.length, 2);
+});
+
+test("concurrent expiries share a mined revert until an explicit retry", async () => {
+  const { rpc, expire } = directRelay();
+  rpc.mined = false;
+  const [a, b] = await Promise.all([expire(0), expire(0)]);
+  assert.equal(a.status, "reverted");
+  assert.equal(a.txHash, hex(word(1)));
+  assert.deepEqual(b, a);
+  assert.equal(rpc.sent.length, 1);
+  assert.equal(rpc.simulations.length, 1);
+  rpc.mined = true;
+  assert.equal((await expire(0)).status, "success");
+  assert.equal(rpc.sent.length, 2);
+  assert.equal(rpc.simulations.length, 2);
+});
+
+test("concurrent approvals ignore proof bytes and request field order", async () => {
+  const { rpc, relay } = directRelay();
+  rpc.loseBroadcast = true;
+  const reordered = Object.fromEntries(Object.entries(request).reverse());
+  await Promise.all([
+    assert.rejects(relay.mutate("approve", vote), unknownBroadcast),
+    assert.rejects(relay.mutate("approve", {
+      ...vote, request: reordered, proof: hex(Buffer.alloc(2420, 8)),
+    }), unknownBroadcast),
+  ]);
+  assert.equal(rpc.sent.length, 1);
+  assert.equal(rpc.simulations.length, 1);
+});
+
+test("failed retry simulation frees a hashless slot at capacity", async () => {
+  const { rpc, expire } = directRelay();
+  rpc.loseBroadcast = true;
+  for (let i = 0; i < 1024; i++) await assert.rejects(expire(i), unknownBroadcast);
+  rpc.loseBroadcast = false;
+  await assert.rejects(expire(1024), { status: 503, message: "submission_capacity" });
+  rpc.revert = true;
+  await assert.rejects(expire(0), { status: 409, message: "simulation_failed" });
+  assert.equal(rpc.sent.length, 1024);
+  rpc.revert = false;
+  assert.equal((await expire(1024)).status, "success");
+  assert.equal(rpc.sent.length, 1025);
+});
+
+test("capacity evicts by first settlement even when a receipt resumes later", async () => {
+  const { rpc, expire } = directRelay();
+  rpc.loseReceipt = true;
+  await assert.rejects(expire(0), { message: "refresh_failed" });
+  for (let i = 1; i < 1024; i++) await expire(i);
+  assert.equal((await expire(0)).txHash, hex(word(1)));
+  assert.equal((await expire(1)).txHash, hex(word(2)));
+  await expire(1024);
+  assert.equal((await expire(0)).txHash, hex(word(1)));
+  assert.equal((await expire(1)).txHash, hex(word(1026)));
+});
+
 test("capacity evicts oldest settled only, preserves pending hashes and fails closed when full", async () => {
   const rpc = new FakeRpc();
   rpc.latency = 0;

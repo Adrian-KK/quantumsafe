@@ -49,7 +49,11 @@ function prepare(action: Action, value: unknown) {
     case "cancel": data = encodeApproveRecoveryCancellation(c, index, proof); break;
     case "expire": data = encodeExpireRecovery(r); break;
   }
-  return { account, data, index, digest(chainId: bigint, entryPoint: RpcHex) {
+  // Both validated request types are flat. Proofs and replacement bytes are not part of the digest.
+  const request = action === "cancel" ? c : r;
+  const canonical = JSON.stringify(request, Object.keys(request).sort());
+  const flightKey = [account, action, canonical, index].join("/");
+  return { account, data, index, flightKey, digest(chainId: bigint, entryPoint: RpcHex) {
     const context = recoveryContext({ chainId, account, entryPoint });
     return hex(action === "cancel" ? recoveryCancelDigest(context, c) : recoveryDigest(context, r));
   } };
@@ -75,6 +79,7 @@ export interface Options {
 
 export function createRelay({ rpc, gas, gasLimit, allow }: Options) {
   const queues = new Map<RpcHex, Promise<void>>();
+  const inFlight = new Map<string, ReturnType<typeof submit>>();
   const submissions = new Map<string, Submission>();
   const limit = 1024;
   function reserve(key: string) {
@@ -110,7 +115,7 @@ export function createRelay({ rpc, gas, gasLimit, allow }: Options) {
     return { recoveryState, phase };
   }
 
-  async function settle(record: Submission, account: RpcHex) {
+  async function settle(key: string, record: Submission, account: RpcHex) {
     if (record.result) return record.result;
     const { txHash } = record;
     if (!txHash) throw new RelayError(502, "broadcast_unknown");
@@ -128,6 +133,11 @@ export function createRelay({ rpc, gas, gasLimit, allow }: Options) {
       }
       if (status) {
         record.result = { txHash, status, recoveryState: await state(rpc, account) };
+        // Order eviction by first settlement, including resumed receipts.
+        if (submissions.get(key) === record) {
+          submissions.delete(key);
+          submissions.set(key, record);
+        }
         return record.result;
       }
     } catch {
@@ -146,12 +156,15 @@ export function createRelay({ rpc, gas, gasLimit, allow }: Options) {
     const existing = submissions.get(key);
     // Per-account serialization ensures a hashless entry here is an uncertain
     // broadcast. Explicit retries of that or a mined revert must simulate anew.
-    if (existing?.txHash && existing.result?.status !== "reverted") return settle(existing, account);
+    if (existing?.txHash && existing.result?.status !== "reverted") return settle(key, existing, account);
     const tx = { from: gas.address, to: account, data, gas: rpcQuantity(gasLimit) };
     try {
       if (await rpc.call("eth_call", [tx, "latest"]) !== "0x") throw new RelayError(502, "invalid_simulation");
     } catch (error) {
       if (!(error instanceof RpcError)) throw error;
+      if (existing && !existing.txHash && !existing.result && submissions.get(key) === existing) {
+        submissions.delete(key);
+      }
       const revert = error.decoded.revert;
       throw new RelayError(409, "simulation_failed", {
         contractError: (revert?.inner ?? revert)?.signature?.split("(")[0], rpcCode: error.code,
@@ -168,7 +181,7 @@ export function createRelay({ rpc, gas, gasLimit, allow }: Options) {
       // A lost response may mean the node already accepted the transaction.
       throw new RelayError(502, "broadcast_unknown");
     }
-    return settle(record, account);
+    return settle(key, record, account);
   }
 
   function mutate(route: string, value: unknown) {
@@ -176,9 +189,14 @@ export function createRelay({ rpc, gas, gasLimit, allow }: Options) {
     const action = route as Action;
     let input;
     try { input = prepare(action, value); } catch { throw new RelayError(400, "invalid_fields"); }
-    const { account } = input;
+    const { account, flightKey } = input;
     check(account);
-    const result = (queues.get(account) ?? Promise.resolve()).then(() => submit(action, input));
+    const pending = inFlight.get(flightKey);
+    if (pending) return pending;
+    const result = (queues.get(account) ?? Promise.resolve())
+      .then(() => submit(action, input))
+      .finally(() => { if (inFlight.get(flightKey) === result) inFlight.delete(flightKey); });
+    inFlight.set(flightKey, result);
     const tail = result.then(() => {}, () => {});
     queues.set(account, tail);
     void tail.then(() => { if (queues.get(account) === tail) queues.delete(account); });
